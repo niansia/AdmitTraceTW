@@ -54,6 +54,24 @@ test("讀取不新增資料，空的 POST 每次加一，重套結構保留數�
   assert.deepEqual(rows, [{ id: 1, day, today: 2, total: 2 }]);
 });
 
+test("用大量 IP 灌次數時，到每天上限就不再寫入，隔天恢復", async t => {
+  const { db, call, setTime } = setup(t);
+  const writes = () => db.prepare("SELECT total_changes() AS n").get().n;
+  await call("POST");
+  db.exec("UPDATE visits SET today = 49999, total = 70000");
+  const day = "2026-12-31", full = { day, today: 50000, total: 70001 };
+  assert.deepEqual(await call("POST"), full);
+  const before = writes();
+  for (let i = 0; i < 2000; i++) {
+    const headers = { Origin: SITE, "X-Visit": "1", "CF-Connecting-IP": `198.51.${i >> 8}.${i & 255}` };
+    assert.deepEqual(await call("POST", { headers }), full);
+  }
+  assert.equal(writes(), before);
+  assert.deepEqual(await call("GET"), full);
+  setTime(midnight);
+  assert.deepEqual(await call("POST"), { day: "2027-01-01", today: 1, total: 70002 });
+});
+
 test("臺灣午夜切日，GET 先顯示 0 且不改舊列，多筆寫入各計一次", async t => {
   const { db, call, setTime } = setup(t);
   await call("POST");

@@ -23,6 +23,10 @@
 - [ ] 在 Pages [綁定正式網域](https://developers.cloudflare.com/pages/configuration/custom-domains/)後，確認憑證有效、HTTP 正確導向主站的 HTTPS，且其他子網域可支援預期的 [HTTPS 設定](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/)。核對主站、別名與預設 pages.dev 的公開範圍。
 - [ ] 用瀏覽器查看正式站首頁、校系頁、落點頁、填寫頁、下載檔及 404 的實際回應，確認 [Pages 標頭](https://developers.cloudflare.com/pages/configuration/headers/)有套用。核對 CSP、HSTS、防嵌入、內容類型與來源政策。使用合成級分操作，確認級分不在網址、分享連結和網路請求內。檢查 `/.well-known/security.txt` 的聯絡地址、期限與網址。
 - [ ] 在 [Google Search Console](https://search.google.com/search-console/) 新增 `admittracetw.com` 網域資源，驗證成功後保留 DNS 驗證紀錄。提交 [sitemap.xml](https://admittracetw.com/sitemap.xml) 並確認 Google 能讀取。使用網址審查檢查首頁、校系頁和落點分析頁是否可供索引。
+- [ ] 防止別人冒用 `@admittracetw.com` 寄信。這個網域不寄信也不收信，在 DNS 加四筆紀錄：`TXT @ "v=spf1 -all"`、`TXT _dmarc "v=DMARC1; p=reject; adkim=s; aspf=s"`、`TXT *._domainkey "v=DKIM1; p="`、`MX @ 0 .`。日後要用這個網域收發信時，要先改掉這四筆。
+- [ ] Pages 的 Settings → Runtime 確認是 [Fail open](https://developers.cloudflare.com/pages/functions/routing/)。免費額度用完時，靜態頁才會照常。
+- [ ] 建好 [worker/README.md](../worker/README.md)「上線前設定一次」的頻率規則與自訂規則。造訪計數 `/api/visits` 已經上線，這些規則現在就用得到。
+- CAA 不必設。[Cloudflare 只建議](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/)自備憑證等情況使用，設錯反而會讓憑證換不了。
 - [x] 關掉 Cloudflare 自動插入的流量分析。2026-12-31 複查時已不再插入。若日後又出現，到 Web Analytics 找到 `admittracetw.com`，按 Manage site，把自動設定改成 [Disable](https://developers.cloudflare.com/web-analytics/get-started/)。插入的 `static.cloudflareinsights.com` 程式雖然會被 CSP 擋下，仍和「沒有流量分析程式」的隱私說明不符，也會在主控台留下錯誤。
 - [ ] 準備上一個通過檢查的靜態版本，記錄可回復的部署編號。驗收不通過就暫緩切換。
 

@@ -1,3 +1,5 @@
+// 一天最多計這麼多次。有人用大量 IP 灌次數時，滿了就只顯示不再寫入，不會用完整個帳號每天的資料庫寫入額度。
+const DAILY = 50000;
 // 全站只存一列統計。跨日後才抵達 D1 的舊請求只增加累計，不把日期或當日次數倒回去。
 const ADD = `
   INSERT INTO visits (id, day, today, total) VALUES (1, ?, 1, 1)
@@ -9,6 +11,7 @@ const ADD = `
       ELSE today
     END,
     total = total + 1
+  WHERE excluded.day > day OR today < ?
   RETURNING day, today, total`;
 const READ = "SELECT day, today, total FROM visits WHERE id = 1";
 
@@ -53,8 +56,8 @@ export async function onRequest({ request, env }) {
   try {
     const db = env.VISITS_DB;
     if (write) {
-      const result = await db.prepare(ADD).bind(day).first();
-      return result ? reply(result) : reply({ error: "unavailable" }, 503);
+      const result = await db.prepare(ADD).bind(day, DAILY).first();
+      if (result) return reply(result);
     }
     const result = await db.prepare(READ).first();
     // 午夜後第一次讀取顯示今日 0 次，等下次造訪才更新資料庫。

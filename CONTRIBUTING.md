@@ -30,6 +30,7 @@ node tests/check_worker.mjs
 node tests/check_board.mjs
 node tests/check_admin.mjs
 node tests/check_flood.mjs
+node tests/check_visits.mjs
 python tools/check_public.py
 ```
 
