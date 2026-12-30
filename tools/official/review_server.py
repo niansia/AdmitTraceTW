@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 import threading
 import time
@@ -180,7 +181,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def own(self, write=False):
+        """只回應從工作台自己的網址來的請求，擋掉其他網頁借用瀏覽器連進來讀檔或改資料。"""
+        hosts = {f"{name}:{self.server.server_port}" for name in ("127.0.0.1", "localhost")}
+        ok = self.headers.get("Host") in hosts
+        if write:
+            ok = ok and self.headers.get("Origin", "").removeprefix("http://") in hosts \
+                and self.headers.get("Content-Type") == "application/json"
+        if not ok:
+            self.close_connection = True
+            self.send(403, {"error": "請從工作台的網址操作"})
+        return ok
+
     def do_GET(self):
+        if not self.own():
+            return
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/":
@@ -207,14 +222,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200 if d else 404, d or {"error": "還沒處理完"})
         if u.path.startswith("/raw/"):
             _, _, year, name = u.path.split("/", 3)
-            p = DATA / "official_raw" / year / unquote(name)
-            if p.parent.resolve() != (DATA / "official_raw" / year).resolve() or not p.exists():
+            # 只送清單裡有的原圖。不拿網址拼路徑，才不會讀到別的檔案
+            listed = images(int(year)) if re.fullmatch(r"[0-9]{3}", year) else []
+            p = next((p for p in listed if p.name == unquote(name)), None)
+            if p is None:
                 return self.send(404, {"error": "not found"})
             ctype = {".png": "image/png", ".webp": "image/webp"}.get(p.suffix.lower(), "image/jpeg")
             return self.send(200, p.read_bytes(), ctype)
         return self.send(404, {"error": "not found"})
 
     def do_POST(self):
+        if not self.own(write=True):
+            return
         u = urlparse(self.path)
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if u.path.startswith("/api/order/"):

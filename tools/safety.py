@@ -14,7 +14,7 @@ from pathlib import Path
 
 DATA_TYPES = {' type="application/ld+json"', ' type="application/json" id="dept-data"', ' type="application/json" id="iv-index"'}
 APP = re.compile(r' type="module" src="/static/js/app\.js\?v=[0-9a-f]+"')
-SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
+SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\b[^>]*>", re.S | re.I)
 TAG = re.compile(r"<([a-zA-Z][\w:-]*)((?:\s+[^\s=>/\"']+(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>\"']+))?)*)\s*/?>")
 ATTR = re.compile(r"([^\s=>/\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"']+)))?")
 BANNED = {"iframe", "frame", "object", "embed", "applet", "base", "form", "style", "portal"}
