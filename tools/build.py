@@ -25,6 +25,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import time
 from collections import Counter
@@ -64,14 +65,26 @@ def copy_static(assets=None):
     dst = DIST / "static"
     if assets is None:
         assets = safety.public_assets(src)
-    h = hashlib.sha1()
-    for p in assets:
-        target = dst / p.relative_to(src)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        content = p.read_bytes()
-        target.write_bytes(content)
+    # 入口和每一層相對匯入共用版本。瀏覽器可能仍快取未帶版本的舊模組。
+    files = [(p.relative_to(src), p.read_bytes()) for p in assets]
+    h = hashlib.sha256(b"versioned-modules-1")
+    for path, content in files:
+        h.update(path.as_posix().encode("utf-8") + b"\0")
         h.update(content)
-    return h.hexdigest()[:10]
+    version = h.hexdigest()[:12]
+    # 包含 app.js 的按頁載入清單。限於本站真正的相對模組名稱。
+    module = re.compile(rb"""(["'])(\./[a-zA-Z0-9_-]+\.js)\1""")
+    scripts = {b"./" + path.name.encode("utf-8") for path, _ in files if path.suffix == ".js"}
+
+    def versioned(match):
+        quote, name = match.groups()
+        return quote + name + b"?v=" + version.encode("ascii") + quote if name in scripts else match[0]
+
+    for path, content in files:
+        target = dst / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(module.sub(versioned, content) if path.suffix == ".js" else content)
+    return version
 
 
 def headers():
@@ -98,10 +111,6 @@ def headers():
   Cache-Control: no-cache
 /static/img/*
   Cache-Control: public, max-age=604800
-/
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-/*/
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
 """
 
 

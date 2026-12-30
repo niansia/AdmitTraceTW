@@ -127,13 +127,23 @@ def test_domain_is_applied_everywhere_and_nothing_is_hard_coded(site):
 def test_visit_counter_scope_and_privacy(site):
     routes = json.loads((site / "_routes.json").read_text(encoding="utf-8"))
     assert routes == {"version": 1, "include": ["/api/visits"], "exclude": []}
-    headers = (site / "_headers").read_text(encoding="utf-8")
-    for path in ("/", "/*/"):
-        assert f"\n{path}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform" in headers
     for path in ("/", "/check/", "/placement/", "/submit/", "/d/001572/"):
         doc = html(site, path)
         assert "data-visits-total" in doc and "data-visits-today" in doc and "/privacy/#visits" in doc
     assert 'id="visits"' in html(site, "/privacy/")
+
+
+def test_static_imports_share_the_page_version(site):
+    version = re.search(r"/static/js/app\.js\?v=([0-9a-f]+)", html(site, "/"))[1]
+    scripts = site / "static/js"
+    links = set()
+    for script in scripts.glob("*.js"):
+        for name, query in re.findall(r"""["']\./([\w-]+\.js)([^"']*)["']""", script.read_text(encoding="utf-8")):
+            assert query == f"?v={version}", (script.name, name)
+            assert (scripts / name).is_file()
+            links.add((script.name, name))
+    assert {("app.js", "placement-page.js"), ("placement-page.js", "pocket.js"),
+            ("app.js", "visits.js"), ("check.js", "department-search.js")} <= links
 
 
 def test_every_internal_link_and_anchor_exists(site):
