@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核對工作台｜AdmitTraceTW</title>
+<style>
+:root {
+  --paper: #f6f4ee; --sheet: #fffefb; --ink: #1c1c1e; --ink-2: #46454a; --muted: #72706a;
+  --line: #e2ded4; --line-2: #cdc8bd; --red: #d23c55; --red-ink: #b12a41; --red-line: #f0c3cb; --red-soft: #fcedef;
+  --good: #17703b; --good-2: #8cc7a0; --good-soft: #e3f2e7; --warn: #7f5500; --warn-soft: #fbf0d6;
+  --blue: #1c5cab; --blue-soft: #e8f1fc;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--paper); color: var(--ink); font-size: 14px; }
+button { font: inherit; cursor: pointer; }
+header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 8px 16px; height: 50px;
+  background: var(--sheet); border-bottom: 3px double var(--red-line); }
+header h1 { font-size: 16px; margin: 0; white-space: nowrap; }
+header h1 small { color: var(--red-ink); font-weight: 700; margin-left: 6px; }
+.years { display: flex; border: 1px solid var(--red-line); border-radius: 6px; overflow: hidden; flex: none; }
+.years button { border: 0; border-left: 1px solid var(--red-line); background: none; padding: 4px 12px; font-family: var(--mono); font-weight: 700; color: var(--muted); }
+.years button:first-child { border-left: 0; }
+.years button.on { background: var(--ink); color: var(--sheet); }
+.years button small { font-weight: 500; margin-left: 4px; opacity: .8; }
+.ticker { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); }
+.layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 50px); }
+aside { border-right: 1px solid var(--line); background: var(--sheet); overflow-y: auto; max-height: calc(100vh - 50px); position: sticky; top: 50px; }
+.legend-mini { padding: 8px 14px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; }
+.legend-mini i { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-right: 4px; }
+.school { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px dotted var(--line-2); background: none; padding: 9px 14px; }
+.school:hover { background: var(--paper); }
+.school.on { background: var(--red-soft); box-shadow: inset 3px 0 0 var(--red); }
+.school .nm { font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+.school .nm span:last-child { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+.school .sub { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 5px; overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .u { background: var(--good); } .bar .c { background: var(--good-2); } .bar .r { background: var(--red); }
+.chip { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11.5px; font-weight: 700; line-height: 18px; white-space: nowrap; }
+.c-proc { background: var(--blue-soft); color: var(--blue); } .c-queue { background: var(--line); color: var(--ink-2); }
+.c-err, .c-review { background: var(--red-soft); color: var(--red-ink); }
+.c-ok { background: #eef6f0; color: var(--good); } .c-unc { background: var(--warn-soft); color: var(--warn); }
+.c-user { background: var(--good); color: #fff; } .c-claude { background: var(--good-soft); color: var(--good); }
+.c-none { background: var(--line); color: var(--muted); }
+main { padding: 0 18px 80px; min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; position: sticky; top: 50px; z-index: 5;
+  background: var(--paper); padding: 10px 0; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.toolbar h2 { font-size: 18px; margin: 0 6px 0 0; }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; background: var(--sheet); }
+.seg button { border: 0; border-left: 1px solid var(--line-2); background: none; padding: 4px 10px; }
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--ink); color: var(--sheet); }
+.btn { border: 1.5px solid var(--ink); background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 4px 12px; font-weight: 700; white-space: nowrap; }
+.btn.ghost { background: var(--sheet); color: var(--ink); border-color: var(--line-2); }
+.btn.good { background: var(--good); border-color: var(--good); }
+.hint { font-size: 12px; color: var(--muted); }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.row { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; padding: 8px 10px 4px; outline: none; }
+.row.focus { box-shadow: 0 0 0 2px var(--red); }
+.row.st-review { border-left: 4px solid var(--red); }
+.row.u-done { border-left: 4px solid var(--good); }
+.rh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; }
+.rh .no { font-family: var(--mono); color: var(--red-ink); font-weight: 700; }
+.rh .nm { font-weight: 700; }
+.rh .iss { color: var(--red-ink); font-size: 12.5px; flex-basis: 100%; }
+.rh .sp { flex: 1; }
+.pair { overflow-x: auto; }
+.line { position: relative; }
+.hd { position: absolute; top: 0; text-align: center; font-size: 11px; line-height: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.hd.g { color: var(--red-ink); font-weight: 800; border-bottom: 1px solid var(--red-line); letter-spacing: .05em; }
+.oc { position: absolute; top: 0; background-repeat: no-repeat; outline: 1px solid #0003; }
+.tc { position: absolute; top: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  line-height: 1.15; border: 1px solid var(--line-2); background: #fff; cursor: text; overflow: hidden; padding: 0 2px; }
+.tc:hover { border-color: var(--ink); }
+.tc.unc { background: #fff3b0; }
+.tc.fix { color: var(--blue); font-weight: 700; background: var(--blue-soft); }
+.tc input { width: 100%; height: 100%; border: 0; outline: 2px solid var(--red); font: inherit; text-align: center; padding: 0; }
+.other-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; margin: 8px 0; }
+.other-form label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.other-form input { font: inherit; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--ink); }
+.other-form .wide { grid-column: span 2; }
+kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: var(--sheet); }
+</style>
+</head>
+<body>
+<header>
+  <h1>核對工作台<small>官方篩選標準一覽表</small></h1>
+  <div class="years" id="years"></div>
+  <div class="ticker" id="ticker"></div>
+</header>
+<div class="layout">
+  <aside>
+    <div class="legend-mini"><span><i style="background:var(--good)"></i>你核對過</span><span><i style="background:var(--good-2)"></i>只有 Claude 核對過</span><span><i style="background:var(--red)"></i>待確認</span></div>
+    <div id="list"></div>
+  </aside>
+  <main id="main"><div class="empty">左邊選一所學校。新存進 data/official_raw/&lt;年&gt;/ 的圖片會自動開始辨識。</div></main>
+</div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+};
+const S = { year: +(localStorage.getItem("rv.year") || 115), source: null, sheet: null, filter: "todo",
+            showCheck: localStorage.getItem("rv.check") !== "0", focus: 0, zoom: +(localStorage.getItem("rv.zoom") || 0.8) };
+
+// 欄位名稱（每一格上方的小標題）
+const SUBJ = { "國": "國文", "英": "英文", "數A": "數學A", "數B": "數學B", "社": "社會", "自": "自然", "英聽": "英聽", "組合": "學測組合" };
+const NUM = "一二三四五六";
+function cellLabel(f) {
+  if (f === "code") return "校系代碼";
+  if (f === "gender") return "性別";
+  if (f === "name") return "校系名稱";
+  if (f === "quota") return "名額";
+  if (f === "over") return "*＝有超篩";
+  if (f.startsWith("check:")) return SUBJ[f.slice(6)];
+  if (f.startsWith("mult:")) return SUBJ[f.slice(5)];
+  if (f.startsWith("step:")) return "順序" + NUM[+f.slice(5) - 1];
+  return f;
+}
+// 欄位分組：同一組放在一起、上方寫組名；寬度不夠時整組換行（一組本身就太寬才拆開）
+const GROUPS = [
+  { name: "校系", test: f => ["code", "gender", "name", "quota"].includes(f) },
+  { name: "檢定標準", test: f => f.startsWith("check:"), optional: true },
+  { name: "篩選倍率", test: f => f.startsWith("mult:") },
+  { name: "通過倍率篩選最低級分", test: f => f.startsWith("step:") },
+  { name: "同級分超篩", test: f => f === "over" },
+];
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  return r.json();
+}
+
+// ── 左側清單 ─────────────────────────────────────────
+async function refreshList() {
+  const d = await api(`/api/list?year=${S.year}`);
+  if (!(S.year in d.years) && 115 in d.years) {
+    S.year = 115;
+    localStorage.setItem("rv.year", "115");
+    return refreshList();
+  }
+  $("#years").replaceChildren(...Object.entries(d.years).map(([y, n]) =>
+    h("button", { class: +y === S.year ? "on" : "", onclick: () => { S.year = +y; localStorage.setItem("rv.year", y); S.source = null; S.sheet = null; renderMain(); refreshList(); } },
+      y, h("small", {}, n))));
+  $("#ticker").textContent = d.log.slice(-1)[0] || "";
+  $("#ticker").title = d.log.join("\n");
+  const items = d.items.slice().sort((a, b) => (a.prefix || "999").localeCompare(b.prefix || "999") || a.source.localeCompare(b.source));
+  $("#list").replaceChildren(...(items.length ? items.map(it => {
+    const c = it.counts;
+    const st = it.state === "processing" ? h("span", { class: "chip c-proc" }, "辨識中…")
+      : it.state === "queued" ? h("span", { class: "chip c-queue" }, "排隊中")
+      : it.state === "error" ? h("span", { class: "chip c-err", title: it.msg }, "失敗") : null;
+    const sub = c ? [h("span", {}, `${c.total} 列`),
+      h("span", { class: "chip " + (c.user === c.total ? "c-user" : "c-none") }, `你 ${c.user}/${c.total}`),
+      h("span", { class: "chip c-claude" }, `Claude ${c.claude}`),
+      c.review ? h("span", { class: "chip c-review" }, `待確認 ${c.review}`) : null] : [];
+    const bar = c ? h("div", { class: "bar" },
+      h("i", { class: "u", style: `width:${c.user / c.total * 100}%` }),
+      h("i", { class: "c", style: `width:${Math.max(0, c.claude - c.user) / c.total * 100}%` }),
+      h("i", { class: "r", style: `width:${c.review / c.total * 100}%` })) : null;
+    return h("button", { class: "school" + (it.source === S.source ? " on" : ""), onclick: () => openSheet(it.source) },
+      h("div", { class: "nm" }, h("span", {}, it.school || it.source), h("span", {}, it.prefix)),
+      h("div", { class: "sub" }, st, ...sub), bar);
+  }) : [h("div", { class: "empty" }, `data/official_raw/${S.year}/ 還沒有圖片`)]));
+  const cur = d.items.find(i => i.source === S.source);
+  if (cur && cur.state === "done" && !S.sheet) openSheet(S.source);
+}
+
+async function openSheet(source) {
+  S.source = source;
+  S.focus = 0;
+  const d = await api(`/api/sheet?year=${S.year}&source=${encodeURIComponent(source)}`);
+  S.sheet = d.error ? null : d;
+  renderMain();
+  refreshList();
+}
+
+// ── 主畫面 ───────────────────────────────────────────
+function visibleRows() {
+  if (!S.sheet) return [];
+  return S.sheet.rows.filter(r =>
+    S.filter === "all" ? true
+      : S.filter === "todo" ? !r.verified_user
+      : r.status === "review" || (r.uncertain.length && !r.verified_user));
+}
+
+function renderMain() {
+  const main = $("#main");
+  if (!S.source) { main.replaceChildren(h("div", { class: "empty" }, "左邊選一所學校。")); return; }
+  if (!S.sheet) { main.replaceChildren(h("div", { class: "empty" }, "這一校還在辨識，完成後會自動顯示。")); return; }
+  const rows = visibleRows();
+  const all = S.sheet.rows;
+  const userDone = all.filter(r => r.verified_user).length;
+  const seg = (k, t) => h("button", { class: S.filter === k ? "on" : "", onclick: () => { S.filter = k; S.focus = 0; renderMain(); } }, t);
+  const canBulk = rows.filter(r => r.status !== "review" && !r.verified_user).length;
+  const toolbar = h("div", { class: "toolbar" },
+    h("h2", {}, S.sheet.meta.school || S.source),
+    h("span", { class: "chip " + (userDone === all.length ? "c-user" : "c-none") }, `你核對 ${userDone}/${all.length}`),
+    h("span", { class: "chip c-claude" }, `Claude 核對 ${all.filter(r => r.verified_by).length}`),
+    h("span", { class: "chip c-review" }, `待確認 ${all.filter(r => r.status === "review").length}`),
+    h("div", { class: "seg" }, seg("todo", "你還沒核對的"), seg("problem", "有問題的"), seg("all", "全部")),
+    h("label", {}, h("input", { type: "checkbox", checked: S.showCheck, onchange: e => { S.showCheck = e.target.checked; localStorage.setItem("rv.check", S.showCheck ? "1" : "0"); renderMain(); } }), " 檢定標準"),
+    h("label", { class: "hint" }, "縮放 ", h("input", { type: "range", min: 0.4, max: 1.4, step: 0.05, value: S.zoom,
+      onchange: e => { S.zoom = +e.target.value; localStorage.setItem("rv.zoom", S.zoom); renderMain(); } })),
+    canBulk ? h("button", { class: "btn good", onclick: verifyVisible, title: "把目前清單上、沒有紅色問題的列全部標為你核對無誤" }, `✓ 畫面上 ${canBulk} 列我都核對了`) : null,
+    h("span", { class: "hint" }, h("kbd", {}, "J"), "/", h("kbd", {}, "K"), " 上下列　", h("kbd", {}, "V"), " 核對無誤　點格子修改，", h("kbd", {}, "Enter"), " 存、", h("kbd", {}, "Esc"), " 取消"));
+  const list = h("div", { id: "rows" }, ...(rows.length ? rows.map((r, i) => renderRow(r, i)) : [h("div", { class: "empty" }, "這個篩選條件下沒有列了 👍")]));
+  main.replaceChildren(toolbar, list);
+  focusRow(Math.min(S.focus, rows.length - 1), false);
+}
+
+function renderRow(r, i) {
+  const st = r.status === "review" ? h("span", { class: "chip c-review" }, "待確認") : null;
+  const claude = h("span", { class: "chip " + (r.verified_by ? "c-claude" : "c-none") }, r.verified_by ? "Claude ✓" : "Claude 未核");
+  const user = h("span", { class: "chip " + (r.verified_user ? "c-user" : "c-none") }, r.verified_user ? "你 ✓" : "你未核");
+  const vbtn = h("button", { class: r.verified_user ? "btn ghost" : "btn good", onclick: e => { e.stopPropagation(); verifyRow(r); } },
+    r.verified_user ? "取消我的核對" : "✓ 我核對無誤");
+  const head = h("div", { class: "rh" }, h("span", { class: "no", title: `列編號（原圖 y 座標）${r.row}` }, `#${r.seq}`),
+    h("span", { class: "nm" }, `${r.code} ${r.name}${r.gender && r.gender !== "無" ? "（" + r.gender + "）" : ""}`),
+    st, claude, user, r.uncertain.length ? h("span", { class: "chip c-unc" }, `黃色 ${r.uncertain.length} 格辨識沒共識`) : null,
+    h("span", { class: "sp" }), vbtn, r.issues ? h("div", { class: "iss" }, "⚠ " + r.issues) : null);
+  const el = h("div", { class: `row st-${r.status}${r.verified_user ? " u-done" : ""}`, tabindex: -1, onclick: () => focusRow(i, false) }, head);
+  el.append(r.kind === "general" ? renderPair(r) : renderOther(r));
+  return el;
+}
+
+function renderPair(r) {
+  const k = S.zoom, gap = 3, groupGap = 12;
+  const avail = Math.max(320, $("#main").clientWidth - 44);
+  const [y0, y1] = r.y;
+  const hh = Math.round((y1 - y0 + 1) * k);
+  const th = Math.max(22, Math.min(hh, Math.round(40 * k)));
+  const fs = Math.max(11, Math.round(17 * k));
+  const [iw, ih] = S.sheet.meta.size;
+  const url = `/raw/${S.year}/${encodeURIComponent(S.source)}`;
+  const cw = j => (r.boxes[j][1] - r.boxes[j][0] + 1) * k;
+  // 分組；一組本身比畫面寬才拆成單欄
+  let groups = [];
+  for (const g of GROUPS) {
+    if (g.optional && !S.showCheck) continue;
+    const cols = r.fields.map((f, j) => [f, j]).filter(([f]) => g.test(f)).map(([, j]) => j);
+    if (!cols.length) continue;
+    const w = cols.reduce((a, j) => a + cw(j) + gap, 0);
+    if (w <= avail) { groups.push({ name: g.name, cols }); continue; }
+    // 一組比畫面寬：切成盡量塞滿一行的幾段，組名只寫在第一段
+    let chunk = [], cwid = 0, first = true;
+    for (const j of cols) {
+      const wj = cw(j) + gap;
+      if (chunk.length && cwid + wj > avail) { groups.push({ name: first ? g.name : "", cols: chunk }); first = false; chunk = []; cwid = 0; }
+      chunk.push(j); cwid += wj;
+    }
+    if (chunk.length) groups.push({ name: first ? g.name : "", cols: chunk });
+  }
+  // 貪婪換行
+  const lines = [];
+  let cur = [], curW = 0;
+  for (const g of groups) {
+    const w = g.cols.reduce((a, j) => a + cw(j) + gap, 0) + groupGap;
+    if (cur.length && curW + w > avail) { lines.push(cur); cur = []; curW = 0; }
+    cur.push(g); curW += w;
+  }
+  if (cur.length) lines.push(cur);
+
+  const wrap = h("div", { class: "pair" });
+  for (const line of lines) {
+    let x = 0;
+    const cells = [], heads = [];
+    for (const g of line) {
+      const gx = x;
+      for (const j of g.cols) {
+        cells.push({ j, x, w: cw(j), x0: r.boxes[j][0] });
+        x += cw(j) + gap;
+      }
+      heads.push({ name: g.name, x: gx, w: x - gx - gap });
+      x += groupGap;
+    }
+    const head = h("div", { class: "line", style: `height:30px;width:${x}px` },
+      ...heads.filter(g => g.name).map(g => h("div", { class: "hd g", style: `left:${g.x}px;width:${g.w}px` }, g.name)),
+      ...cells.map(c => h("div", { class: "hd", style: `left:${c.x}px;width:${c.w}px;top:15px` }, cellLabel(r.fields[c.j]))));
+    const orig = h("div", { class: "line", style: `height:${hh}px;width:${x}px` },
+      ...cells.map(c => h("div", { class: "oc", style: `left:${c.x}px;width:${c.w}px;height:${hh}px;background-image:url('${url}');background-size:${iw * k}px ${ih * k}px;background-position:${-c.x0 * k}px ${-y0 * k}px` })));
+    const trans = h("div", { class: "line", style: `height:${th}px;width:${x}px;margin:3px 0 8px` },
+      ...cells.map(c => {
+        const field = r.fields[c.j];
+        const cls = "tc" + (r.fixed.includes(field) ? " fix" : r.uncertain.includes(field) ? " unc" : "");
+        const cell = h("div", { class: cls, title: `${cellLabel(field)}｜自動判讀：${r.auto[c.j] || "（空）"}`,
+          style: `left:${c.x}px;width:${c.w}px;height:${th}px;font-size:${fs}px` }, r.cells[c.j] || "");
+        cell.addEventListener("click", e => { e.stopPropagation(); editCell(cell, r, field, r.cells[c.j] || ""); });
+        return cell;
+      }));
+    wrap.append(head, orig, trans);
+  }
+  return wrap;
+}
+
+function renderOther(r) {
+  const k = S.zoom;
+  const [y0, y1] = r.y;
+  const x0 = r.boxes[0][0], x1 = r.boxes[r.boxes.length - 1][1];
+  const [iw, ih] = S.sheet.meta.size;
+  const url = `/raw/${S.year}/${encodeURIComponent(S.source)}`;
+  const orig = h("div", { class: "oc", style: `position:relative;width:${(x1 - x0 + 1) * k}px;height:${(y1 - y0 + 1) * k}px;background-image:url('${url}');background-size:${iw * k}px ${ih * k}px;background-position:${-x0 * k}px ${-y0 * k}px` });
+  const f = (key, label, cls = "") => h("label", { class: cls }, label,
+    h("input", { value: r[key] || "", "data-k": key, onkeydown: e => { e.stopPropagation(); if (e.key === "Enter") saveOther(r, e.target.closest(".other-form")); } }));
+  const form = h("div", { class: "other-form" },
+    f("code", "校系代碼"), f("gender", "性別（無／男／女）"), f("name", "校系名稱", "wide"), f("quota", "名額"),
+    f("check", "檢定標準（國:前標; 英:均標; APCS觀念:4…）", "wide"), f("mult", "篩選倍率（數A:10; APCS實作:5）"),
+    f("steps", "各順序最低級分（數A=11; APCS:實作=4）", "wide"), f("over", "超篩（1＝有 *／0＝沒有 --）"),
+    h("button", { class: "btn", onclick: e => saveOther(r, e.target.closest(".other-form")) }, "儲存"));
+  const hint = r.kind === "tiered"
+    ? "兩層版型（APCS／術科／音樂…）：下面是自動轉出來的結果，請對照原圖檢查，有錯直接改："
+    : "這一列的版型對不起來，請照原圖填下面的欄位：";
+  return h("div", {}, h("div", { class: "hint" }, hint),
+    h("div", { class: "pair" }, orig), form);
+}
+
+function editCell(cell, r, field, value) {
+  if (cell.querySelector("input")) return;
+  const inp = h("input", { value });
+  cell.replaceChildren(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const finish = async save => {
+    if (done) return; done = true;
+    if (save && inp.value.trim() !== value) {
+      S.sheet = await api("/api/fix", { year: S.year, source: S.source, row: r.row, field, value: inp.value.trim(), by: "user" });
+      renderMain(); refreshList();
+    } else cell.replaceChildren(value);
+  };
+  inp.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); finish(true); }
+    else if (e.key === "Escape") finish(false);
+  });
+  inp.addEventListener("blur", () => finish(true));
+}
+
+async function saveOther(r, form) {
+  for (const inp of form.querySelectorAll("input")) {
+    const k = inp.dataset.k;
+    if ((inp.value || "") !== (r[k] || "")) await api("/api/fix", { year: S.year, source: S.source, row: r.row, field: k, value: inp.value.trim(), by: "user" });
+  }
+  await openSheet(S.source);
+}
+
+async function verify(rows, on) {
+  S.sheet = await api("/api/verify", { year: S.year, source: S.source, rows, on, by: "user" });
+  renderMain(); refreshList();
+}
+
+function verifyRow(r) {
+  if (!r.verified_user && r.status === "review") { alert("這一列還有紅色問題（⚠ 那一行），先把格子改對再按核對。"); return; }
+  verify([r.row], !r.verified_user);
+}
+
+function verifyVisible() {
+  const rows = visibleRows().filter(r => r.status !== "review" && !r.verified_user).map(r => r.row);
+  if (rows.length && confirm(`把畫面上 ${rows.length} 列標為「你核對無誤」？（紅色待確認的列不包含在內）`)) verify(rows, true);
+}
+
+function focusRow(i, scroll = true) {
+  const els = [...document.querySelectorAll("#rows .row")];
+  if (!els.length) return;
+  S.focus = Math.max(0, Math.min(els.length - 1, i));
+  els.forEach((el, k) => el.classList.toggle("focus", k === S.focus));
+  if (scroll) els[S.focus].scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+document.addEventListener("keydown", e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const rows = visibleRows();
+  if (e.key === "j") focusRow(S.focus + 1);
+  else if (e.key === "k") focusRow(S.focus - 1);
+  else if (e.key === "v" && rows[S.focus]) verifyRow(rows[S.focus]);
+});
+let resizeT;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => S.sheet && renderMain(), 150); });
+refreshList();
+setInterval(refreshList, 3000);
+</script>
+</body>
+</html>

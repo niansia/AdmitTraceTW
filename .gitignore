@@ -1,0 +1,29 @@
+# 原始匯出（含個資風險），永遠不進 repo；待確認清單可重新產生
+data/raw/
+data/review/
+# 舊版匯入的逐筆級分與原始文字不得納入版控
+data/clean/
+data/reports/judge/
+data/reports/verify/
+data/reports/over/
+output/
+.claude/
+admittrace-*-over.json
+*.sqlite3*
+# 甄選會篩選標準一覽表原圖（官方檔案，不重新散布；轉好的文字在 data/official/）
+data/official_raw/
+# 建置產物
+dist/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# 編輯器 / 系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Cloudflare
+.wrangler/
+.dev.vars
+data/official/proof/

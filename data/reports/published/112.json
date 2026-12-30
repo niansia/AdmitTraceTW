@@ -1,0 +1,2389 @@
+{
+ "year": 112,
+ "source": "fc97ad458255b68d7a819110dbc1e4f2496b188e685498870a45c210278e2b87",
+ "audit": {
+  "total": 596,
+  "matched": 568,
+  "compared": 560,
+  "with_order": 244,
+  "prior": 0,
+  "advice": 123,
+  "review": 258,
+  "accepted": 288,
+  "excluded": 9,
+  "minimum": 41
+ },
+ "departments": {
+  "001012": {
+   "stages": [],
+   "bounds": {
+    "subj": [
+     "國",
+     "英",
+     "數B",
+     "社"
+    ],
+    "ordered": true,
+    "pass_min": 52,
+    "fail_max": null,
+    "n": 3
+   },
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 3
+  },
+  "001022": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001052": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001072": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B",
+      "社"
+     ],
+     "value": 57,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "001082-女": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001102": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 56,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 3
+  },
+  "001142": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001162": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001182": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001192": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "英",
+      "數A",
+      "自",
+      "社"
+     ],
+     "value": 52,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "001202": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001262": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001272": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 56,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    },
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "自"
+     ],
+     "value": 15,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001282": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 52,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001292": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 49,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001312": {
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "英"
+     ],
+     "value": 15,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001342": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001352": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001362": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 44,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 3
+  },
+  "001372": {
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "數A"
+     ],
+     "value": 14,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001382": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001422": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001432": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001442": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001462": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001502": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "社"
+     ],
+     "value": 56,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001512": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001522": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "001532": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001542": {
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "數A"
+     ],
+     "value": 12,
+     "n": 3,
+     "agree": 1.0,
+     "label": "confirmed",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 2
+  },
+  "001552": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 57,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "001582": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "001592": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 44,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "002022": {
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "數B"
+     ],
+     "value": 12,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "002162": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 3
+  },
+  "002202": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "002232": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "002252": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003082": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "003092": {
+   "stages": [
+    {
+     "stage": "over",
+     "step": null,
+     "subj": [
+      "國",
+      "英"
+     ],
+     "value": 28,
+     "n": 3,
+     "agree": 1.0,
+     "label": "reported",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 1
+  },
+  "003102": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003112": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003122": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003322": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "003332": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003342": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "003352": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004052": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "004132": {
+   "stages": [
+    {
+     "stage": "over4",
+     "step": 4,
+     "subj": [
+      "英"
+     ],
+     "value": 12,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004142": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004182": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "004212": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004272": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004292": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B",
+      "社"
+     ],
+     "value": 52,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "004382": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 55,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 3
+  },
+  "004392": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004432": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "004522": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "005012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "005092": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "005162": {
+   "stages": [],
+   "bounds": null,
+   "dist": {
+    "pass": {
+     "36": 3,
+     "37": 1
+    },
+    "subj": [
+     "國",
+     "英",
+     "社"
+    ],
+    "n": 4
+   },
+   "n_reports": 5,
+   "n_self": 5
+  },
+  "006012": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B",
+      "社"
+     ],
+     "value": 51,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 4
+  },
+  "006022": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "006062": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "006072": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "006082": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "006162": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "006172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "006212": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "006232": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "006272": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "006282": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "006292": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "006342": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "006382": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 2
+  },
+  "006392": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "006452": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "007012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "007052": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 57,
+     "n": 2,
+     "agree": 1.0,
+     "label": "double",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 0
+  },
+  "007072": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 52,
+     "n": 2,
+     "agree": 1.0,
+     "label": "double",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 6,
+   "n_self": 4
+  },
+  "007142": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "008092": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "008172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "008242": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "008422": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "009182": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011042": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011052": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011062": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011072": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "011092": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011132": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "011222": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011282": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011292": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "011302": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011322": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "011332": {
+   "stages": [],
+   "bounds": null,
+   "dist": {
+    "pass": {
+     "43": 3
+    },
+    "subj": [
+     "英",
+     "數A",
+     "自"
+    ],
+    "n": 3
+   },
+   "n_reports": 3,
+   "n_self": 3
+  },
+  "011402": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "012012": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 57,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "012022": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "數A",
+      "自",
+      "社"
+     ],
+     "value": 56,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "012032": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 56,
+     "n": 3,
+     "agree": 1.0,
+     "label": "confirmed",
+     "mult": null
+    },
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "國"
+     ],
+     "value": 14,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    },
+    {
+     "stage": "over4",
+     "step": 4,
+     "subj": [
+      "英"
+     ],
+     "value": 15,
+     "n": 2,
+     "agree": 1.0,
+     "label": "double",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 5,
+   "n_self": 2
+  },
+  "012042": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "012052": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 49,
+     "n": 2,
+     "agree": 1.0,
+     "label": "double",
+     "mult": null
+    },
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "自"
+     ],
+     "value": 13,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 6,
+   "n_self": 4
+  },
+  "012122": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英"
+     ],
+     "value": 25,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "013012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "013022": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 3
+  },
+  "013052": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "013062": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "013102": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "013202": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "013232": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "013402": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "013432": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "013482": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "015352": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "016012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "016092": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "016142": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "016152": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "016192": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B"
+     ],
+     "value": 39,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "016222": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "016242": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "020202": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 25,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "020262": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "020332": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "020452": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "020532": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "021102": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "021152": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "021212": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "021232": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "021262": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "022012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "023012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "023152": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "023292": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "026012": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 57,
+     "n": 3,
+     "agree": 1.0,
+     "label": "confirmed",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 5,
+   "n_self": 2
+  },
+  "026192": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "027112": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "027122": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "027242": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "027302": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A"
+     ],
+     "value": 34,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "030032": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 3,
+   "n_self": 1
+  },
+  "032162": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "033232": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "034302": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "035062": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "036202": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "040032": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "041012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "041122": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "041152": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "041172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "041212": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "041282": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "041292": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "045502": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "046102": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "047062": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "058082": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "099012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "099092": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "099132": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "099172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "099312": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 5,
+   "n_self": 4
+  },
+  "099402": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "099422": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "100402": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "100422": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "101072": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "101172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "108012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "108172": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "109012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "109032": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 1
+  },
+  "109042": {
+   "stages": [
+    {
+     "stage": "over",
+     "step": null,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 55,
+     "n": 4,
+     "agree": 1.0,
+     "label": "reported",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 8,
+   "n_self": 4
+  },
+  "109052": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 2,
+   "n_self": 2
+  },
+  "109062": {
+   "stages": [
+    {
+     "stage": "over",
+     "step": null,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 53,
+     "n": 3,
+     "agree": 1.0,
+     "label": "reported",
+     "mult": null
+    }
+   ],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 5,
+   "n_self": 2
+  },
+  "109082": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "109122": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "150062": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  },
+  "152012": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "153222": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 0
+  }
+ },
+ "advice": [
+  {
+   "key": "",
+   "text": "儒林那個落點說會過 結果沒過"
+  },
+  {
+   "key": "",
+   "text": "加油🥹！努力讀書&相信自己 分數不會背叛你的！"
+  },
+  {
+   "key": "",
+   "text": "國英真的超級無敵重要大家加油，然後祝我有上QQQQ"
+  },
+  {
+   "key": "",
+   "text": "國英要加油"
+  },
+  {
+   "key": "",
+   "text": "大陸大學可以試看看"
+  },
+  {
+   "key": "",
+   "text": "如果沒有特別對某些科系有興趣的話 新課綱大膽的填"
+  },
+  {
+   "key": "",
+   "text": "如果沒有特別對某些科系有興趣的話 新課綱大膽的填"
+  },
+  {
+   "key": "001012",
+   "text": "學弟妹加油！"
+  },
+  {
+   "key": "001012",
+   "text": "英文一定要拼上來！"
+  },
+  {
+   "key": "001052",
+   "text": "如果沒有特別對某些科系有興趣的話 新課綱大膽的填"
+  },
+  {
+   "key": "001072",
+   "text": "國英考高一點不要進超篩"
+  },
+  {
+   "key": "001072",
+   "text": "超篩很恐怖"
+  },
+  {
+   "key": "001102",
+   "text": "國英不能放，數自是重點"
+  },
+  {
+   "key": "001152",
+   "text": "勇敢填"
+  },
+  {
+   "key": "001172",
+   "text": "一類的首先國英要讀好～～然後社會也是越高越有利。我覺得超額篩選之類的參考看看就好！分數都還是有可能會變動，感覺真的很看運氣"
+  },
+  {
+   "key": "001242",
+   "text": "加油加油"
+  },
+  {
+   "key": "001262",
+   "text": "以後台大牙直接估跟台大醫陽明醫同級分🫠"
+  },
+  {
+   "key": "001272",
+   "text": "自然滿級真的很吃香😢"
+  },
+  {
+   "key": "001302",
+   "text": "加油!"
+  },
+  {
+   "key": "001342",
+   "text": "加油"
+  },
+  {
+   "key": "001372",
+   "text": "工程B組分數一年比一年高，特別是醫牙資電的來填保底，想唸台大工學院可以考工程A（機械、土木、工海）"
+  },
+  {
+   "key": "001382",
+   "text": "如果沒有特別對某些科系有興趣的話 新課綱大膽的填"
+  },
+  {
+   "key": "001432",
+   "text": "希望能幫到你們"
+  },
+  {
+   "key": "001442",
+   "text": "遇到挫折時不要太快就放棄 也許再試一次就能反轉局面"
+  },
+  {
+   "key": "001462",
+   "text": "加油 要勇敢的填自己想要的"
+  },
+  {
+   "key": "001492",
+   "text": "祝大家不會像我被超篩刷掉 加油"
+  },
+  {
+   "key": "001502",
+   "text": "想填商科的話國英數A一定要衝高，社會科趨勢就是閱讀理解，多唸不一定有用"
+  },
+  {
+   "key": "001502",
+   "text": "數學好好讀🥲"
+  },
+  {
+   "key": "001522",
+   "text": "數學多練"
+  },
+  {
+   "key": "001532",
+   "text": "大家加油！相信自己🫶"
+  },
+  {
+   "key": "001532",
+   "text": "落點分析or分析達人真的看看就好；） 還是往高（夢幻？）填比較不會後悔"
+  },
+  {
+   "key": "001542",
+   "text": "不要畫錯卡（最穩的英文給他畫錯卡 害我只能走分科 氣死了"
+  },
+  {
+   "key": "001542",
+   "text": "希望能幫到你們"
+  },
+  {
+   "key": "001542",
+   "text": "想填台大管院，請先把數A考高 雖然只有要求前標，但建議要有頂標比較穩 科目準備程度 數A>>>英文>國文=社會"
+  },
+  {
+   "key": "001552",
+   "text": "不要放棄數A!"
+  },
+  {
+   "key": "001592",
+   "text": "想拼這科系就果斷放國文o(^▽^)o"
+  },
+  {
+   "key": "001652",
+   "text": "反正都很亂 要敢填！"
+  },
+  {
+   "key": "002092",
+   "text": "千萬不要看到通過篩選最低分就來填,要注重的是最後一篩要比最低分高,一旦進入超篩是很恐怖的"
+  },
+  {
+   "key": "002172",
+   "text": "加油 我也要加油"
+  },
+  {
+   "key": "002232",
+   "text": "學測好好考！！加油"
+  },
+  {
+   "key": "003012",
+   "text": "我國文爆冷門的考爛之後，幾乎前段的中文系都不能填，只能分科🥲"
+  },
+  {
+   "key": "003082",
+   "text": "今年的數據好奇怪 然後英文一定要考高 加油！"
+  },
+  {
+   "key": "003092",
+   "text": "志願勇敢填!如果個申沒上心儀的校系就去分科吧！如果連自己的夢想都不去拼一次的話，那只會後悔一輩子"
+  },
+  {
+   "key": "003092",
+   "text": "篩選最低倍率參考就好😢"
+  },
+  {
+   "key": "004052",
+   "text": "加油!!"
+  },
+  {
+   "key": "004082",
+   "text": "大家加油"
+  },
+  {
+   "key": "004092",
+   "text": "地科🔥 今年個申是賭博吧 分數大漲大跌的都有"
+  },
+  {
+   "key": "004142",
+   "text": "加油!!!希望可以把這優良傳統延續下去。"
+  },
+  {
+   "key": "004282",
+   "text": "加油"
+  },
+  {
+   "key": "004292",
+   "text": "希望能幫到你們"
+  },
+  {
+   "key": "004382",
+   "text": "國自很重要 加油"
+  },
+  {
+   "key": "004392",
+   "text": "加油"
+  },
+  {
+   "key": "004432",
+   "text": "加油"
+  },
+  {
+   "key": "004542",
+   "text": "加油"
+  },
+  {
+   "key": "005012",
+   "text": "英文好好讀"
+  },
+  {
+   "key": "005162",
+   "text": "個申大跳水 超哭🥹"
+  },
+  {
+   "key": "006022",
+   "text": "請放膽填志願✨我原本以為不會上的結果都上了"
+  },
+  {
+   "key": "006162",
+   "text": "不看社會真的造福我這種明明社會組社會還爛的一塌糊塗的人類"
+  },
+  {
+   "key": "006162",
+   "text": "希望能幫到你們"
+  },
+  {
+   "key": "006172",
+   "text": "希望能幫到你們"
+  },
+  {
+   "key": "006202",
+   "text": "填夢幻一點"
+  },
+  {
+   "key": "006232",
+   "text": "希望能幫到你們"
+  },
+  {
+   "key": "006302",
+   "text": "頂大數學很重要😭😭😭"
+  },
+  {
+   "key": "006322",
+   "text": "喜歡就填因為前一年的分數根本不能參考！"
+  },
+  {
+   "key": "006342",
+   "text": "如果有鐘擺效應的學校還是小心一點_(´ཀ`」 ∠)_"
+  },
+  {
+   "key": "006382",
+   "text": "國英要考好⋯⋯"
+  },
+  {
+   "key": "006392",
+   "text": "加油"
+  },
+  {
+   "key": "007012",
+   "text": "謝謝這個超篩資料幫助我112預估過6個志願,教育部及各大學設計遊戲規則還不公布超篩,資訊不透明不公平,我們自己來!請傳承下去~"
+  },
+  {
+   "key": "007142",
+   "text": "超篩被打爆，希望學弟妹不要看到一階分數就和我一樣傻傻填下去"
+  },
+  {
+   "key": "007232",
+   "text": "：）"
+  },
+  {
+   "key": "008082",
+   "text": "落點分析完全沒參考價值了絕對不要信"
+  },
+  {
+   "key": "008172",
+   "text": "希望你們都可以上想要的學校😭😭"
+  },
+  {
+   "key": "008302",
+   "text": "學測一定要認真檢查，千萬不要在不該失分的地方失分，因為有時候一題就會掉一級分，離你想要讀的學校校系就會失之交臂。學弟妹們加油！一定要撐到最後一刻🥰"
+  },
+  {
+   "key": "009182",
+   "text": "你們一定要記得幾個夢幻幾個保底喔"
+  },
+  {
+   "key": "011052",
+   "text": "今年好像很多人有上夢幻（我也是其中之一），明年個申的時候要小心，覺得今年的參考性可能不大"
+  },
+  {
+   "key": "011062",
+   "text": "英文真的超重要；）學弟妹們加油！！"
+  },
+  {
+   "key": "011232",
+   "text": "加油~"
+  },
+  {
+   "key": "011242",
+   "text": "鐘擺效應明顯"
+  },
+  {
+   "key": "011282",
+   "text": "自然是超篩重點"
+  },
+  {
+   "key": "011292",
+   "text": "加油"
+  },
+  {
+   "key": "011322",
+   "text": "清大電機甲乙和台大電機二階衝"
+  },
+  {
+   "key": "011542",
+   "text": "各位美術生不要放棄學科RRR"
+  },
+  {
+   "key": "012122",
+   "text": "英文很重要 好好讀書 現在還來得及！"
+  },
+  {
+   "key": "013022",
+   "text": "今年倍率(數5英5自3)跟去年(數5自5英3)不一樣要注意一下"
+  },
+  {
+   "key": "013022",
+   "text": "頂大電資略漲"
+  },
+  {
+   "key": "013052",
+   "text": "記得數學不能掉"
+  },
+  {
+   "key": "013062",
+   "text": "加油啊~不要像我一樣考不上大學"
+  },
+  {
+   "key": "013102",
+   "text": "加油"
+  },
+  {
+   "key": "013172",
+   "text": "加油"
+  },
+  {
+   "key": "013202",
+   "text": "當初是夢幻結果過了～喜歡都可以試試看～"
+  },
+  {
+   "key": "013402",
+   "text": "加油！祝各位金榜題名"
+  },
+  {
+   "key": "013422",
+   "text": "加油"
+  },
+  {
+   "key": "013522",
+   "text": "所以到底為什麼北醫英文篩到比陽明高啦！"
+  },
+  {
+   "key": "014082",
+   "text": "認真準備學測，好好讀書，不要偷懶，給自己的計畫訂一個期限與目標，看自己能不能完成，也看自己的能力在哪裡，不要眼高手低，更不要覺得自己達不到目標而卻步。"
+  },
+  {
+   "key": "015352",
+   "text": "加油..."
+  },
+  {
+   "key": "016152",
+   "text": "一定要把超篩考慮進去"
+  },
+  {
+   "key": "016242",
+   "text": "加油!!"
+  },
+  {
+   "key": "020172",
+   "text": "志願填自己想要的 勇敢填"
+  },
+  {
+   "key": "020202",
+   "text": "想上的學校科系直接填不要管夢不夢幻都有機會 今年夢幻變保底=="
+  },
+  {
+   "key": "021212",
+   "text": "加油阿"
+  },
+  {
+   "key": "023092",
+   "text": "認真看清楚自己想要的，可以賭一賭"
+  },
+  {
+   "key": "023292",
+   "text": "填志願要小心鐘擺效應！！"
+  },
+  {
+   "key": "026012",
+   "text": "加油！我來去🈯了"
+  },
+  {
+   "key": "027252",
+   "text": "加油"
+  },
+  {
+   "key": "034302",
+   "text": "把握每一次的機會"
+  },
+  {
+   "key": "035142",
+   "text": "加油"
+  },
+  {
+   "key": "046162",
+   "text": "法律的分數比較低🥲"
+  },
+  {
+   "key": "046202",
+   "text": "加油 志願大膽填夢幻就對了 不要太多保守"
+  },
+  {
+   "key": "046472",
+   "text": "不要聽老師的，太保守"
+  },
+  {
+   "key": "050052",
+   "text": "加油"
+  },
+  {
+   "key": "099032",
+   "text": "學弟妹加油！北大法三組只能填一個，哪一個會最高分真的不知道，所以就照自己喜歡的填就好！"
+  },
+  {
+   "key": "099092",
+   "text": "國英好好考 拜託了"
+  },
+  {
+   "key": "099172",
+   "text": "今年北大分數不知道是怎樣 不過一定要認真讀書 住順利上理想校系!"
+  },
+  {
+   "key": "099172",
+   "text": "數學考好去頂大！！"
+  },
+  {
+   "key": "099172",
+   "text": "要小心鐘擺效應 不要看到去年分數低的就填！"
+  },
+  {
+   "key": "099312",
+   "text": "希望後面的學弟妹能看看超篩分數再填，不要像我一樣六間有四間都是被超篩刷掉。。。"
+  },
+  {
+   "key": "099312",
+   "text": "提早準備有把握面對大考"
+  },
+  {
+   "key": "099372",
+   "text": "數學要儘量拉高 加油"
+  },
+  {
+   "key": "099422",
+   "text": "數據可以參考 但絕不可盡信呀"
+  },
+  {
+   "key": "100182",
+   "text": "拜託 強烈建議避開超篩 很恐怖"
+  },
+  {
+   "key": "109032",
+   "text": "除了各大落點分析，也要自己算一算"
+  },
+  {
+   "key": "109042",
+   "text": "感覺每年北醫藥各組分數都很浮動？學弟妹可以勇敢填填看加油"
+  },
+  {
+   "key": "153322",
+   "text": "加油"
+  }
+ ]
+}

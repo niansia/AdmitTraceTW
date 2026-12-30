@@ -1,0 +1,470 @@
+﻿year,code,subjects,source
+111,020012,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=25
+111,020022,國+英+社; 社; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=25
+111,020032,國+英+社; 國; 英; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=25
+111,020042,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=26
+111,020052,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=26
+111,020062,國+英+數B+社; 社; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=26
+111,020072,國+英+數B+社; 英; 國; 數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=27
+111,020082,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=27
+111,020092,國+英+社; 國; 社; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=27
+111,020102,國+英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=28
+111,020122,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=28
+111,020142,國+英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=29
+111,020152,國+英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=29
+111,020162,國+英+數A+自; 英; 國; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=30
+111,020172,國+英+數A+自; 英; 自; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=30
+111,020182,英+數A+自; 英; 自; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=30
+111,020192,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=31
+111,020202,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=31
+111,020212,英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=31
+111,020222,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=32
+111,020232,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=32
+111,020242,英+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=32
+111,020252,英+數A+自; 數A; 自; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=33
+111,020262,英+數A+自; 數A; 自; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=33
+111,020272,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=33
+111,020282,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=34
+111,020292,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=34
+111,020302,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=34
+111,020312,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=35
+111,020322,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=35
+111,020332,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=35
+111,020342,國+英+社; 國; 英; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=36
+111,020352,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=36
+111,020362,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=36
+111,020372,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=37
+111,020382,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=37
+111,020392,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=37
+111,020402,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=38
+111,020412,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=38
+111,020422,國+英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=38
+111,020442,國+英+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=39
+111,020452,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=39
+111,020462,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=40
+111,020472,英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=40
+111,020492,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=41
+111,020512,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=41
+111,020522,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=42
+111,020532,國+英+數B; 數B; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=42
+111,020542,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=42
+111,020552,國+英+數B+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=43
+111,020562,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=43
+111,020572,英+數B+社; 數B; 英; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=43
+111,020582,國+英+社; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=44
+111,020592,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=44
+111,020612,國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/8bbaeba5-13b4-4539-933f-378ba12b4a45.pdf#page=45
+111,099012,國+英+數B+社,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=20
+111,099022,國+英+數B+社,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=21
+111,099032,國+英+數B+社,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=22
+111,099042,國+英+數A+社; 英; 數A,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=23
+111,099052,國+英+數A+社; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=24
+111,099062,國+英+數A+社; 英; 數A; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=25
+111,099072,國+英+數A; 英; 數A; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=26
+111,099082,國+英+數A+社,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=27
+111,099092,國+英+數A; 數A,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=28
+111,099102,國+英+數B+社; 英; 數B; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=29
+111,099112,國+英+數B+社; 英; 數B; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=30
+111,099122,國+英+數B+社; 社; 國; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=31
+111,099132,國+英+數B+社; 社; 國; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=32
+111,099142,國+英+數A+社; 數A; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=33
+111,099152,國+英+數A+社; 數A; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=34
+111,099162,國+英+數B; 國; 英; 數B,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=35
+111,099172,英+數B+社; 社; 英; 數B,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=36
+111,099182,國+英+數B; 數B; 英; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=37
+111,099192,國+英+數A+社; 數A; 英; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=38
+111,099202,國+英+數A+社; 數A; 英; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=39
+111,099212,英+數B+社; 數B; 英; 社,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=40
+111,099222,國+英+數B+社; 國; 英; 數B,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=41
+111,099232,國+英+數B+社; 國; 英; 數B,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=42
+111,099242,國+英+數B+社; 國; 英; 數B,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=43
+111,099252,國+英+社; 國; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=44
+111,099262,國+英+社; 國; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=45
+111,099272,國+英+數B+社; 英; 國; 社,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=46
+111,099282,國+英+數B; 英; 國; 數B,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=47
+111,099292,國+英+社; 社; 國; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=48
+111,099302,國+英+社; 社; 國,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=49
+111,099312,英+數A+自,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=50
+111,099322,英+數A,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=51
+111,099332,英+數A+自,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=52
+111,099342,英+數A+自,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=53
+111,099352,英+數A+自; 數A; 自; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=54
+111,099362,英+數A+自; 數A; 自; 英,https://cms-carrier.ntpu.edu.tw/uploads/111_0323_06b9751323.pdf#page=55
+112,016012,國+英+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=2
+112,016022,國+英+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=2
+112,016032,國+英+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=2
+112,016042,國+英+數B+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=3
+112,016052,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=3
+112,016062,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=3
+112,016072,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=4
+112,016082,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=4
+112,016092,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=4
+112,016102,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=5
+112,016112,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=5
+112,016122,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=5
+112,016132,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=6
+112,016142,數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=6
+112,016152,英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=6
+112,016162,國+英+數B+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=7
+112,016172,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=7
+112,016182,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=7
+112,016192,國+英+數B,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=8
+112,016202,國+英+數B+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=8
+112,016212,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=8
+112,016222,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=9
+112,016232,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=9
+112,016242,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=9
+112,016252,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=10
+112,016262,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=10
+112,016272,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=10
+112,016282,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=11
+112,016292,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=11
+112,016302,國+英+數B+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=11
+112,016312,國+英+數B+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=12
+112,016322,英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=12
+112,016332,英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=12
+112,016342,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=13
+112,016352,國+英+數B+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=13
+112,016362,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=13
+112,016372,國+英+數A+自,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=14
+112,016382,國+英+社,https://fm.mgt.ncu.edu.tw/files/system/files/%E5%85%AC%E5%91%8A/112%E5%B9%B4%E5%BA%A6_%E6%9C%AC%E6%A0%A1All%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E7%B0%A1%E7%AB%A0%E5%88%86%E5%89%87.pdf#page=14
+112,020012,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=25
+112,020022,國+英+社; 社; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=25
+112,020032,國+英+社; 國; 社; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=25
+112,020042,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=26
+112,020052,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=26
+112,020062,國+英+數B+社; 社; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=26
+112,020072,國+英+數B+社; 英; 國; 數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=27
+112,020082,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=27
+112,020092,國+英+社; 國; 英; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=27
+112,020102,國+英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=28
+112,020122,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=28
+112,020132,國+英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=29
+112,020142,國+英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=29
+112,020152,國+英+數A; 英; 國; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=29
+112,020162,英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=30
+112,020172,英+數A+自; 英; 自; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=30
+112,020182,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=30
+112,020192,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=31
+112,020202,英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=31
+112,020212,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=31
+112,020222,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=32
+112,020232,英+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=32
+112,020242,英+數A+自; 數A; 自; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=32
+112,020252,英+數A+自; 數A; 自; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=33
+112,020262,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=33
+112,020272,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=33
+112,020282,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=34
+112,020292,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=34
+112,020302,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=34
+112,020312,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=35
+112,020322,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=35
+112,020332,國+英; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=35
+112,020342,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=36
+112,020352,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=36
+112,020362,國+英; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=36
+112,020372,國+英; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=37
+112,020382,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=37
+112,020392,國+英+數B; 英; 國; 數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=37
+112,020402,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=38
+112,020412,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=38
+112,020432,國+英+自; 英; 自; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=39
+112,020442,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=39
+112,020452,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=39
+112,020462,英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=40
+112,020482,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=40
+112,020492,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=41
+112,020502,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=41
+112,020522,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=42
+112,020532,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=42
+112,020542,英+數B+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=42
+112,020552,國+英; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=43
+112,020562,英+數B; 數B; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=43
+112,020572,國+社; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=43
+112,020582,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=44
+112,020602,國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/241f680d-c800-4a06-9048-dbaf22cfebc4.pdf#page=44
+112,027012,國+英+社; 國; 社; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=1
+112,027022,國+英+社; 英; 國; 社,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=2
+112,027032,國+英; 國; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=3
+112,027042,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=4
+112,027062,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=5
+112,027082,國+英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=6
+112,027092,英+數A+自; 英; 數A; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=7
+112,027102,國+英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=8
+112,027112,國+英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=9
+112,027122,英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=10
+112,027152,國+英+數A+自; 英; 數A; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=11
+112,027172,國+英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=12
+112,027192,英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=13
+112,027212,國+英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=14
+112,027232,英+數B; 英; 數B,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=15
+112,027242,國+英+數A; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=16
+112,027252,國+英+數A; 數A; 英; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=17
+112,027272,英+數A+自; 英; 自; 數A,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=18
+112,027282,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=19
+112,027292,國+英+數A+自; 英; 數A; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=20
+112,027302,國+英+數A; 英; 數A; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=21
+112,027312,英+數B+社; 社; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=22
+112,027322,國+英+數A; 國; 英; 數A,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=23
+112,027332,國+英+社; 英; 國; 社,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=24
+112,027342,國+英+數B; 英; 數B; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=25
+112,027352,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=26
+112,027362,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=27
+112,027372,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=28
+112,027382,國+英+社; 社; 英; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=29
+112,027392,國+英; 英; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/76/pta_196832_2341545_58719.pdf#page=30
+112,041062,英+數A+自,https://eq.ccu.edu.tw/var/file/70/1070/img/264/858021753.pdf#page=1
+113,016012,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E4%B8%AD%E5%9C%8B%E6%96%87%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016022,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%8B%B1%E7%BE%8E%E8%AA%9E%E6%96%87%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016032,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%B3%95%E5%9C%8B%E8%AA%9E%E6%96%87%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016052,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%95%B8%E5%AD%B8%E7%B3%BB%E6%95%B8%E5%AD%B8%E7%A7%91%E5%AD%B8%E7%B5%84.pdf#page=1&availability=archived
+113,016072,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016082,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%8C%96%E5%AD%B8%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016092,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%85%89%E9%9B%BB%E7%A7%91%E5%AD%B8%E8%88%87%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016102,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%90%86%E5%AD%B8%E9%99%A2%E5%AD%B8%E5%A3%AB%E7%8F%AD.pdf#page=1&availability=archived
+113,016112,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%9C%9F%E6%9C%A8%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016122,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%A9%9F%E6%A2%B0%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%E5%85%88%E9%80%B2%E6%9D%90%E6%96%99%E8%88%87%E7%B2%BE%E5%AF%86%E8%A3%BD%E9%80%A0%E7%B5%84.pdf#page=1&availability=archived
+113,016132,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%A9%9F%E6%A2%B0%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%E5%85%89%E6%A9%9F%E9%9B%BB%E5%B7%A5%E7%A8%8B%E7%B5%84.pdf#page=1&availability=archived
+113,016142,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%A9%9F%E6%A2%B0%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%E8%A8%AD%E8%A8%88%E8%88%87%E5%88%86%E6%9E%90%E7%B5%84.pdf#page=1&availability=archived
+113,016152,數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%8C%96%E5%AD%B8%E5%B7%A5%E7%A8%8B%E8%88%87%E6%9D%90%E6%96%99%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016162,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%B7%A5%E5%AD%B8%E9%99%A2%E5%AD%B8%E5%A3%AB%E7%8F%AD.pdf#page=1&availability=archived
+113,016182,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E7%AE%A1%E7%90%86%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016202,國+英+數B,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%B6%93%E6%BF%9F%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016212,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B2%A1%E5%8B%99%E9%87%91%E8%9E%8D%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016222,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E9%9B%BB%E6%A9%9F%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016232,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016262,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E9%80%9A%E8%A8%8A%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016272,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E9%9B%BB%E6%A9%9F%E5%AD%B8%E9%99%A2%E5%AD%B8%E5%A3%AB%E7%8F%AD.pdf#page=1&availability=archived
+113,016292,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%A4%AA%E7%A9%BA%E7%A7%91%E5%AD%B8%E8%88%87%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016302,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%9C%B0%E7%90%83%E7%A7%91%E5%AD%B8%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,016312,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%9C%B0%E7%90%83%E7%A7%91%E5%AD%B8%E5%AD%B8%E9%99%A2%E5%AD%B8%E5%A3%AB%E7%8F%AD.pdf#page=1&availability=archived
+113,016322,國+英+數B+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%AE%A2%E5%AE%B6%E8%AA%9E%E6%96%87%E6%9A%A8%E7%A4%BE%E6%9C%83%E7%A7%91%E5%AD%B8%E5%AD%B8%E7%B3%BB%E5%AE%A2%E5%AE%B6%E8%AA%9E%E6%96%87%E5%8F%8A%E5%82%B3%E6%92%AD%E7%B5%84.pdf#page=1&availability=archived
+113,016342,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/113/02-%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%94%9F%E5%91%BD%E7%A7%91%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+113,020012,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=25
+113,020022,國+英+社; 社; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=25
+113,020032,國+英+社; 國; 社; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=25
+113,020042,國+英+社; 國; 社; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=26
+113,020052,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=26
+113,020072,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=27
+113,020082,國+英+數B+社; 社; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=27
+113,020092,國+英+數B+社; 英; 國; 數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=27
+113,020102,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=28
+113,020112,國+英+社; 國; 英; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=28
+113,020122,國+英+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=28
+113,020132,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=29
+113,020152,英+數A+社+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=29
+113,020162,英+數A+社+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=30
+113,020172,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=30
+113,020182,英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=30
+113,020192,英+數A+自; 英; 自; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=31
+113,020212,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=31
+113,020222,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=32
+113,020232,英+數A+自; 自; 英; 數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=32
+113,020242,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=32
+113,020252,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=33
+113,020262,英+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=33
+113,020272,英+數A+自; 數A; 自; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=33
+113,020282,英+數A+自; 數A; 自; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=34
+113,020292,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=34
+113,020302,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=34
+113,020312,國+英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=35
+113,020322,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=35
+113,020332,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=35
+113,020342,英+數A,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=36
+113,020352,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=36
+113,020372,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=37
+113,020382,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=37
+113,020392,國+英; 國; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=37
+113,020402,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=38
+113,020412,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=38
+113,020422,國+英+社; 英; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=38
+113,020432,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=39
+113,020442,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=39
+113,020452,國+英; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=39
+113,020462,國+英+數B; 英; 國; 數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=40
+113,020472,國+英+數B; 英; 國; 數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=40
+113,020482,英+數A+自,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=40
+113,020502,國+英+數A+自; 英; 自; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=41
+113,020512,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=41
+113,020522,國+英+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=42
+113,020532,英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=42
+113,020542,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=42
+113,020562,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=43
+113,020572,國+英+數B; 數B; 英; 國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=43
+113,020582,國+英+數B; 數B; 英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=44
+113,020592,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=44
+113,020602,英+數B+社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=44
+113,020612,國+英,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=45
+113,020622,英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=45
+113,020632,國+社; 國; 社,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=45
+113,020642,國+英+數B,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=46
+113,020652,國,https://api-gateway.fju.edu.tw/Admission/data/Bulletins/38deca0f-1e9f-4b1a-9903-6e6d80c578b2.pdf#page=46
+113,027012,國+英+社; 國; 英; 社,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=1
+113,027022,國+英+社; 英; 國; 社,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=2
+113,027032,國+英; 國; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=3
+113,027042,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=4
+113,027052,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=5
+113,027062,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=6
+113,027072,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=7
+113,027082,國+英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=8
+113,027092,英+數A+自; 英; 數A; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=9
+113,027102,國+英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=10
+113,027112,國+英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=11
+113,027122,英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=12
+113,027132,英+數A+自; 英; 數A; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=13
+113,027142,英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=14
+113,027152,英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=15
+113,027162,英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=16
+113,027172,國+英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=17
+113,027182,國+英+數A+自; 數A; 英; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=18
+113,027192,英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=19
+113,027202,英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=20
+113,027212,國+英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=21
+113,027222,英+數A+自; 數A; 自; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=22
+113,027232,英+數B; 英; 數B,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=23
+113,027242,國+英+數A,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=24
+113,027252,國+英+數A; 數A; 英; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=25
+113,027262,英+數B+社; 英; 數B; 社,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=26
+113,027272,英+數A+自; 英; 自; 數A,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=27
+113,027282,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=28
+113,027292,國+英+數A+自; 英; 數A; 自,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=29
+113,027302,國+英+數A; 英; 數A; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=30
+113,027312,英+社; 社; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=31
+113,027322,國+英; 國; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=32
+113,027332,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=33
+113,027342,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=34
+113,027352,國+英+社; 英; 國; 社,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=35
+113,027362,國+英+數B; 英; 數B; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=36
+113,027372,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=37
+113,027382,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=38
+113,027392,英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=39
+113,027402,國+英+社; 社; 英; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=40
+113,027412,國+英; 英; 國,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=41
+113,027422,國+英+數A+自; 自; 數A; 英,https://sdg.nsysu.edu.tw/static/file/311/1311/attach/17/pta_232267_4779828_90433.pdf#page=42
+113,041012,國+英+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=4&availability=archived
+113,041022,國+英+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=4&availability=archived
+113,041032,國+英+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=4&availability=archived
+113,041042,國+英+數B,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=5&availability=archived
+113,041052,英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=5&availability=archived
+113,041062,英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=5&availability=archived
+113,041072,英+數A+自; 自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=6&availability=archived
+113,041082,國+英+數A+自; 英; 自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=6&availability=archived
+113,041092,國+英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=6&availability=archived
+113,041102,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=7&availability=archived
+113,041112,國+英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=7&availability=archived
+113,041122,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=7&availability=archived
+113,041132,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=8&availability=archived
+113,041142,國+英+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=8&availability=archived
+113,041152,國+英+數A+自; 數A; 英; 自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=8&availability=archived
+113,041162,國+英+數A+自; 數A,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=9&availability=archived
+113,041172,國+英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=9&availability=archived
+113,041182,國+英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=9&availability=archived
+113,041192,英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=10&availability=archived
+113,041202,國+英+數A+自; 數A,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=10&availability=archived
+113,041212,國+英+數B; 英,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=10&availability=archived
+113,041222,國+英+數B; 英,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=11&availability=archived
+113,041232,國+英+數B; 數B,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=11&availability=archived
+113,041242,國+英+數B,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=11&availability=archived
+113,041252,國+英+數A,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=12&availability=archived
+113,041262,國+英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=12&availability=archived
+113,041272,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=12&availability=archived
+113,041282,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=13&availability=archived
+113,041292,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=13&availability=archived
+113,041302,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=13&availability=archived
+113,041312,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=14&availability=archived
+113,041322,國+英,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=14&availability=archived
+113,041332,國+英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=14&availability=archived
+113,041342,國+英+數B,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=15&availability=archived
+113,041352,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=15&availability=archived
+113,041362,國+英+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=15&availability=archived
+113,041372,英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=16&availability=archived
+113,041382,國+英+數B,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=16&availability=archived
+113,041392,國+英+數B+社,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=16&availability=archived
+113,041402,英+數A+自,https://exams.ccu.edu.tw/var/file/32/1032/img/1137/s7_part113.pdf#page=17&availability=archived
+113,099172,國+英+數B+社; 社; 國; 英,https://pa.ntpu.edu.tw/storage/app/media/uploaded-files/2024100316002729.pdf#page=1
+113,099182,國+英+數B+社; 社; 國; 英,https://pa.ntpu.edu.tw/storage/app/media/uploaded-files/2024100316004598.pdf#page=1
+114,016012,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E4%B8%AD%E5%9C%8B%E6%96%87%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016032,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%B3%95%E5%9C%8B%E8%AA%9E%E6%96%87%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016052,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%95%B8%E5%AD%B8%E7%B3%BB%E6%95%B8%E5%AD%B8%E7%A7%91%E5%AD%B8%E7%B5%84.pdf#page=1&availability=archived
+114,016072,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%89%A9%E7%90%86%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016112,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%9C%9F%E6%9C%A8%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016132,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%A9%9F%E6%A2%B0%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%E5%85%89%E6%A9%9F%E9%9B%BB%E5%B7%A5%E7%A8%8B%E7%B5%84.pdf#page=1&availability=archived
+114,016142,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E6%A9%9F%E6%A2%B0%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%E8%A8%AD%E8%A8%88%E8%88%87%E5%88%86%E6%9E%90%E7%B5%84.pdf#page=1&availability=archived
+114,016152,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%8C%96%E5%AD%B8%E5%B7%A5%E7%A8%8B%E8%88%87%E6%9D%90%E6%96%99%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016182,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E7%AE%A1%E7%90%86%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016192,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E7%AE%A1%E7%90%86%E5%AD%B8%E7%B3%BB%28APCS%E7%B5%84%29.pdf#page=1&availability=archived
+114,016212,國+英+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B2%A1%E5%8B%99%E9%87%91%E8%9E%8D%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016222,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E9%9B%BB%E6%A9%9F%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016232,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016242,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%28APCS%E7%B5%84%29.pdf#page=1&availability=archived
+114,016252,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E8%B3%87%E8%A8%8A%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB%28%E8%B3%87%E5%AE%89%E7%B5%84%29.pdf#page=1&availability=archived
+114,016262,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E9%80%9A%E8%A8%8A%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016282,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%A4%A7%E6%B0%A3%E7%A7%91%E5%AD%B8%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016292,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%A4%AA%E7%A9%BA%E7%A7%91%E5%AD%B8%E8%88%87%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016302,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%9C%B0%E7%90%83%E7%A7%91%E5%AD%B8%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016312,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%9C%B0%E7%90%83%E7%A7%91%E5%AD%B8%E5%AD%B8%E9%99%A2%E5%AD%B8%E5%A3%AB%E7%8F%AD.pdf#page=1&availability=archived
+114,016332,國+英+數B+社,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%AE%A2%E5%AE%B6%E8%AA%9E%E6%96%87%E6%9A%A8%E7%A4%BE%E6%9C%83%E7%A7%91%E5%AD%B8%E5%AD%B8%E7%B3%BB%E5%AE%A2%E5%AE%B6%E7%A4%BE%E6%9C%83%E5%8F%8A%E6%94%BF%E7%AD%96%E7%B5%84.pdf#page=1&availability=archived
+114,016342,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%94%9F%E5%91%BD%E7%A7%91%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016352,英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E7%94%9F%E9%86%AB%E7%A7%91%E5%AD%B8%E8%88%87%E5%B7%A5%E7%A8%8B%E5%AD%B8%E7%B3%BB.pdf#page=1&availability=archived
+114,016362,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%90%91%E6%97%A5%E8%91%B5%E8%81%AF%E5%90%88%E6%8B%9B%E7%94%9F%E7%94%B2%E7%B5%84%28%E9%9B%BB%E8%B3%87%29.pdf#page=1&availability=archived
+114,016382,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%90%91%E6%97%A5%E8%91%B5%E8%81%AF%E5%90%88%E6%8B%9B%E7%94%9F%E4%B8%99%E7%B5%84%28%E7%90%86%E5%AD%B8%29.pdf#page=1&availability=archived
+114,016392,國+英+數A+自,https://admission.ncu.edu.tw/files/system/files/57146/%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8/114%E7%B0%A1%E7%AB%A0/%E5%9C%8B%E7%AB%8B%E4%B8%AD%E5%A4%AE%E5%A4%A7%E5%AD%B8-%E5%90%91%E6%97%A5%E8%91%B5%E8%81%AF%E5%90%88%E6%8B%9B%E7%94%9F%E4%B8%81%E7%B5%84%28%E5%B7%A5%E7%A8%8B%29.pdf#page=1&availability=archived
+114,020012,國+英+社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=26
+114,020022,國+英+社; 社; 國; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=26
+114,020032,國+英+社; 國; 社; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=26
+114,020042,國+英+社; 國; 社; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=27
+114,020052,國+英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=27
+114,020072,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=28
+114,020082,國+英+社; 社; 國; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=28
+114,020092,國+英+數B+社; 英; 國; 數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=28
+114,020102,國+英+數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=29
+114,020112,國+英+社; 國; 英; 社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=29
+114,020122,國+英+自,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=29
+114,020132,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=30
+114,020152,英+數A+社+自; 自; 英; 數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=30
+114,020162,英+數A+社+自; 自; 英; 數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=31
+114,020172,國+英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=31
+114,020182,英+數A+自; 自; 英; 數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=31
+114,020192,國+英+自; 英; 自; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=32
+114,020202,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=32
+114,020212,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=32
+114,020222,英+數A+自; 自; 英; 數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=33
+114,020232,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=33
+114,020242,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=33
+114,020252,英+自,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=34
+114,020272,英+數A+自; 數A; 自; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=34
+114,020282,英+數A+自; 數A; 自; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=35
+114,020292,英+數A+自,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=35
+114,020302,英+數A+自,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=35
+114,020312,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=36
+114,020322,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=36
+114,020332,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=36
+114,020342,英+數A,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=37
+114,020352,國+英+社; 英; 國; 社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=37
+114,020362,國+英+社; 英; 國; 社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=37
+114,020372,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=38
+114,020382,國+英; 國; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=38
+114,020392,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=38
+114,020402,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=39
+114,020412,國+英+社; 英; 國; 社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=39
+114,020422,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=39
+114,020432,國+英+社; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=40
+114,020442,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=40
+114,020452,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=40
+114,020462,國+英; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=41
+114,020472,英+數A+自,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=41
+114,020482,國+英+自; 英; 自; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=41
+114,020492,國+英+社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=42
+114,020502,國+英+社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=42
+114,020512,國+英+數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=42
+114,020522,國+英+數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=43
+114,020532,國+英+數B; 數B; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=43
+114,020542,國+英+數B; 數B; 英; 國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=43
+114,020552,國+英+數B; 數B; 英,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=44
+114,020562,國+英+數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=44
+114,020572,英+社,https://soci.fju.edu.tw/upload/20250109101723.pdf#page=1
+114,020582,國+社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=45
+114,020592,英+數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=45
+114,020602,國+社; 國; 社,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=45
+114,020612,國+英+數B,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=46
+114,020622,國,https://travellerlink.fju.edu.tw/Admission/data/Bulletins/a27cef75-2662-4e96-baf9-2e4023b7fa5c.pdf#page=46

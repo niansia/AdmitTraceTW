@@ -1,0 +1,17 @@
+name: 功能建議
+description: 說明想改進的查詢、比較或操作流程
+title: "[建議] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 目前在哪個情境遇到困難
+      description: 請描述使用者想完成的事，避免提供個人成績或身分資料。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望能怎麼操作，如何確認改進有效
+    validations:
+      required: true

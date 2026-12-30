@@ -1,0 +1,30 @@
+name: 公開資料勘誤
+description: 比對公開的校系資料、倍率最低級分或超篩比序
+title: "[資料] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        這裡只處理能用公開來源查證的差異。請勿貼學生原始回報、成績單、私人試算表或回報檔。
+        甄選會一覽表的星號表示執行過超篩，無法由星號推得超篩級分。
+  - type: input
+    id: department
+    attributes:
+      label: 學年度、當年六碼、校名與完整系組
+      description: 同碼分列時請註明組別、主修或性別限制。
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 同年度公開來源與頁碼
+      description: 請提供甄選會、大考中心或校方公告的公開網址及頁碼或欄位。
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: 網站目前顯示什麼，與來源有何差異
+      description: 請附站內頁面路徑，並指出受影響的檢定科目、倍率關卡、超篩順位或其他欄位。
+    validations:
+      required: true

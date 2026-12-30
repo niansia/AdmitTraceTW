@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>超篩順序收集｜AdmitTraceTW</title>
+<style>
+:root {
+  --paper: #f6f4ee; --sheet: #fffefb; --ink: #1c1c1e; --ink-2: #46454a; --muted: #72706a;
+  --line: #e2ded4; --line-2: #cdc8bd; --red: #d23c55; --red-ink: #b12a41; --red-line: #f0c3cb; --red-soft: #fcedef;
+  --good: #17703b; --good-soft: #e3f2e7; --warn: #7f5500; --warn-soft: #fbf0d6; --blue: #1c5cab; --blue-soft: #e8f1fc;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--paper); color: var(--ink); font-size: 14px; }
+button { font: inherit; cursor: pointer; }
+header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 8px 16px; height: 50px;
+  background: var(--sheet); border-bottom: 3px double var(--red-line); }
+header h1 { font-size: 16px; margin: 0; }
+header h1 small { color: var(--red-ink); margin-left: 6px; }
+header a { color: var(--blue); font-size: 13px; }
+.layout { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 50px); }
+aside { border-right: 1px solid var(--line); background: var(--sheet); overflow-y: auto; max-height: calc(100vh - 50px); position: sticky; top: 50px; }
+.school { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px dotted var(--line-2); background: none; padding: 8px 14px; }
+.school:hover { background: var(--paper); }
+.school.on { background: var(--red-soft); box-shadow: inset 3px 0 0 var(--red); }
+.school .nm { font-weight: 700; display: flex; justify-content: space-between; }
+.school .nm span:last-child { font-family: var(--mono); color: var(--red-ink); }
+.school .nm span.zero { color: var(--good); }
+.school .sub { font-size: 12px; color: var(--muted); }
+main { padding: 12px 18px 80px; min-width: 0; }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
+.card h3 { margin: 0 0 8px; font-size: 15px; }
+.how ol { margin: 4px 0 0; padding-left: 22px; line-height: 1.8; }
+.bm { display: inline-block; padding: 3px 12px; border-radius: 6px; background: var(--good); color: #fff; font-weight: 700; text-decoration: none; margin: 0 4px; cursor: grab; }
+.bm.ex { background: var(--blue); }
+.hint { color: var(--muted); font-size: 12.5px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: 5px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+td.code { font-family: var(--mono); color: var(--red-ink); }
+textarea { width: 100%; min-height: 140px; font: 13px var(--mono); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px; }
+.btn { border: 1.5px solid var(--ink); background: var(--ink); color: var(--sheet); border-radius: 6px; padding: 4px 14px; font-weight: 700; }
+.btn.good { background: var(--good); border-color: var(--good); }
+.btn.ghost { background: var(--sheet); color: var(--ink); border-color: var(--line-2); }
+.chip { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11.5px; font-weight: 700; line-height: 18px; }
+.ok { background: var(--good-soft); color: var(--good); } .exists { background: var(--line); color: var(--ink-2); }
+.bad { background: var(--red-soft); color: var(--red-ink); } .w { background: var(--warn-soft); color: var(--warn); }
+.step { border: 1.5px solid var(--line-2); border-radius: 6px; padding: 1px 7px; background: #fff; font-size: 12.5px; margin-right: 4px; white-space: nowrap; }
+details summary { cursor: pointer; color: var(--muted); }
+.msg { margin-top: 8px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>超篩順序收集<small>115</small></h1>
+  <span style="flex:1"></span>
+  <a href="/reports">超篩回報核對 →</a>　<a href="/">官方一覽表工作台 →</a>
+</header>
+<div class="layout">
+  <aside id="schools"></aside>
+  <main>
+    <div class="card how">
+      <h3>怎麼用（第一次先設定書籤）</h3>
+      <div>把這兩個按鈕<b>拖曳</b>到瀏覽器的書籤列（不要直接點）：
+        <a class="bm" id="bm-cap" href="#">擷取這一頁</a>
+        <a class="bm ex" id="bm-exp" href="#">匯出擷取</a></div>
+      <ol>
+        <li>在甄選會「校系分則查詢」打開一間學校，照左邊清單點那些系的<b>詳細資料</b>。</li>
+        <li>每打開一個詳細資料頁，按一下書籤「擷取這一頁」（右上角會出現「已擷取第 N 頁」）。</li>
+        <li>這間學校點完後，按書籤「匯出擷取」→ 已複製 → 回到這裡貼到下面的框 →「解析」→ 確認後「存入」。存好再回去按「匯出擷取」裡的清空。</li>
+      </ol>
+      <div class="hint">書籤只讀你已經打開的那一頁，不會自己去連甄選會。也可以不用書籤：在詳細資料頁按 Ctrl+A、Ctrl+C，貼到下面的框（好幾頁可以連著貼）。</div>
+    </div>
+    <div class="card">
+      <h3>貼上擷取的內容</h3>
+      <textarea id="paste" placeholder="貼上「匯出擷取」複製的內容，或詳細資料頁的全部文字"></textarea>
+      <div style="margin-top:8px"><button class="btn" id="parse">解析</button> <span class="hint">解析只是預覽，不會存檔</span></div>
+      <div id="preview"></div>
+    </div>
+    <div class="card" id="list"></div>
+  </main>
+</div>
+<script>
+const YEAR = 115;
+const CN = "一二三四五六七八九十";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let data = [], cur = null, parsed = [];
+
+const CAP = `(()=>{const k='admittrace_cap';let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}a.push({u:location.href,t:document.body.innerText});localStorage.setItem(k,JSON.stringify(a));const d=document.createElement('div');d.textContent='AdmitTrace 已擷取第 '+a.length+' 頁';d.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;background:#17703b;color:#fff;padding:10px 16px;border-radius:8px;font:bold 16px sans-serif;box-shadow:0 2px 8px #0004';document.body.appendChild(d);setTimeout(()=>d.remove(),1600)})()`;
+const EXP = `(()=>{const k='admittrace_cap';const s=localStorage.getItem(k)||'[]';const n=JSON.parse(s).length;if(!n){alert('還沒有擷取任何頁面');return}const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;left:10%;top:10%;width:80%;height:60%;z-index:2147483647';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(ok){t.remove();if(confirm('已複製 '+n+' 頁。\\n貼到工作台、存入之後，再按確定清空暫存；還沒貼就按取消。'))localStorage.removeItem(k)}else{alert('請按 Ctrl+C 複製這個框裡的內容，貼好後重新整理頁面')}})()`;
+$("#bm-cap").href = "javascript:" + encodeURIComponent(CAP);
+$("#bm-exp").href = "javascript:" + encodeURIComponent(EXP);
+document.querySelectorAll(".bm").forEach(a => a.addEventListener("click", e => { e.preventDefault(); alert("請把這個按鈕拖曳到書籤列，在甄選會的頁面上再按。"); }));
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  return r.json();
+}
+
+async function load() {
+  data = await api(`/api/order/todo?year=${YEAR}`);
+  if (!cur && data[0]) cur = data[0].school;
+  $("#schools").innerHTML = data.map(s => `<button class="school${s.school === cur ? " on" : ""}" data-s="${esc(s.school)}">
+    <div class="nm"><span>${esc(s.school)}</span><span class="${s.need.length ? "" : "zero"}">${s.need.length || "✓"}</span></div>
+    <div class="sub">${s.prefix}｜已有 ${s.done}${s.later.length ? `｜沒回報的 ${s.later.length}` : ""}</div></button>`).join("");
+  document.querySelectorAll(".school").forEach(b => b.onclick = () => { cur = b.dataset.s; load(); });
+  renderList();
+}
+
+function renderList() {
+  const s = data.find(x => x.school === cur);
+  if (!s) return;
+  const row = d => `<tr><td class="code">${d.code}</td><td>${esc(d.name)}</td><td>${d.reports ? d.reports + " 筆回報" : ""}</td></tr>`;
+  $("#list").innerHTML = `<h3>${esc(s.school)}（${s.prefix}）：要抓 ${s.need.length} 個系</h3>
+    <div class="hint">這些系官方有超篩、也有考生回報，但還沒有超篩順序。照代碼排，跟甄選會列表的順序一樣。</div>
+    ${s.need.length ? `<table><tr><th>代碼</th><th>系名</th><th></th></tr>${s.need.map(row).join("")}</table>` : `<p>這間需要的都有了 ✓</p>`}
+    ${s.later.length ? `<details style="margin-top:10px"><summary>另外 ${s.later.length} 個系有超篩但沒人回報（之後網站要顯示才需要，可以晚點）</summary>
+      <table>${s.later.map(row).join("")}</table></details>` : ""}`;
+}
+
+$("#parse").onclick = async () => {
+  const text = $("#paste").value;
+  if (!text.trim()) return;
+  parsed = await api("/api/order/parse", { year: YEAR, text });
+  const st = { ok: ["ok", "可以存"], exists: ["exists", "已經有了"], unparsed: ["bad", "看不懂"], unmatched: ["bad", "對不到校系"] };
+  const n = parsed.filter(e => e.status === "ok").length;
+  $("#preview").innerHTML = `<table style="margin-top:10px"><tr><th>代碼</th><th>系名</th><th>超篩順序</th><th></th></tr>${parsed.map(e => `<tr>
+      <td class="code">${esc(e.code || "?")}</td><td>${esc(e.school)}${esc(e.name)}</td>
+      <td>${e.items.length ? e.items.map((i, k) => `<span class="step">${CN[k]}、${esc(i.subjects.replaceAll("+", ""))}${i.subjects.includes("+") ? "總和" : ""}</span>`).join("") : (e.body ? '<span class="step">（無）</span>' : "")}
+        <div class="hint">${esc(e.body)}</div></td>
+      <td><span class="chip ${st[e.status][0]}">${st[e.status][1]}</span><div class="hint">${esc(e.msg)}</div></td></tr>`).join("")}</table>
+    <div style="margin-top:8px">${n ? `<button class="btn good" id="save">存入 ${n} 個系</button>` : '<span class="hint">沒有可以存的</span>'}</div><div class="msg" id="msg"></div>`;
+  if (n) $("#save").onclick = async () => {
+    const r = await api("/api/order/save", { year: YEAR, entries: parsed });
+    $("#msg").textContent = `已存入 ${r.saved} 個系。` + (r.problems.length ? "（注意：" + r.problems.join("；") + "）" : "");
+    $("#paste").value = ""; parsed = [];
+    load();
+  };
+};
+
+load();
+</script>
+</body>
+</html>

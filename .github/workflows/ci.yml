@@ -1,0 +1,46 @@
+name: CI
+run-name: "PR #${{ github.event.number }} · head ${{ github.event.pull_request.head.sha }}"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir pytest==9.1.0 numpy==1.26.4 Pillow==12.3.0 playwright==1.53.0
+          python -m playwright install --with-deps chromium
+      - name: Build from published data
+        env:
+          SITE_URL: https://site.example.test
+        run: python tools/build.py
+      - name: Run Python and browser tests
+        run: python -m pytest -p no:cacheprovider -q -rs tests
+      - name: Run frontend and submission tests
+        # check_frontend.mjs 也會載入 check_submit.mjs。
+        run: node tests/check_frontend.mjs
