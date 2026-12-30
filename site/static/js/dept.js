@@ -24,6 +24,7 @@ function initPocket(id) {
   paint(getPocket());
   window.addEventListener("at:pocket", event => paint(event.detail));
   entry.after(h("div", { class: "dept-pocket" }, button,
+    h("a", { class: "link-btn", href: "/placement/#plan" }, "排六志願"),
     h("a", { class: "link-btn", href: "/placement/?list=pocket" }, "查看口袋名單", icon("arrow", "ic ic-xs"))));
 }
 

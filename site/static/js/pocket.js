@@ -18,8 +18,37 @@ function put(list) {
   window.dispatchEvent(new CustomEvent("at:pocket", { detail: list }));
   return true;
 }
-export const clearPocket = () => put([]);
-export const restorePocket = list => !getPocket().length && put(list);
+// 從任何頁面移出收藏時同時移出志願，避免日後再次收藏時自動入選。
+export const planKey = year => "at.plan." + year;
+const PLAN_KEY = planKey(116);
+let beforeClear = null;
+function trimPlan(test) {
+  const old = store.get(PLAN_KEY, []);
+  if (!Array.isArray(old)) return;
+  const kept = old.filter(id => isCode(id) && test(id));
+  if (kept.length) store.set(PLAN_KEY, kept);
+  else store.remove(PLAN_KEY);
+}
+export function clearPocket() {
+  beforeClear = store.get(PLAN_KEY, []);
+  if (!put([])) { beforeClear = null; return false; }
+  trimPlan(id => id.startsWith("116-stage-"));
+  return true;
+}
+export function restorePocket(list) {
+  if (getPocket().length) return false;
+  const old = beforeClear;
+  beforeClear = null;
+  if (!put(list)) return false;
+  if (Array.isArray(old) && old.length) {
+    const current = store.get(PLAN_KEY, []);
+    if (JSON.stringify(current) === JSON.stringify(old.filter(x => typeof x === "string" && x.startsWith("116-stage-")))) {
+      store.set(PLAN_KEY, old);
+      window.dispatchEvent(new CustomEvent("at:plan"));
+    }
+  }
+  return true;
+}
 export function togglePocket(id) {
   if (!isCode(id)) return;
   const list = getPocket();
@@ -27,7 +56,8 @@ export function togglePocket(id) {
     window.alert("口袋名單最多可收藏 " + LIMIT + " 個系組，請先移出其他系組。");
     return;
   }
-  put(list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
+  const remove = list.includes(id);
+  if (put(remove ? list.filter(x => x !== id) : [...list, id]) && remove) trimPlan(x => x !== id);
 }
 
 /** 加入／移出名單的書籤按鈕。收進名單時整個填滿，空心和實心分得出來，不只靠顏色。 */
