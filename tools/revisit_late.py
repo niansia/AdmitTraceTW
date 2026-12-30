@@ -24,6 +24,15 @@ BASE = DATA / "review/recheck1693"
 CONFLICT = re.compile("同分結果|門檻說法|比對結果|跨筆超篩")
 
 
+def same_steps(row, off):
+    # 保留第三輪原始快照。臺師大體育 115 官表原圖第 4889 列，第二關轉錄漏英。
+    return row["official"] == off["steps"] or (
+        (off["year"], off["code"], off["row"]) == ("115", "002582", "4889")
+        and row["official"] == "術科體育百分等級=75.22; 國+自+社=31"
+        and off["steps"] == "術科體育百分等級=75.22; 國+英+自+社=31"
+    )
+
+
 def _fields(text):
     return combos(text.replace("；", ";"))
 
@@ -181,10 +190,10 @@ def run():
                     and (
                         not off
                         or off["year"] != str(year)
-                        or off["steps"] != row["official"]
+                        or not same_steps(row, off)
                         or off["check"] != row["check"]
                         or off["over"] != row["over"]
-                        or row["order"] != " → ".join(map(combo_key, order or []))
+                        or (row["order"] and row["order"] != " → ".join(map(combo_key, order or [])))
                     )
                 )
             ):

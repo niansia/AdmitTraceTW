@@ -4,13 +4,18 @@
     SITE_URL=https://example.tw python tools/build.py   # 設定網域後才會產生 canonical 與 sitemap
 
 輸出：
-    dist/index.html、d/<代碼>/、s/<學校代碼>/、g/<學群>/、check/、placement/、data/、privacy/、submit/、report/、404.html
+    dist/index.html、d/<代碼>/、s/<學校代碼>/、g/<學群>/、check/、placement/、interviews/、data/、privacy/、submit/、report/、404.html
     dist/static/data/search.json   首頁與搜尋用的精簡索引
     dist/static/data/check.json    級分試算用的各關卡門檻
     dist/static/data/placement.json    僅供落點頁使用的預測、檢定、回測與超篩回報
+    dist/static/data/ceec.json     大考中心各科目組合的級分人數，落點頁換算全國名次用
     dist/static/data/intro.json    校系的資格標籤與學類；頁面在 intro/ 與 m/<學類>/
     dist/static/download/thresholds.csv
+    dist/static/download/116-over.ics    放榜提醒，加到行事曆用
+    dist/.well-known/security.txt    資安聯絡方式
     dist/_headers    Cloudflare Pages 的安全性與快取標頭
+
+每個檔案寫出前都經過 safety.py 檢查，出現不該有的程式、外部資源或可疑連結就停止建置。
 """
 from __future__ import annotations
 
@@ -23,18 +28,24 @@ import os
 import shutil
 import time
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 
 import pages
+import interviews
+import safety
 from aggregate import build_model
 from audit import YEARS
 from common import DIST, GROUP_SLUG, GROUPS, SITE, STAGE_NAMES, combo_key, combo_label
+from cumulative import build_cumulative
 from intro.index import build as build_intro
 from intro.page import load as load_intro
 from placement_data import build_placement
-from submission import YEAR, active_index
+from submission import OPENS, YEAR, active_index
+from web_reports import merge as merge_web, platforms
 
 
 def write(path, text):
+    safety.check(path.name, text, pages.THEME_SCRIPT)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 
@@ -58,14 +69,20 @@ def headers():
     """Cloudflare Pages 讀取的回應標頭。瀏覽器只執行本站的程式，資料每次向伺服器確認新舊，更新後不會看到舊的。"""
     theme = base64.b64encode(hashlib.sha256(pages.THEME_SCRIPT.encode()).digest()).decode()
     policy = "; ".join([
-        "default-src 'self'", f"script-src 'self' 'sha256-{theme}'", "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"])
+        # 沒有列出的一律不准。就算資料裡混進程式碼，也不會執行，也連不到別的網站。
+        "default-src 'none'", f"script-src 'self' 'sha256-{theme}'", "style-src 'self'", "img-src 'self' data:",
+        "connect-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+        # 禁止把文字當成 HTML 或程式碼塞進頁面。前端一律用 h() 建立元素。
+        "require-trusted-types-for 'script'", "trusted-types 'none'"])
     return f"""/*
   Content-Security-Policy: {policy}
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: same-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
 /static/js/*
   Cache-Control: no-cache
 /static/data/*
@@ -73,6 +90,28 @@ def headers():
 /static/img/*
   Cache-Control: public, max-age=604800
 """
+
+
+def reminder(site_url):
+    """放榜提醒，手機點開會直接問要不要加進行事曆。只有公開的日期，不含任何使用者資料。"""
+    start = OPENS.astimezone(timezone.utc)
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AdmitTraceTW//over//ZH", "BEGIN:VEVENT",
+             f"UID:over-{YEAR}@admittracetw", "DTSTAMP:20260101T000000Z",
+             f"DTSTART:{start:%Y%m%dT%H%M%SZ}", f"DTEND:{start + timedelta(minutes=30):%Y%m%dT%H%M%SZ}",
+             f"SUMMARY:{YEAR} 一階放榜，回報超篩級分",
+             "DESCRIPTION:到甄選會查個人結果，",
+             "  把備註列出的超篩科目和最低級分抄到 AdmitTraceTW。"]
+    if site_url:
+        lines.append(f"URL:{site_url}/submit/")
+    lines += ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:一階放榜", "TRIGGER:PT0S", "END:VALARM", "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(lines) + "\r\n"
+
+
+def security_txt(site_url):
+    """讓發現漏洞的人知道要聯絡誰（RFC 9116）。規定要有到期日，每次建站往後延。"""
+    expires = datetime.now(timezone.utc).date() + timedelta(days=330)
+    canonical = f"Canonical: {site_url}/.well-known/security.txt\n" if site_url else ""
+    return f"Contact: mailto:{pages.CONTACT}\nExpires: {expires}T00:00:00Z\nPreferred-Languages: zh-Hant, en\n{canonical}"
 
 
 def search_index(model):
@@ -140,10 +179,10 @@ def check_index(model):
 
 def thresholds_csv(model):
     buf = io.StringIO()
-    w = csv.writer(buf)
+    w = safety.SheetWriter(buf)
     w.writerow(["year", "code", "school", "department", "group", "stage", "stage_name", "subjects", "threshold",
                 "n", "agreement", "label", "step", "over", "gender", "source", "standard_url", "order_url",
-                "confidence", "multiplier", "changes", "opening", "opening_url"])
+                "confidence", "multiplier", "changes", "opening", "opening_url", "report_url"])
     for d in sorted(model["depts"].values(), key=lambda d: d["code"]):
         for year, y in sorted(d["years"].items()):
             for s in y["stages"]:
@@ -152,10 +191,12 @@ def thresholds_csv(model):
                 w.writerow([year, y.get("code",d["code"]), d["school"], d["name"], d["group"], s["stage"],
                             STAGE_NAMES.get(s["stage"], s["stage"]), combo_key(s["subj"]), s["value"], s["n"],
                             s["agree"], s["label"], s["step"], y.get("over"), y.get("gender",""),
-                            "甄選會" if s["stage"]=="ratio" and s["label"] in ("official","reference") else "學生回報",
+                            "甄選會" if s["stage"]=="ratio" and s["label"] in ("official","reference")
+                            else platforms([s]) + " 公開文章" if s["label"]=="web" else "學生回報",
                             y.get("url",""), y.get("order_url",""),pages.LABELS.get(s["label"],""),
                             s.get("mult"), pages.change_description(year,y,model["years"][0]) if "comparison" in y else "",
-                            (y.get("program") or {}).get("kind",""), (y.get("program") or {}).get("source","")])
+                            (y.get("program") or {}).get("kind",""), (y.get("program") or {}).get("source",""),
+                            " ".join(r["source"] for r in s.get("web") or [])])
     return "﻿" + buf.getvalue()
 
 
@@ -172,13 +213,14 @@ def placement_payload(placement):
             "school_short": pages.SCHOOL_SHORT, "dept_short": pages.DEPT_SHORT}
 
 
-def placement_links(placement):
+def placement_links(placement, submit=None):
     """其他頁面通往落點分析時需要的最小資訊：哪些校系頁有預測，各校、學群、學類有幾個系組。
 
     只用 placement_data 核對過的 page，不從歷年代碼推測 116 年的系組。
     """
     intro = load_intro()
-    schools, groups, majors = Counter(), Counter(), Counter()
+    schools, groups, majors, codes = Counter(), Counter(), Counter(), {}
+    current = submit["rows"] if submit else {}
     for uid, row in placement["departments"].items():
         code = uid.split(":")[-1][:3]
         schools[code] += 1
@@ -186,9 +228,12 @@ def placement_links(placement):
         major = intro.major(code, row["name"])
         if major:
             majors[intro.major_id[major]] += 1
+        # 填寫頁要帶出的是當年代碼。校系頁的代碼是歷年的，很多已經換了系，名稱也對得上才用。
+        if "page" in row and current.get(uid, {}).get("name") == row["name"]:
+            codes[row["page"]] = uid
     return {"year": placement["year"], "setting_year": placement["setting_year"], "table_year": placement["table_year"],
             "pages": {row["page"] for row in placement["departments"].values() if "page" in row},
-            "schools": schools, "groups": groups, "majors": majors}
+            "schools": schools, "groups": groups, "majors": majors, "codes": codes}
 
 
 def main():
@@ -196,37 +241,47 @@ def main():
     model = build_model()
     if os.environ.get("SITE_URL") and (model["demo"] or not set(YEARS).issubset(model.get("audit", {}))):
         raise ValueError("正式建置需要完整的歷年核對檔，請檢查 data/reports/published/")
+    if not model["demo"]:
+        merge_web(model)   # 公開文章講到的超篩級分，核對後才補上
     placement = build_placement(model) if not model["demo"] and model.get("audit") else None
+    bank = interviews.prepare(model["depts"]) if not model["demo"] else None
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
+    ready = bool(model.get("audit")) and not model["demo"]
+    submit = active_index(model) if ready else None
     ctx = {
         "demo": model["demo"],
         "site_url": os.environ.get("SITE_URL", "").rstrip("/"),
         "asset_version": copy_static(),
         "has_placement": placement is not None,
-        "placement": placement_links(placement) if placement else None,
+        "interviews": bank[1] if bank else {},
+        "placement": placement_links(placement, submit) if placement else None,
         "years": model["years"],
-        "submit_years": [YEAR] if model.get("audit") and not model["demo"] else [],
+        "submit_years": [YEAR] if submit else [],
     }
 
     dump_json(DIST / "static/data/search.json", search_index(model))
     dump_json(DIST / "static/data/check.json", check_index(model))
     dump_json(DIST / "static/data/advice.json", model.get("advice", []))
-    for year in ctx["submit_years"]:
-        index = active_index(model)
-        for row in index["rows"].values():
+    if submit:
+        for row in submit["rows"].values():
             row["short"] = pages.short_name(row)
-        dump_json(DIST / f"static/data/submit/{year}.json", index)
+        dump_json(DIST / f"static/data/submit/{YEAR}.json", submit)
     write(DIST / "static/download/thresholds.csv", thresholds_csv(model))
+    (DIST / f"static/download/{YEAR}-over.ics").write_bytes(reminder(ctx["site_url"]).encode())
+    write(DIST / ".well-known/security.txt", security_txt(ctx["site_url"]))
     shutil.copy(SITE / "static/img/favicon.ico", DIST / "favicon.ico")
 
     write(DIST / "_headers", headers())
 
     # 尚未開放的頁面標了 noindex，不列入 sitemap
     urls = ["/", "/check/", "/over/", "/data/", "/advice/", "/privacy/", "/submit/"]
+    if bank:
+        urls += interviews.build(ctx, bank, write, DIST)
     if placement:
         dump_json(DIST / "static/data/placement.json", placement_payload(placement))
+        dump_json(DIST / "static/data/ceec.json", build_cumulative())
         write(DIST / "placement/index.html", pages.placement_page(ctx, placement))
         urls.append("/placement/")
     write(DIST / "advice/index.html", pages.advice_page(ctx, model))

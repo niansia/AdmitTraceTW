@@ -91,7 +91,7 @@ export function init() {
     apply();
     me.hidden = false;
     me.replaceChildren(...(on ? ["已對照", strip, h("a", { href: "/check/" }, "修改級分")]
-      : ["想在表裡看到自己差幾級分？", h("a", { href: "/check/" }, "先劃卡")]));
+      : [h("a", { href: "/check/" }, "劃卡看自己差幾級分")]));
     settle();
   }
   // 差距標籤會改變每列高度，等第一次對照完再還原捲動位置

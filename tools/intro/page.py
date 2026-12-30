@@ -182,12 +182,12 @@ class Intro:
         return (f'<div class="limit-block"{hid}><{heading}>{self.kind_mark(g["kind"])}{esc(g["title"])}</{heading}>'
                 f'<p class="limit-lead">{esc(g["lead"])}</p><ul>{points}</ul>{voice}{see}</div>')
 
-    def notice(self, d):
-        """答案卡表頭：有特殊條件的系組先提醒，每一頁都附上介紹的入口。"""
+    def notice(self, d, link=True):
+        """答案卡表頭：有特殊條件的系組先提醒。頁面自己有介紹分頁時，不必再放一次入口（link=False）。"""
         tags = [g for g in self.tags(d["school_code"], d["name"]) if g["kind"] != "style"]
         alert = "".join(f'<a class="limit-note" href="#intro">{self.kind_mark(g["kind"])}<span>{esc(g["lead"])}</span></a>'
                         for g in tags)
-        return f'{alert}<a class="intro-link" href="#intro"><span>在學什麼、學長姐怎麼說</span><b>看校系介紹</b></a>'
+        return alert + ('<a class="intro-link" href="#intro"><span>在學什麼、學長姐怎麼說</span><b>看校系介紹</b></a>' if link else "")
 
     def section(self, d, head):
         """校系頁的介紹區塊。head 是 pages.q_head 產生的標題。"""

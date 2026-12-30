@@ -12,7 +12,7 @@ from build import placement_payload
 from catalog import identity, topic
 from common import DATA, read_csv
 from pages import dept_page, placement_page
-from placement_data import build_placement
+from placement_data import _reports, build_placement
 from standards import benchmark, report_key, usable
 
 
@@ -85,6 +85,7 @@ def test_all_links_and_predictions(model, packed):
 
 
 def test_only_public_over_reports_in_order(model, packed):
+    assert set(model["sources"]) == set(packed["history"])
     labels = set()
     for row in packed["departments"].values():
         if "page" not in row:
@@ -96,7 +97,20 @@ def test_only_public_over_reports_in_order(model, packed):
                     expected.append([year, s["step"], "+".join(s["subj"]), s["value"], s["n"], s["label"]])
                     labels.add(s["label"])
         assert row["reports"] == sorted(expected, key=lambda r: (-r[0], r[1] or 99)), row["page"]
-    assert labels == {"single", "double", "confirmed", "reported"}
+    assert {"single", "double", "confirmed"} <= labels <= {"single", "double", "confirmed", "reported"}
+
+
+def test_unverified_order_follows_confirmed_steps_even_when_live_data_has_none():
+    # 補齊比序後，真實資料可能沒有 reported，仍要測到這條分支。
+    stages = [
+        dict(stage="over", step=None, subj=["英"], value=13, n=3, label="reported"),
+        dict(stage="ratio"),
+        dict(stage="over1", step=1, subj=["國", "英"], value=26, n=4, label="confirmed"),
+    ]
+    assert _reports({"years": {113: {"stages": stages}}}, [112, 113]) == [
+        [113, 1, "國+英", 26, 4, "confirmed"],
+        [113, None, "英", 13, 3, "reported"],
+    ]
 
 
 def test_reused_codes_do_not_share_history(packed):

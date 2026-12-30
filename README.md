@@ -1,41 +1,171 @@
-# AdmitTraceTW
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+    <img src="docs/readme/banner-light.svg" width="100%" alt="AdmitTraceTW：大學申請入學第一階段，往年要幾級分">
+  </picture>
+</p>
 
-查詢大學申請入學第一階段篩選。網站收錄 111 至 115 學年度的甄選會倍率門檻，另列學生提供的超額篩選級分。可依校系、歷年代碼與學群搜尋，並在瀏覽器劃卡試算。
+**AdmitTraceTW** 整理大學申請入學第一階段的歷年篩選結果：每個校系各關倍率要幾級分，最後一關同分時，超額篩選（超篩）又比到幾級分。給準備申請入學的高中生，也給一起看資料的家長與老師。免費，永遠沒有廣告。
 
-## 本機預覽
+網站尚未公開上線，這個 repo 目前是私人專案。
 
-從專案根目錄執行，建置只需要 Python 3.10 以上版本。建置會重建 `dist/`，請把自己的檔案放在其他位置。
+<table>
+  <tr>
+    <td width="480" valign="top"><img src="docs/readme/icon-search.svg" width="20" height="20" align="top" alt=""> <b>查校系</b><br>檢定、各關倍率、超篩級分與歷年變化</td>
+    <td width="480" valign="top"><img src="docs/readme/icon-check.svg" width="20" height="20" align="top" alt=""> <b>劃卡試算</b><br>劃上級分，逐關比對歷年門檻</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/readme/icon-placement.svg" width="20" height="20" align="top" alt=""> <b>落點分析</b><br>估算 116 學年度第一階段的達標機率</td>
+    <td valign="top"><img src="docs/readme/icon-intro.svg" width="20" height="20" align="top" alt=""> <b>校系介紹</b><br>報名資格、在學什麼、學長姐怎麼說</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/readme/icon-advice.svg" width="20" height="20" align="top" alt=""> <b>學長姐的話</b><br>歷年問卷裡留給學弟妹的匿名留言</td>
+    <td valign="top"><img src="docs/readme/icon-interviews.svg" width="20" height="20" align="top" alt=""> <b>面試題庫</b><br>依校系找題目，逐題練習</td>
+  </tr>
+</table>
 
-```powershell
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/check-dark.png">
+    <img src="docs/readme/check-light.png" width="100%" alt="劃卡試算：左邊是劃好級分的答案卡，右邊列出高於、同分與低於門檻的校系">
+  </picture>
+</p>
+
+<table>
+  <tr>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dept-dark.png"><img src="docs/readme/dept-light.png" alt="手機上的校系頁，標出卡在哪一關、差幾級分"></picture><br>校系頁：卡在哪一關</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/placement-dark.png"><img src="docs/readme/placement-light.png" alt="手機上的落點分析，依達標機率列出校系"></picture><br>落點分析：達標機率</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/over-dark.png"><img src="docs/readme/over-light.png" alt="手機上的歷年超篩回報，每個級分都標出筆數與可信度"></picture><br>超篩回報：筆數與可信度</td>
+  </tr>
+</table>
+
+<sub>畫面中的個人級分是虛構的。</sub>
+
+## 一、資料從哪來
+
+| 資料 | 來源 | 收錄範圍 |
+|---|---|---|
+| 檢定與各關倍率最低級分 | 大學甄選入學委員會「各校系篩選標準一覽表」 | 111–115 學年度。115 年收錄全部 64 校，之前以問卷提到的學校為主 |
+| 超篩級分 | 歷年學生問卷近 8,000 筆，另有 Dcard、Threads 的公開分享 | 官方不公布這個數字，只能靠考生回報 |
+| 超篩比序 | 各校當年的校系分則，部分取自公開的學群整理表 | 尚未取得的校系會標明 |
+| 級分人數與全國名次 | 大考中心 | 單科與 2 至 4 科組合 |
+| 116 年名額與倍率 | University TW 整理的招生簡章 | 供落點分析使用，少數系組沿用前一年 |
+
+<details>
+<summary><b>倍率篩選和超篩差在哪？</b></summary>
+
+1. **檢定**：先看有沒有達到校系要求的標準，例如英文前標。
+2. **倍率篩選**：倍率高的先篩，同倍率的科目加總。每一關留下「名額 × 倍率」的人數，同級分全部保留。甄選會公布的就是每一關的最低級分。
+3. **超額篩選**：最後一關剛好同分的人太多時，才依校系規定的順序逐項比較。甄選會只標示有沒有做，不公布比到幾級分。
+
+因此在有超篩的校系，剛好踩在最後一關最低級分的人不一定通過。
+
+</details>
+
+## 二、數字能信多少
+
+每個門檻旁邊都有標示，劃卡試算只採用標 ● 的來源。
+
+| 標示 | 意思 | 用於試算 |
+|---|---|:---:|
+| 甄選會 | 甄選會公布，已經雙重核對 | ● |
+| 機讀待核 | 取自甄選會表格的機器轉錄，尚未完成人工核對 | ● |
+| 多筆一致 | 至少 3 筆學生回報相同，而且比序已核對 | ● |
+| 兩筆一致、單筆參考 | 通過倍率與比序檢查，但樣本太少 | ○ |
+| 網路分享 | 取自公開文章或留言，附原文連結 | ○ |
+| 比序待核 | 至少 3 筆相同，但比序還沒確認 | ○ |
+
+**落點分析估算的是第一階段達標機率，不是錄取機率**，也不包含同分超篩與第二階段。模型用 113–115 學年度的實際結果回測，各機率等級過去真正達標的比例列在落點頁。所有結果都只供參考，請以當年簡章與[甄選會](https://www.cac.edu.tw/)公告為準。
+
+## 三、隱私與資安
+
+- **級分留在自己的裝置。** 試算都在瀏覽器裡完成，級分不會上傳，也不會出現在網址裡。
+- **不追蹤。** 沒有廣告、流量分析或追蹤工具，也不載入其他網站的內容。安全性標頭只允許執行本站的程式。
+- **只公開彙整結果。** 個人成績分布要通過、未通過各至少 3 筆才顯示。原始問卷和逐筆判讀不放進這個 repo，留言去識別後才刊登。
+- **回報不會自動送出。** 超篩回報只在瀏覽器產生檔案，收到後由人工核對。
+
+發現資安或個資問題，請直接寄信到 [niansia930202@gmail.com](mailto:niansia930202@gmail.com)，不要貼在 Issue。
+
+## 四、在自己的電腦上執行
+
+網站是純靜態檔案，由 Python 產生，前端是原生 JavaScript 與 CSS。建置只需要 Python 3.10 以上，不用安裝套件，也不需要原始問卷。
+
+```sh
 python tools/build.py
 python -m http.server 8787 --bind 127.0.0.1 --directory dist
 ```
 
-開啟 [首頁](http://127.0.0.1:8787/)、[劃卡試算](http://127.0.0.1:8787/check/)、[落點分析](http://127.0.0.1:8787/placement/)、[校系介紹](http://127.0.0.1:8787/intro/)、[學長姐的話](http://127.0.0.1:8787/advice/) 或 [資料說明](http://127.0.0.1:8787/data/)。下載檔在 `dist/static/download/thresholds.csv`。部署範圍限 `dist/`。
+接著開啟 <http://127.0.0.1:8787/>。每次建置都會清空並重建 `dist/`，請不要把自己的檔案放在裡面。
 
-[填寫超篩回報](http://127.0.0.1:8787/submit/) 提供結果截圖、欄位核對與本機下載，111～115 學年度已截止，116 學年度於臺灣時間 2027 年 3 月 30 日上午 9 點起開放產生待審檔。網站不會自動上傳。管理者可依[離線複核流程](data/README.md#離線回報與上線前複核)匯入待審檔。設定 `SITE_URL` 後，建置會檢查歷年公開核對檔是否齊備。
+<details>
+<summary><b>執行測試</b></summary>
 
-## 資料更新
+Python 測試需要 pytest、NumPy、Pillow 與 Playwright，前端測試使用 Node.js 內建模組。CI 用的版本見 [ci.yml](.github/workflows/ci.yml)。
 
-- 在[超篩回報](http://127.0.0.1:8787/over/)依學年和可信度查詢。單筆和兩筆須通過同年倍率、檢定、分則比序和矛盾檢查，僅供參考。試算僅使用已核對比序且至少三筆一致的超篩回報。
-- [各年採計與比序範例](http://127.0.0.1:8787/d/004192/?year=115#criteria)並列倍率最低級分、同分超篩順序與學生回報。[新設與首招系組](http://127.0.0.1:8787/data/#new-programs)列出能核對官方公告的系組。首次收錄與新設分開標註。
-
-- 靜態網站使用 `data/official/<年>.csv` 和 `data/reports/published/<年>.json`。已有五年彙整，建站不需取得學生原始表。只有沒有任何年度彙整的舊專案才會使用 `data/clean/` 或示範模式。
-- [資料流程與複核方法](data/README.md) 說明來源欄位、重跑比對的指令和公開條件。[歷年原表轉錄](data/official/caac/README.md) 記錄收錄範圍及重建方法。
-- `tools/audit.py` 負責逐筆比對與同組交叉檢查。`tools/catalog.py` 再驗證公開項目、組合跨年校系。`tools/build.py` 與 `tools/pages.py` 產生網站。`site/static/` 存放樣式、圖像與瀏覽器程式，可重用元件見[前端說明](site/README.md)。
-- 學群按系名關鍵字分類，供導覽參考。年度差異、校系改名或分組可能造成同系拆頁。請以當年校名、系名和分則確認。
-- [聯絡與勘誤](http://127.0.0.1:8787/report/) 可寄信至 [niansia930202@gmail.com](mailto:niansia930202@gmail.com)。參與開發請先讀[貢獻說明](CONTRIBUTING.md)，目前僅授權成員能提出 Issue 與 PR。若這個專案對你有幫助，歡迎在 [GitHub](https://github.com/niansia/AdmitTraceTW) 按一顆 ★ Star。
-
-## 測試
-
-先依工作環境規範設定本次專用的暫存目錄及快取。Python 測試需要 pytest，原圖檢查使用 Pillow 與 NumPy，前端測試使用 Node.js。
-
-```powershell
-python -m pytest -p no:cacheprovider -q tests
+```sh
+python -m pip install pytest numpy Pillow playwright
+python -m playwright install chromium
+python -m pytest -p no:cacheprovider -q -rs tests
 node tests/check_frontend.mjs
-node tests/check_submit.mjs
 ```
 
-`tests/test_site.py` 會建一份完整網站，再用瀏覽器走過主要操作流程，需要 Playwright 與 Chromium。沒有安裝時只跑靜態檢查。
+`tests/test_site.py` 會另外建一份完整網站，再用 Chromium 走過主要操作，需要幾分鐘。沒有 Chromium 時只跑靜態檢查。
 
-網站使用淡粉色答案卡、信封圖示與深色模式。比對結果同時以文字和圖示顯示。級分只儲存在使用者的瀏覽器。
+</details>
+
+<details>
+<summary><b>更新資料</b></summary>
+
+1. `tools/audit.py` 把甄選會一覽表、校系分則和學生問卷逐筆比對。這一步需要本機的原始問卷。
+2. 通過核對的結果寫進 `data/reports/published/`，只有可公開的年度彙整。
+3. `tools/build.py` 讀取彙整，產生 `dist/`。
+
+只改網站時不必重跑 `audit.py`，repo 裡已有各年度彙整。來源欄位、複核方法與回報審查流程見[資料說明](data/README.md)，落點模型的重跑方式見[落點分析說明](tools/placement/README.md)。
+
+</details>
+
+<details>
+<summary><b>部署</b></summary>
+
+只需要部署 `dist/`，裡面的 `_headers` 是 Cloudflare Pages 的安全性與快取標頭。先設定環境變數 `SITE_URL`（例如 `https://example.tw`）再建置，才會產生 canonical、分享圖網址與 sitemap，並檢查歷年公開核對檔是否齊備。
+
+</details>
+
+## 五、專案結構
+
+| 路徑 | 內容 |
+|---|---|
+| `data/` | 官方表格、超篩比序、年度彙整、落點預測、校系介紹與面試題庫 |
+| `tools/` | 核對資料、訓練模型與產生網站的 Python 程式 |
+| `site/static/` | 樣式、圖像與瀏覽器程式 |
+| `tests/` | pytest 與 Node.js 測試 |
+| `docs/readme/` | 本頁的圖片 |
+| `dist/` | 建置結果，不進版控 |
+
+| 想了解 | 文件 |
+|---|---|
+| 資料怎麼比對、什麼條件才公開 | [data/README.md](data/README.md) |
+| 111–114 年官方表格的轉錄與重建 | [data/official/caac/README.md](data/official/caac/README.md) |
+| 網路分享的收錄條件 | [data/reports/web/README.md](data/reports/web/README.md) |
+| 落點分析的模型與回測 | [tools/placement/README.md](tools/placement/README.md) |
+| 面試題庫的欄位與整理方式 | [data/interviews/README.md](data/interviews/README.md) |
+| 前端元件與「答案卡」樣式 | [site/README.md](site/README.md) |
+
+## 六、參與
+
+目前只有授權成員能提出 Issue 與 PR，動手前請先讀[貢獻說明](CONTRIBUTING.md)。對外開放後，歡迎一起修正資料和改進網站。
+
+- **超篩回報**：116 學年度第一階段結果公告後，可在網站的「填寫回報」產生回報檔，審查方式見[資料說明](data/README.md#離線回報與上線前複核)。
+- **資料有誤**：請附學年度、六碼校系代碼、完整系組與同年公開來源。
+- **網站異常**：請用虛構級分重現，附上頁面與操作步驟。
+- **不要附上**成績單、甄選結果截圖、原始問卷，或任何能認出個人的內容。
+
+也可以寄信到 [niansia930202@gmail.com](mailto:niansia930202@gmail.com)。若這個專案對你有幫助，歡迎按一顆 ★ Star。
+
+## 七、授權
+
+- **彙整資料**：暫採[創用 CC 姓名標示－非商業性 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant)，引用請標註 AdmitTraceTW。
+- **原始公告與連結的文章**：權利屬於各原始來源。
+- **程式碼**：尚未選定授權條款。
+
+由 [Niansia](https://niansia.com/) 製作。

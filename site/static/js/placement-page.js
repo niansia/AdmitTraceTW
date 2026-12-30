@@ -4,6 +4,8 @@ import { h, s, icon, badge, verdictChip, loadJSON, getScores, hasScores, normali
 import { initScoreCard } from "./scores.js";
 import { evaluatePlacement, bandIndex } from "./placement.js";
 import { loadIntro, introLine } from "./intro.js";
+import { initStanding } from "./standing.js";
+import { rankTable, standing, share, people, places } from "./cumulative.js";
 import { getPocket, clearPocket, pocketButton } from "./pocket.js";
 import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
 
@@ -107,7 +109,19 @@ function rangeBar(st) {
     st.you == null ? null : s("circle", { class: "pl-you-dot", cx: at(st.you), cy: 10, r: 6 }));
 }
 
-function stageList(dept, ev) {
+/** 你和預測門檻的級分，各排在全國第幾名。門檻的名次是該級分以上的累計人數。 */
+function numbers(st, data) {
+  const above = rankTable(data.ceec, data.table_year, st.subjects)?.above;
+  const you = standing(data.ceec, data.table_year, st.subjects, st.you);
+  const range = (a, b, text = x => x) => a === b ? text(a) : text(a) + "–" + text(b);
+  const row = (name, grade, rank, cls) => [h("dt", { class: cls }, cls ? h("span", { class: "you-dot" }) : null, name),
+    h("dd", { class: cls }, h("b", null, grade)), h("dd", { class: cls }, rank ? "第 " + rank + " 名" : null)];
+  return h("dl", { class: "pl-nums" }, row("你", st.you ?? "—", you && (you.same ? places(you) : people(you.last)), "pl-you"),
+    row("預測中位", st.mid, above && people(above[st.mid])),
+    row("八成範圍", range(st.low, st.high), above && range(above[st.high], above[st.low], people)));
+}
+
+function stageList(dept, ev, data) {
   const lowest = ev.bottleneck == null || ev.stages.length < 2 ? null : ev.stages[ev.bottleneck].probability;
   return h("section", { class: "pl-block pl-stages" }, h("h4", null, "各關預測"),
     h("ol", { class: "steps pl-steps" }, ev.stages.map((st, i) => h("li", { class: "step" },
@@ -119,9 +133,9 @@ function stageList(dept, ev) {
           st.probability != null && st.probability === lowest ? h("span", { class: "pl-weak" }, "最可能卡在這關") : null,
           st.years <= 1 ? h("span", { class: "badge b-reference" }, "資料少") : null),
         rangeBar(st),
-        h("p", { class: "pl-nums" }, h("span", { class: "pl-you" }, h("span", { class: "you-dot" }), "你 ", h("b", null, st.you ?? "—")),
-          h("span", null, "預測中位 ", h("b", null, st.mid)), h("span", null, "八成範圍 ", h("b", null, st.low === st.high ? st.low : st.low + "–" + st.high)))),
-      h("div", { class: "pl-p" }, h("b", null, st.probability == null ? "—" : percent(st.probability)), h("small", null, "達標"))))));
+        numbers(st, data)),
+      h("div", { class: "pl-p" }, h("b", null, st.probability == null ? "—" : percent(st.probability)), h("small", null, "達標"))))),
+    data.ceec ? h("p", { class: "note" }, "名次是 " + data.table_year + " 年報考相同科目的全國考生排名，不是這個系申請者的排名。") : null);
 }
 
 /** 末關同分機率和歷年超篩放在一起看：先知道同分的可能，再看過去同分時比到哪裡。 */
@@ -137,15 +151,17 @@ function overBlock(dept, ev) {
       h("ul", null, reports.map(([year, step, subjects, score, n, label]) =>
         h("li", null, h("a", { href: "/d/" + dept.page + "/?year=" + year + "#over-" + year },
           year + " 年" + (step ? "第 " + step + " 項" : "順序待核")),
-        h("span", null, subjects.replaceAll("+", "") + " ", h("b", null, score)), h("small", null, n + " 筆"), badge(label)))),
-      h("p", { class: "note" }, "學生回報，未納入本次預測。各年採計與順序可能不同。"))
+        h("span", null, subjects.replaceAll("+", "") + " ", h("b", null, score)), h("small", null, n + (label === "web" ? " 篇" : " 筆")), badge(label)))),
+      h("p", { class: "note" }, "來自學生回報與公開文章，未納入本次預測。各年採計與順序可能不同。"))
       : dept.page ? h("p", { class: "note" }, "歷年沒有可公布的超篩回報。") : null);
 }
 
-function links(dept, data, single) {
+function links(dept, ev, data, single) {
   // 沒有 page 的系組不連校系頁，改連依系名配對的學類介紹（/m/<學類>/），不會借用別系的門檻或回報。
   const intro = introLine(data.intro, dept);
+  const known = ev.stages.filter(st => st.you != null), combo = (ev.stages[ev.bottleneck] || known.at(-1))?.subjects;
   const more = [
+    data.ceec && combo ? h("a", { href: "#standing", "data-pl-combo": combo }, combo.replaceAll("+", "") + " 的全國分布", icon("arrow", "ic ic-xs")) : null,
     dept.page ? h("a", { href: "/d/" + dept.page + "/#criteria" }, "歷年門檻與比序", icon("arrow", "ic ic-xs")) : null,
     single ? null : h("a", { href: "/placement/?dept=" + encodeURIComponent(dept.id), "data-pl-only": dept.id }, "只看這個系", icon("arrow", "ic ic-xs")),
   ];
@@ -168,14 +184,17 @@ function outcome(ev, data) {
   return { chip: verdictChip(CHIPS[i], data.bands[i].name), odds: percent(ev.probability), band: data.bands[i] };
 }
 
-function hint(dept, ev) {
+function hint(dept, ev, data, single) {
   if (ev.bottleneck == null) return null;
   const st = ev.stages[ev.bottleneck];
   const weak = ev.stages.filter(x => x.probability === st.probability).length;
   const partial = dept.other?.length || dept.incomplete;
-  const label = ev.stages.length === 1 ? (partial ? "唯一學測關卡" : "只比一關") : weak > 1 ? "達標機率並列最低" : "最可能卡在";
-  return [h("span", null, label + " ", h("b", null, st.subjects.replaceAll("+", ""))),
-    h("span", null, "你 ", h("b", null, st.you), "／預測 " + st.mid + (st.low === st.high ? "" : "（" + st.low + "–" + st.high + "）"))];
+  const rank = standing(data.ceec, data.table_year, st.subjects, st.you);
+  const label = ev.stages.length === 1 ? (partial ? "唯一學測關卡 " : "") : weak > 1 ? "" : "最難關 ";
+  return [h("span", null, label, h("b", null, st.subjects.replaceAll("+", ""))),
+    rank ? h("span", { class: "pl-top" }, (single ? "全國前 " : "前 ") + share(rank.to)) : null,
+    h("span", null, "你 ", h("b", null, st.you), "／預測 " + st.mid + (single && st.low !== st.high ? "（" + st.low + "–" + st.high + "）" : "")),
+];
 }
 
 function detail({ dept, ev }, data, single) {
@@ -183,40 +202,40 @@ function detail({ dept, ev }, data, single) {
   const partial = dept.other?.length || dept.incomplete;
   const notes = notices(dept);
   return h("div", { class: "pl-detail" },
+    single ? null : h("p", { class: "pl-meta" }, dept.group + " · " + dept.quota + " 名 · " + (dept.setting_year ? dept.setting_year + " 年代碼 " : "代碼 ") + dept.code),
     notes.length ? h("ul", { class: "pl-notes" }, notes.map(([, text]) => h("li", null, text))) : null,
     band ? h("p", { class: "pl-facts" }, partial ? "學測關卡合併機率 " : "合併機率 ", h("b", null, percent(ev.probability)),
       "，屬於「" + band.name + "」。拿過去的級分分布回測，同一級的實際過關率是 ", h("b", null, (band.passed * 100).toFixed(2) + "%"),
       "。這是第一階段達標機率，不是錄取機率。") : null,
-    stageList(dept, ev), checkDetails(dept, getScores()), overBlock(dept, ev), links(dept, data, single));
+    stageList(dept, ev, data), checkDetails(dept, getScores()), overBlock(dept, ev), links(dept, ev, data, single));
 }
 
-/** 清單的一列：先給結論和最弱的一關，點開才看各關。限制用短標籤留在外面，不必展開也看得到。 */
+/** 清單的一列：系名、機率、最弱的一關。其他都點開再看；預測的限制只留最重要的一個標籤。 */
 function card(row, data, { open = false, single = false, blank = false } = {}) {
   const { dept, ev } = row;
   const result = outcome(ev, data);
   const id = "pl-" + dept.uid.replace(":", "-");
   const caret = h("span", { class: "pl-caret", "aria-hidden": "true" });
-  const button = h("button", { type: "button", class: "pl-open", "aria-controls": id }, dept.name);
+  const cautions = notices(dept);
+  const button = h("button", { type: "button", class: "pl-open", "aria-controls": id }, dept.name, caret);
   const box = h("div", { id, class: "pl-panel", hidden: true });
   const summary = h("div", { class: "pl-summary" },
     h("div", { class: "pl-id" },
-      h("small", null, dept.school + " · " + (dept.setting_year ? dept.setting_year + " 年代碼 " : "") + dept.code),
+      h("small", null, dept.school + (single ? " · " + (dept.setting_year ? dept.setting_year + " 年代碼 " : "") + dept.code : "")),
       h("h3", null, single ? dept.name : button)),
     h("div", { class: "pl-odds" }, blank ? h("small", null, "劃卡後計算")
       : [result.odds ? h("strong", null, result.odds) : null, result.chip]),
     h("p", { class: "pl-hint" }, blank
       ? dept.stages.map(st => h("span", null, st.subjects.replaceAll("+", "") + " 預測 ", h("b", null, st.mid)))
-      : result.text || hint(dept, ev)),
-    h("div", { class: "pl-tags" }, h("span", null, dept.group), h("span", null, dept.quota + " 名"),
-      notices(dept).map(([tag]) => h("span", { class: "is-note" }, tag)),
-      limits(dept, data).map(([kind, title]) => h("span", { class: "kind k-" + kind }, title)),
-      single ? null : caret),
+      : result.text || hint(dept, ev, data, single)),
+    h("div", { class: "pl-tags" }, limits(dept, data).map(([kind, title]) => h("span", { class: "kind k-" + kind }, title)),
+      !single && cautions.length ? h("span", { class: "is-note" }, cautions[0][0] + (cautions.length > 1 ? " 等 " + cautions.length + " 項提醒" : "")) : null,
+      single ? h("span", null, dept.group + " · " + dept.quota + " 名") : null),
     pocketButton(dept.id, dept.school + dept.name));
   const toggle = on => {
     if (on && !box.children.length) box.append(detail(row, data, single));
     box.hidden = !on;
     button.setAttribute("aria-expanded", String(on));
-    caret.textContent = on ? "收起 ▴" : "看各關 ▾";
   };
   button.addEventListener("click", () => {
     toggle(box.hidden);
@@ -446,13 +465,12 @@ function bind(data) {
     const pages = Math.ceil(filtered.length / PAGE_SIZE);
     page = Math.min(page, Math.max(0, pages - 1));
     status.replaceChildren(h("strong", null, count(filtered.length) + " 個系組"),
-      blank ? h("span", null, "還沒劃級分，先列出各關的預測中位級分。") : "",
-      pages > 1 ? h("span", null, "第 " + (page + 1) + " / " + pages + " 頁") : "",
-      !blank && ["high", "low", "middle"].includes(sort.value) ? h("span", { class: "pl-order" }, "機率相同時，門檻高的在前") : "");
+      blank ? h("span", null, "劃卡後計算機率") : "",
+      pages > 1 ? h("span", null, "第 " + (page + 1) + " / " + pages + " 頁") : "");
     pager.hidden = pages < 2;
     if (!filtered.length) {
       list.replaceChildren(h("div", { class: "sheet empty-state" },
-        h("p", null, noPocket ? "口袋名單還是空的。在完整清單按「＋ 收藏」，就能把想比較的系組放在一起看。"
+        h("p", null, noPocket ? "口袋名單還是空的。在完整清單按系名旁的書籤，就能把想比較的系組放在一起看。"
           : pocketOnly ? "口袋名單裡沒有符合這些條件的系組。" : "沒有符合條件的系組，請放寬學校、學群或機率等級。"),
         h("button", { type: "button", class: "btn btn-ghost", onclick: clear }, noPocket ? "看完整清單" : "清除全部條件")));
       return;
@@ -469,7 +487,7 @@ function bind(data) {
   }
 
   status.tabIndex = focusBar.tabIndex = -1;
-  tools.disabled = false;
+  tools.disabled = sort.disabled = false;
   q.addEventListener("input", debounce(() => change(), 120));
   for (const input of [school, group, sort]) input.addEventListener("change", () => change());
   for (const b of bands) b.addEventListener("click", () => { band = b.dataset.plBand; change(); });
@@ -479,7 +497,13 @@ function bind(data) {
   prev.addEventListener("click", () => goPage(page - 1));
   next.addEventListener("click", () => goPage(page + 1));
   jump.addEventListener("change", () => goPage(Number(jump.value)));
+  const usage = new Map();
+  for (const { stages } of rows) for (const k of new Set(stages.map(st => st.subjects))) usage.set(k, (usage.get(k) || 0) + 1);
+  const showCombo = initStanding(get("standing"), data.ceec, { year: data.table_year, usage });
   list.addEventListener("click", event => {
+    // 先換成那個組合，再由錨點翻到「科目組合位置」
+    const combo = event.target.closest("[data-pl-combo]");
+    if (combo) showCombo(combo.dataset.plCombo);
     const link = event.target.closest("[data-pl-only]");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -520,8 +544,10 @@ export async function init() {
     status.textContent = "正在載入落點資料…";
     let data;
     try {
-      const [forecast, intro] = await Promise.all([loadJSON("/static/data/placement.json"), loadIntro()]);
-      data = { ...forecast, intro };
+      const [forecast, intro, ceec] = await Promise.all([loadJSON("/static/data/placement.json"), loadIntro(),
+        // 累計人數只用來換算名次，載入失敗時機率照常顯示
+        loadJSON("/static/data/ceec.json").catch(error => { console.error(error); return null; })]);
+      data = { ...forecast, intro, ceec };
     } catch (error) {
       status.replaceChildren("無法載入預測資料，請檢查網路。", h("button", { class: "link-btn", type: "button", onclick: load }, "重新載入"));
       console.error(error);

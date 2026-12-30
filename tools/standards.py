@@ -109,6 +109,8 @@ def combos(text):
 
 
 EXTRAS = (
+    "study_guides",
+    "verified_archives",
     "supplement",
     "ntu",
     "medical",

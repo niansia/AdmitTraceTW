@@ -118,13 +118,14 @@ summary { color: var(--rose); font-weight: 700; cursor: pointer; padding-block: 
   <label>學年度<select id="year"><option value="">全部年度</option></select></label>
   <label>查核狀態<select id="status">
     <optgroup label="目前狀態">
-      <option value="pending">待查與排除</option><option value="review">待查</option>
+      <option value="review">待查</option><option value="pending">待查與排除</option>
+      <option value="sixth">第六輪複核</option>
       <option value="excluded">排除</option><option value="accepted">納入</option>
       <option value="minimum">僅重述倍率</option><option value="">全部狀態</option>
     </optgroup>
     <optgroup label="逐筆覆核">
       <option value="previous">上輪待查</option><option value="baseline">初次待查</option>
-      <option value="followup">有後續註記</option><option value="recheck">本輪 1,693 筆</option><option value="low_sample">低樣本回報</option>
+      <option value="followup">有後續註記</option><option value="recheck">第三輪複核</option><option value="fourth">第四輪複核</option><option value="fifth">第五輪複核</option><option value="low_sample">低樣本回報</option>
     </optgroup>
     <optgroup label="比對資料">
       <option value="no_order">已配對，分則未取得</option>
@@ -192,8 +193,10 @@ function officialLink(url,order=false) {
   try {
     const u = new URL(url);
     if (u.protocol !== "https:" || u.username || u.password ||
-        !(order ? u.hostname.endsWith(".edu.tw") : u.origin === "https://www.cac.edu.tw")) return;
-    const link = el("a", order ? "查看校系分則 ↗" : "查看甄選會原表 ↗");
+          !(order ? u.hostname.endsWith(".edu.tw") || u.origin === "https://drive.google.com" ||
+            u.href === "https://www.scribd.com/document/745313413/113" :
+            u.origin === "https://www.cac.edu.tw")) return;
+    const link = el("a", order ? "查看比序來源 ↗" : "查看甄選會原表 ↗");
     link.href = u.href;
     link.rel = "noopener noreferrer";
     link.target = "_blank";
@@ -226,7 +229,22 @@ function annotations(r) {
   }
   if (r.recheck) {
     const box = el("div", null, "notice followup");
-    box.append(el("b", "本輪複核"), el("p", r.recheck));
+    box.append(el("b", "前輪複核"), el("p", r.recheck));
+    notes.append(box);
+  }
+  if (r.fourth) {
+    const box = el("div", null, "notice followup");
+    box.append(el("b", "前輪複核"), el("p", r.fourth));
+    notes.append(box);
+  }
+  if (r.fifth) {
+    const box = el("div", null, "notice followup");
+    box.append(el("b", "第五輪複核"), el("p", r.fifth));
+    notes.append(box);
+  }
+  if (r.sixth) {
+    const box = el("div", null, "notice followup");
+    box.append(el("b", "第六輪複核"), el("p", r.sixth));
     notes.append(box);
   }
   if (r.low_sample) {
@@ -287,17 +305,17 @@ function select(index, jump = false) {
 
   const comparison = norm(r.compared) === "true" ? "已比對" : "未比對";
   const official = r.official ? r.official.split(/;\s*/).join("\n") : "無可比對的倍率資料";
-  const over = r.over === "1" ? "有超篩" : r.over === "0" ? "未超篩" : "待確認";
+  const over = r.over.split("／").map(v => v === "1" ? "有超篩" : v === "0" ? "未超篩" : "待確認").join("／");
   const columns = el("div", null, "cols");
   columns.append(
     section("一、原表回報", [
       ["回報類型", r.kind], ["填報科目", r.subjects], ["原始成績", r.score || "未填"],
-      ["本人級分", r.own], ["篩選結果", r.outcome], ["超篩說法", r.claims]
+      ["本人級分", r.own], ["篩選結果", r.outcome], ["超篩所屬校系", r.claim_code], ["超篩說法", r.claims]
     ]),
     section("二、甄選會資料", [
       ["校系代碼", r.code || "未配對"], ["官方名稱", r.official_name], ["分列條件", r.gender],
       ["檢定", r.check], ["倍率最低", official], ["同分超篩", over], ["資料來源", officialLink(r.url)],
-      ["超篩順序",r.order || "未取得或校系未定"], ["校系分則",officialLink(r.order_url,true)]
+      ["超篩順序",r.order || "未取得或校系未定"], ["比序來源",officialLink(r.order_url,true)]
     ])
   );
   $("detail").replaceChildren(
@@ -365,6 +383,9 @@ function init(rows) {
     if (status === "previous") return r.previous_status === "review";
     if (status === "followup") return Boolean(r.followup);
     if (status === "recheck") return Boolean(r.revisit_action);
+    if (status === "fourth") return Boolean(r.fourth);
+    if (status === "fifth") return Boolean(r.fifth);
+    if (status === "sixth") return Boolean(r.sixth);
     if (status === "low_sample") return Boolean(r.low_sample);
     if (status === "letters") return Boolean(r.comment);
     if (status === "released") return Boolean(r.excerpt);
@@ -375,7 +396,7 @@ function init(rows) {
     return r.status === status;
   }
   for (const option of $("status").options) {
-    if (!["baseline", "previous", "followup", "recheck", "low_sample"].includes(option.value)) continue;
+    if (!["baseline", "previous", "followup", "recheck", "fourth", "fifth", "sixth", "low_sample"].includes(option.value)) continue;
     const n = rows.filter(r => statusMatches(r, option.value)).length;
     option.textContent += "（" + num(n) + " 筆）";
   }

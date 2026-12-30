@@ -29,7 +29,7 @@ export function responsive(el, draw) {
   return () => { w = 0; run(); };
 }
 
-function tip(title, rows, sub) {
+export function tip(title, rows, sub) {
   return [
     h("div", { class: "tt-title" }, title),
     ...rows.map(([key, value, label]) => h("div", { class: "tt-row" }, key, h("b", null, value), h("span", null, label))),
@@ -37,10 +37,10 @@ function tip(title, rows, sub) {
   ].filter(Boolean);
 }
 const keyLine = cls => h("span", { class: "key-line", style: `border-color: var(${cls})` });
-const keyBox = cls => h("span", { class: "key", style: `background: var(${cls})` });
+export const keyBox = cls => h("span", { class: "key", style: `background: var(${cls})` });
 
 /** 上端圓角、底部方角的柱子 */
-function barPath(x, y, w, hgt, r = 4) {
+export function barPath(x, y, w, hgt, r = 4) {
   if (hgt <= 0) return "";
   r = Math.min(r, w / 2, hgt);
   return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`;

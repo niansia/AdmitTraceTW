@@ -11,8 +11,10 @@ from html import escape
 from common import (
     GROUPS, MIN_N, STAGE_NAMES, STAGE_SHORT, SUBJECT_NAMES, combo_key, combo_label,
 )
+from cumulative import source_links
 from intro.page import load as load_intro
 from submission import OPENS, SCHEDULE, YEAR
+from web_reports import platform, platforms
 
 SITE_NAME = "AdmitTraceTW"
 CONTACT = "niansia930202@gmail.com"
@@ -22,27 +24,38 @@ LICENSE_URL = "https://creativecommons.org/licenses/by-nc/4.0/"
 NUMERALS = "一二三四五六七八九十"
 
 
+# 一階放榜，也就是開放填寫的時間。版面上的「放榜前／放榜後」都由這個時間切換。
+OPENS_DAY = f"{OPENS.month} 月 {OPENS.day} 日"
+OPENS_TEXT = f"{OPENS_DAY}上午 {OPENS.hour} 點"
+REMINDER = f"/static/download/{YEAR}-over.ics"
+
+
 def esc(s) -> str:
     return escape(str(s), quote=True)
 
 
 # ── 圖示（24×24 線條） ─────────────────────────────────────────────
 ICONS = {
+    "talk": '<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-6 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M7 9h10M7 13h6"/>',
     "search": '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
     "home": '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     "card": '<rect x="4" y="3" width="16" height="18" rx="2"/><ellipse cx="9" cy="8.5" rx="2" ry="1.4"/><ellipse cx="15" cy="8.5" rx="2" ry="1.4" fill="currentColor"/><ellipse cx="9" cy="13" rx="2" ry="1.4" fill="currentColor"/><ellipse cx="15" cy="13" rx="2" ry="1.4"/><path d="M8 17.5h8"/>',
     "edit": '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
-    "book": '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    "book": '<path d="M12 6.4C9.8 4.9 6.8 4.4 3 4.7v13.6c3.8-.3 6.8.3 9 1.8 2.2-1.5 5.2-2.1 9-1.8V4.7c-3.8-.3-6.8.2-9 1.7Z"/><path d="M12 6.4v13.7"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     "moon": '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "check": '<path d="m5 12.5 4.5 4.5L19 7"/>',
     "flag": '<path d="M5 21V4h12l-2 4 2 4H5"/>',
-    "placement": '<circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 7-7m-1 1V4l3-3v3h3l-3 3h-3"/>',
+    "placement": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
     "letter": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
     "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
     "download": '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    "report": '<path d="M12.5 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v3.5"/><path d="M8 8h5.5M8 12h3"/><path d="m12.8 17.7.5-2.7 5.7-5.7a1.56 1.56 0 0 1 2.2 2.2l-5.7 5.7z"/>',
+    "calendar": '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
+    "permit": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="M5.5 15.5c.6-1.3 1.7-1.8 3-1.8s2.4.5 3 1.8M14.5 10h3.5M14.5 14h3.5"/>',
+    "plus": '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     "pencil": '<path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M5 19h14"/>',
 }
 
@@ -58,14 +71,15 @@ LOGO = ('<img class="logo" src="/static/img/logo-64.png" '
         'srcset="/static/img/logo-64.png 2x, /static/img/logo-96.png 3x" width="32" height="32" alt="">')
 
 LABELS = {"official": "甄選會", "reference": "機讀待核", "confirmed": "多筆一致",
-          "single": "單筆參考", "double": "兩筆一致",
+          "single": "單筆參考", "double": "兩筆一致", "web": "網路分享",
           "reported": "比序待核", "pending": "待確認", "none": "資料不足"}
 LABEL_HELP = {
     "official": "甄選會公布的門檻，已經雙重核對",
     "reference": "取自甄選會表格的機器轉錄，尚未完成人工核對",
     "confirmed": "至少三筆學生回報說法一致，且已核對分則比序",
-    "single": "僅一筆，已核對倍率與分則，仍缺其他人佐證，不納入試算",
-    "double": "兩筆回報一致，已核對倍率與分則，樣本有限，不納入試算",
+    "single": "僅一筆，已核對倍率與同年比序，仍缺其他人佐證，不納入試算",
+    "double": "兩筆回報一致，已核對倍率與同年比序，樣本有限，不納入試算",
+    "web": "取自公開文章或留言，已核對倍率與同年比序，不納入試算",
     "reported": "學生回報，比序尚未核對，不納入試算",
 }
 STANDARDS = {"official", "reference"}
@@ -75,6 +89,19 @@ def badge(label):
     mark = icon("check", "ic ic-xs") if label == "confirmed" else ""
     tip = f' title="{LABEL_HELP[label]}"' if label in LABEL_HELP else ""
     return f'<span class="badge b-{esc(label)}"{tip}>{mark}{LABELS.get(label, "待確認")}</span>'
+
+
+def count_text(st):
+    """回報筆數。網路分享以篇數計，不和問卷筆數混在一起。"""
+    return f'{st["n"]} {"篇" if st["label"] == "web" else "筆"}'
+
+
+def web_links(st):
+    """公開文章的原文連結。問卷也有相同數字時，說明是另外查到的。"""
+    links = st.get("web") or []
+    name = "原文" if st["label"] == "web" else "也有人分享"
+    return "".join(f'<a class="step-web" href="{esc(r["source"])}">{platform(r["source"])} {name}{f" {i}" if len(links) > 1 else ""}</a>'
+                   for i, r in enumerate(links, 1))
 
 
 def stage_title(st):
@@ -122,20 +149,41 @@ def q_head(no, title, note="", right="", tag="h2", hid=None):
     return f'<div class="q-head"><{tag}{idattr}>{num}{esc(title)}</{tag}>{n}{right}</div>'
 
 
+def folio(label, items):
+    """索引標籤：把一頁分成幾份，一次只看一份。items 是 [(內容區的 id, 名稱, 數量)]，第一份預設打開。
+    標籤是普通的錨點連結，內容區用 folio_page() 包。切換由 folio.js 負責，網址的 # 會跟著變，可以直接分享。"""
+    links = "".join(
+        f'<a href="#{hid}"><i aria-hidden="true">{NUMERALS[i]}</i>{esc(name)}{f"<small>{fmt_int(n)}</small>" if n else ""}</a>'
+        for i, (hid, name, n) in enumerate(items))
+    return f'<nav class="folio" data-folio aria-label="{esc(label)}">{links}</nav>'
+
+
+def folio_page(hid, content, first=False, cls=""):
+    """until-found：收起來的內容仍能用瀏覽器的「在頁面中尋找」找到，找到時會自動翻到那一份。"""
+    hidden = "" if first else ' hidden="until-found"'
+    return f'<section class="folio-page{" " + cls if cls else ""}" id="{hid}"{hidden}>{content}</section>'
+
+
 def digits(code):
     boxes = "".join(f"<i>{esc(c)}</i>" for c in code)
     return f'<span class="digits" aria-label="校系代碼 {esc(code)}">{boxes}</span>'
 
 
 # ── 版型 ────────────────────────────────────────────────────────
-# 手機底部只放前五個，資料說明在頁尾和各頁的說明連結裡。
+# 手機底部只放常用功能，資料說明在頁尾和各頁的說明連結裡。
 NAV = [("/", "查校系", "search"), ("/check/", "劃卡試算", "card"), ("/placement/", "落點分析", "placement"),
-       ("/intro/", "校系介紹", "book"), ("/advice/", "學長姐的話", "letter"), ("/data/", "資料說明", "info")]
+       ("/intro/", "校系介紹", "book"), ("/interviews/", "面試題庫", "talk"),
+       ("/advice/", "學長姐的話", "letter"), ("/data/", "資料說明", "info")]
+
+
+TABBAR = {"/advice/": "學長姐", "/interviews/": "面試題"}   # 窄螢幕放不下的短名稱
 
 
 # 畫面出現前先套用深淺色，並標出「劃過卡」「只看一個系」，讓 CSS 預留正確的高度，資料到了畫面不會跳。
+# 放榜時間一到就標上 data-open，「填寫回報」跟著變醒目，不必重新建站。
 # 建站時會算出雜湊放進安全性標頭，改了內容不必另外登記。
-THEME_SCRIPT = ('try{var d=document.documentElement.dataset,g=function(k){return localStorage.getItem("at."+k)||""},t=g("theme");'
+THEME_SCRIPT = (f'if(Date.now()>={int(OPENS.timestamp() * 1000)})document.documentElement.dataset.open="";'
+                'try{var d=document.documentElement.dataset,g=function(k){return localStorage.getItem("at."+k)||""},t=g("theme");'
                 'if(t)d.theme=t;if(g("scores").length>2)d.scored="";if(/[?&]dept=./.test(location.search))d.single=""}catch(e){}')
 
 
@@ -159,10 +207,12 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
         demo = ('<div class="demo-banner" role="note"><span class="demo-stamp">示範資料</span>'
                 '<span>目前的門檻與回報都是程式隨機產生的，只用來預覽版面，不是真實篩選結果。</span></div>')
     menu = [row for row in NAV if row[0] != "/placement/" or ctx.get("has_placement")]
+    if not ctx.get("interviews"):
+        menu = [row for row in menu if row[0] != "/interviews/"]
     nav = "".join(
         f'<a href="{href}"{" aria-current=page" if active == href else ""}>{esc(label)}</a>' for href, label, _ in menu)
     tabbar = "".join(
-        f'<a href="{href}"{" aria-current=page" if active == href else ""}>{icon(ic)}<span>{esc(label)}</span></a>'
+        f'<a href="{href}"{" aria-current=page" if active == href else ""}>{icon(ic)}<span>{esc(TABBAR.get(href, label))}</span></a>'
         for href, label, ic in menu if href != "/data/")
     v = ctx["asset_version"]
     return f"""<!doctype html>
@@ -186,6 +236,7 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/css/style.css?v={v}">
 {'<link rel="stylesheet" href="/static/css/submit.css?v=' + v + '">' if page == "submit" else ""}
+{'<link rel="stylesheet" href="/static/css/interviews.css?v=' + v + '">' if page == "interviews" else ""}
 <script>{THEME_SCRIPT}</script>
 {ld}
 </head>
@@ -197,6 +248,7 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
     <a class="brand" href="/" aria-label="{SITE_NAME} 首頁">{LOGO}<span class="brand-name">AdmitTrace<span class="brand-tw">TW</span></span></a>
     <nav class="top-nav" aria-label="主選單">{nav}</nav>
     <div class="header-tools">
+      <a class="report-btn" href="/submit/"{" aria-current=page" if active == "/submit/" else ""} aria-label="填寫超篩回報">{icon("report", "ic ic-sm")}<span><span class="rb-more">填寫</span>回報</span></a>
       <button class="icon-btn" type="button" data-open-search aria-label="搜尋校系">{icon("search")}</button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="切換深色／淺色">{icon("moon", "ic ic-moon")}{icon("sun", "ic ic-sun")}</button>
     </div>
@@ -212,9 +264,9 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
       <span><span class="author-by">由 Niansia 製作</span><span class="author-link">niansia.com {icon("arrow", "ic ic-xs")}</span></span>
     </a>
     <nav class="footer-links" aria-label="頁尾">
-      <a href="/over/">歷年超篩回報</a><a href="/#schools">依學校找</a><a href="/#groups">依學群找</a>
+      <a href="/submit/">填寫超篩回報</a><a href="/over/">歷年超篩回報</a>
       <a href="/data/">資料來源與方法</a><a href="/privacy/">隱私說明</a>
-      <a href="/submit/">超篩教學與回報</a><a href="/report/">聯絡與勘誤</a>
+      <a href="/report/">聯絡與勘誤</a>
     </nav>
     <div class="footer-contact">
       <a href="mailto:{CONTACT}">{CONTACT}</a>
@@ -242,6 +294,32 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
 
 
 # ── 共用元件 ─────────────────────────────────────────────────────
+def report_slip():
+    """填寫回報的入口卡，像答案卡撕下來的回條。放榜前後兩種內容都寫在頁面上，由 data-open 切換，不等程式載入。"""
+    return f"""<section class="slip" aria-label="填寫超篩回報">
+  <div class="slip-wait">
+    <p class="slip-date"><small>開放填寫</small><b>{OPENS.month}/{OPENS.day}</b><small>上午 {OPENS.hour} 點</small></p>
+    <div class="slip-main"><h2>放榜後，留下你看到的超篩</h2>
+      <p>甄選會不公布超篩級分，要靠考生抄下自己的結果備註。</p>
+      <p class="slip-go"><a class="btn btn-ghost" href="/submit/">先看怎麼填</a><a class="slip-cal" href="{REMINDER}" download>{icon("calendar", "ic ic-sm")}加到行事曆</a></p></div>
+  </div>
+  <div class="slip-now">
+    <p class="slip-date">{icon("report")}</p>
+    <div class="slip-main"><h2>放榜了，超篩備註寫了什麼？</h2>
+      <p>把 {YEAR} 年備註裡的科目和最低級分抄過來就好，不用姓名、成績或截圖。</p>
+      <p class="slip-go"><a class="btn btn-ink" href="/submit/">{icon("report", "ic ic-sm")}填寫回報</a></p></div>
+  </div>
+</section>"""
+
+
+def report_line(code="", what="你也"):
+    """清單和校系頁用的一行入口。code 是核對過的當年代碼，填寫頁會先帶出這個系組。"""
+    href = "/submit/" + (f"?dept={esc(code)}" if code else "")
+    return (f'<a class="report-line" href="{href}">{icon("report", "ic ic-sm")}'
+            f'<span class="slip-wait">{what}有超篩級分？{YEAR} 學年度 {OPENS_DAY}放榜後開放填寫</span>'
+            f'<span class="slip-now">{what}有 {YEAR} 年的超篩備註嗎？<b>填寫回報</b></span>{icon("arrow", "ic ic-xs")}</a>')
+
+
 def sparkline(d, years, w=96, h=30):
     trend = d["trend"]
     if not trend or len(trend[0]["points"]) < 2:
@@ -345,12 +423,10 @@ def score_paths(ctx, years):
     ahead = ""
     if forecast:
         ahead = f"""<a class="path path-next" href="/placement/">
-      <span class="path-tag">估算今年</span><b>{forecast["year"]} 學年落點分析 {icon("arrow", "ic ic-sm")}</b>
-      <small>用模型估算各關達到倍率門檻的機率</small></a>"""
+      <span class="path-tag">估算今年</span><b>{forecast["year"]} 落點分析 {icon("arrow", "ic ic-sm")}</b></a>"""
     return f"""<div class="paths">
-    <div class="path path-past"><a href="/check/"><span class="path-tag">對照歷年</span><b>{latest} 學年劃卡試算 {icon("arrow", "ic ic-sm")}</b>
-      <small>和當年公布的實際門檻逐關比</small></a>
-      <div class="omr-result" data-home-result aria-live="polite"></div></div>
+    <a class="path path-past" href="/check/"><span class="path-tag">對照歷年</span><b>{latest} 劃卡試算 {icon("arrow", "ic ic-sm")}</b></a>
+    <p class="omr-result" data-home-result aria-live="polite"></p>
     {ahead}
   </div>"""
 
@@ -361,8 +437,8 @@ def mode_switch(ctx, active):
     if not forecast:
         return ""
     span = year_span(ctx["years"])
-    rows = (("check", "/check/", "劃卡試算", f"對照 {span} 年實際門檻"),
-            ("placement", "/placement/", "落點分析", f"估算 {forecast['year']} 年達標機率"))
+    rows = (("check", "/check/", "對照歷年", f"{span} 年實際門檻"),
+            ("placement", "/placement/", "估算今年", f"{forecast['year']} 年達標機率"))
     return '<nav class="mode-switch" aria-label="級分的兩種看法">' + "".join(
         f'<a href="{href}" data-mode="{key}"{" aria-current=" + chr(34) + "page" + chr(34) if key == active else ""}><b>{name}</b><small>{note}</small></a>'
         for key, href, name, note in rows) + "</nav>"
@@ -385,11 +461,11 @@ def over_row(year, d, st):
     return f"""<a class="over-row" href="/d/{esc(d["code"])}/?year={year}#over-{year}" data-over-year="{year}" data-trust="{st['label']}" data-keywords="{esc(search)}">
           <span class="over-dept"><small>{esc(d["school"])} · {esc(code)}</small><b>{esc(d["name"])}</b></span>
           <span class="over-subj"><small>{year} · {esc(title)}</small>{esc(combo_label(st["subj"]))}</span>
-          <span class="over-score"><b>{esc(st["value"])}</b><small>{st["n"]} 筆 · {LABELS[st["label"]]}</small></span>
+          <span class="over-score"><b>{esc(st["value"])}</b><small>{count_text(st)} · {LABELS[st["label"]]}</small></span>
           {icon("arrow", "ic ic-sm")}</a>"""
 
 
-OVER_NOTE = ('超篩只比最後一關同分的人。單筆與兩筆回報已核對當年倍率與分則，僅供參考。'
+OVER_NOTE = ('超篩只比最後一關同分的人。單筆與兩筆回報已核對當年倍率與比序，僅供參考。'
              '試算限比序已核、至少三筆一致的項目。<a href="/data/">可信度怎麼看</a>')
 
 
@@ -404,11 +480,12 @@ def over_page(ctx, model):
 <header class="list-head">
   <h1>歷年超篩級分回報</h1>
   <p class="lh-meta"><span>{span} 學年度</span><span>共 {len(rows)} 項</span></p>
-  <p class="lede">最後一關剛好同分、人數又超過預計甄試人數時，才會再比超篩。公開的篩選標準表沒有列出超篩級分，這裡整理學生問卷的回報。<a href="/submit/">看結果截圖與填寫教學</a></p>
+  <p class="lede">最後一關同分又超過名額時，才會比超篩。甄選會沒有公布超篩級分，這裡整理學生問卷的回報，以及 Dcard 和 Threads 上公開分享的級分。</p>
 </header>
+{report_line()}
 <section class="over-section" id="over" aria-label="超篩回報清單">
       <div class="over-filter">
-        <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" data-over-search placeholder="校名、科系、簡稱或代碼" aria-label="篩選超篩回報"></label>
+        <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" data-over-search placeholder="校名、科系或代碼" aria-label="篩選超篩回報"></label>
         <label class="select-field"><select data-over-filter aria-label="超篩回報學年度"><option value="">全部年度</option>{options}</select></label>
       </div>
       <div class="trust-tabs" role="group" aria-label="依回報可信度篩選">
@@ -417,6 +494,7 @@ def over_page(ctx, model):
         <button type="button" data-trust-filter="double" aria-pressed="false">兩筆一致</button>
         <button type="button" data-trust-filter="single" aria-pressed="false">單筆參考</button>
         <button type="button" data-trust-filter="reported" aria-pressed="false">比序待核</button>
+        <button type="button" data-trust-filter="web" aria-pressed="false">網路分享</button>
       </div>
       <div class="sheet flush over-rows">{"".join(over_row(*r) for r in rows)}
         <p class="empty" data-over-empty hidden>沒有符合條件的超篩回報，可用右上角的搜尋查閱倍率最低級分。</p>
@@ -455,63 +533,63 @@ def home_page(ctx, model):
         f'<a class="idx" href="/s/{esc(c)}/" data-school="{esc(name + SCHOOL_SHORT.get(name, "") + c)}">'
         f'<span>{esc(name)}</span><span class="count">{n}</span></a>'
         for c, n in sorted(schools.items()) for _, name in (school_names[c],))
-    sections = []
+    # 三種找法收成索引標籤，一次只看一種
+    items, tabs = [], []
 
-    def add(cls, title, note, content, right="", hid=None):
-        sections.append(f'<section class="{cls}"{f" id={chr(34)}{hid}{chr(34)}" if hid else ""}>'
-                        f'{q_head(len(sections) + 1, title, note, right)}{content}</section>')
+    def add(hid, name, n, title, content):
+        tabs.append(folio_page(hid, f'<h2 class="sr-only">{title}</h2>{content}', first=not items))
+        items.append((hid, name, n))
 
     over = over_items(depts)
-    if over:
-        more = f'<a class="more-link" href="/over/">查全部 {len(over)} 項 {icon("arrow", "ic ic-xs")}</a>'
-        add("home-top", "超篩比到幾級分", f"{over[0][0]} 學年，回報最多的校系",
-            f'<div class="sheet flush over-rows">{"".join(over_row(*r) for r in over[:6])}</div><p class="note">{OVER_NOTE}</p>',
-            more, "over")
     if group_links:
-        add("home-groups", "依學群找", "依系名分類，數字為歷年校系數", f'<div class="idx-grid">{group_links}</div>', hid="groups")
-    add("home-schools", "依學校找", f"共 {len(schools)} 校", f"""
+        add("groups", "學群", len([g for g, _ in GROUPS if group_counts.get(g)]), "依學群找",
+            f'<div class="idx-grid">{group_links}</div>')
+    add("schools", "學校", len(schools), "依學校找", f"""
     <label class="filter-field school-filter">{icon("search", "ic ic-sm")}<input type="search" data-school-filter aria-label="篩選學校" placeholder="輸入校名或簡稱，如成大"></label>
     <div class="idx-grid idx-wide">{school_links}</div>
-    <p class="empty" data-school-empty role="status" hidden>查無這間學校，請試試校名或代碼。</p>""", hid="schools")
+    <p class="empty" data-school-empty role="status" hidden>查無這間學校，請試試校名或代碼。</p>""")
+    if over:
+        add("over", "超篩", len(over), "超篩比到幾級分",
+            f'<div class="sheet flush over-rows">{"".join(over_row(*r) for r in over[:5])}</div>'
+            f'<p class="note">{over[0][0]} 學年回報最多的校系。<a href="/over/">查全部 {len(over)} 項</a></p>')
+    browse = folio("找校系的方式", items) + "".join(tabs)
 
     # 選系除了分數，還要看資格、內容和別人的經驗
     comments = len(model.get("advice") or [])
     new = any(d.get("program") for d in depts)
-    rows = [("/intro/#groups", "這個組別我能報嗎", "青年儲蓄、公費、弱勢等組別的資格與綁約"),
-            ("/intro/#majors", "這個系在學什麼", "依學類看課程內容和入學前該知道的事")]
+    rows = [("/intro/#groups", "這個組別我能報嗎", "permit"), ("/intro/#majors", "這個系在學什麼", "book")]
+    if ctx.get("interviews"):
+        rows.append(("/interviews/", "面試會問什麼", "talk"))
     if comments:
-        rows.append(("/advice/", "學長姐怎麼選、怎麼準備", f"{fmt_int(comments)} 則歷年問卷的匿名留言"))
+        rows.append(("/advice/", "學長姐怎麼準備", "letter"))
     if new:
-        rows.append(("/data/#new-programs", "今年有哪些新系組", "新設與首次招生的校系，沒有歷年門檻可比"))
-    add("home-beyond", "分數以外", "填志願前再看一眼", '<ul class="sheet more-links link-grid">' + "".join(
-        f'<li><a href="{href}"><b>{title}</b><span>{text}</span></a></li>' for href, title, text in rows) + "</ul>")
+        rows.append(("/data/#new-programs", "今年有哪些新系組", "plus"))
+    beyond = '<nav class="ask" aria-label="分數以外">' + "".join(
+        f'<a href="{href}">{icon(ic, "ic ask-ic")}<span>{title}</span>{icon("arrow", "ic ic-xs")}</a>' for href, title, ic in rows) + "</nav>"
     ahead = ""
     if forecast:
         ahead = f"""<div class="ex"><span class="ex-no">4</span><div><h3>落點分析是估算，不是門檻</h3><p>劃卡試算比的是已經公布的結果。落點分析用歷年分布和 {forecast["setting_year"]} 年倍率推估 {forecast["year"]} 年第一階段的達標機率，不含同分超篩和第二階段，也不是錄取機率。<a href="/placement/#method">機率怎麼看</a></p></div></div>"""
-    add("home-explain", "怎麼讀這些數字", "", f"""
+    explain = f"""<details class="fold"><summary>第一次來？先看懂這些數字</summary>
     <div class="explain">
       <div class="ex"><span class="ex-no">1</span><div><h3>先看倍率最低級分</h3><p>先確認通過檢定，再依序比每一關。若同一關列出多科，請加總這幾科的級分。</p></div></div>
       <div class="ex"><span class="ex-no">2</span><div><h3>最後一關同分才看超篩</h3><p>最後一關剛好達標，又因同分超出預計甄試人數時，才會依校系規定逐項比序。</p></div></div>
       <div class="ex"><span class="ex-no">3</span><div><h3>分清楚數字的來源</h3><p>甄選會公布各關倍率門檻。超篩級分來自 {fmt_int(model["n_reports"])} 筆學生回報，個人通過分數不等於門檻。<a href="/data/">查看核對方法</a></p></div></div>
       {ahead}
-    </div>""")
+    </div></details>"""
     examples = f'<p class="quick-links"><span>試試看</span>{quick_links}</p>' if quick else ""
-    n_groups = len([g for g, _ in GROUPS if group_counts.get(g)])
-    intro = f"查 {yr} 年各校系的倍率與超篩門檻"
-    intro += f"，劃上級分對照歷年，再估算 {forecast['year']} 年落點。" if forecast else "，劃上級分就能逐關對照。"
+    intro = f"{yr} 年各校系的倍率與超篩" + (f"，加上 {forecast['year']} 年落點估算" if forecast else "")
     body = f"""
 <div class="home">
   <section class="home-search">
-    <div class="home-heading"><div><p class="kicker">大學申請入學<span>／</span>{yr} 學年度</p>
-    <h1 class="home-title">第一階段篩選門檻</h1>
-    <p class="home-meta">{intro}</p></div>
-    <img src="/static/img/logo-512.png" alt="" width="112" height="112"></div>
+    <h1 class="home-title">申請入學第一階段門檻</h1>
+    <p class="home-meta">{intro}</p>
     {search_box("home-search-box")}
     {examples}
-    <nav class="entries" aria-label="其他查法"><a class="entry" href="#schools"><span class="e-label">依學校找</span><span class="e-value">{len(schools)}<small>所</small></span></a>{f'<a class="entry" href="#groups"><span class="e-label">依學群找</span><span class="e-value">{n_groups}<small>類</small></span></a>' if group_links else ""}{f'<a class="entry" href="/over/"><span class="e-label">超篩回報</span><span class="e-value">{len(over)}<small>項</small></span></a>' if over else ""}</nav>
   </section>
   <aside class="home-card">{omr_scorecard(paths=score_paths(ctx, years))}</aside>
-  {"".join(sections)}
+  <div class="home-browse">{browse}</div>
+  <div class="home-slip">{report_slip()}</div>
+  <div class="home-more">{beyond}{explain}</div>
 </div>
 """
     jsonld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME,
@@ -559,7 +637,8 @@ def step_row(st, no, show_badge=True):
     val = '<span class="step-none">資料不足</span>'
     if st["value"] is not None:
         val = f'<b>{esc(st["value"])}</b>'
-    stats = "" if st["label"] in STANDARDS or not st["n"] else f'<span>{st["n"]} 筆回報</span>'
+    stats = "" if st["label"] in STANDARDS | {"web"} or not st["n"] else f'<span>{st["n"]} 筆回報</span>'
+    stats += web_links(st)
     cls = "step" + (" step-over" if over else "") + (" step-empty" if st["value"] is None else "")
     data = (f' data-subj="{esc(combo_key(st["subj"]))}" data-value="{esc(st["value"]) if st["value"] is not None else ""}"'
             f' data-stage="{esc(st["stage"])}" data-label="{esc(st["label"])}"')
@@ -571,7 +650,7 @@ def step_row(st, no, show_badge=True):
             f'<div class="step-val">{val}</div></li>')
 
 
-def year_advice(year, comments):
+def year_advice(year, comments):  # 校系頁「留言」分頁的一年
     """只顯示去識別後的文字，不連結任何單筆回報。"""
     if not comments:
         return ""
@@ -587,7 +666,6 @@ def year_advice(year, comments):
       <a href="/advice/?year={year}">看同年其他留言 {icon("arrow", "ic ic-xs")}</a>
     </div>
     {quotes(comments[:2])}{extra}
-    <p class="note">匿名原句或節錄，僅供參考。留言不納入門檻與試算。</p>
   </section>"""
 
 
@@ -629,9 +707,12 @@ def rule_details(previous, current):
 
 
 def change_notice(year, panel, first_year):
+    """規則和前一年相同時不提醒，有變才佔版面。"""
     if "comparison" not in panel:
         return ""
     changed = (panel.get("comparison") or {}).get("flags")
+    if not changed and not panel.get("program"):
+        return ""
     style = " changed" if changed else ""
     if panel.get("program"):
         style = " opening"
@@ -663,13 +744,21 @@ def sequence(panel, over=False):
         extra = value = ""
         if st:
             value = f'<b>{esc(st["value"])}</b>'
-            detail = f'{st["n"]} 筆 · {LABELS[st["label"]]}' if over else f'{st["mult"]:g} 倍'
+            detail = f'{count_text(st)} · {LABELS[st["label"]]}' if over else f'{st["mult"]:g} 倍'
             extra = f'<small>{esc(detail)}</small>'
         parts.append(f'<li><span><i>{i}</i>{esc(combo_key(subjects))}{value}</span>{extra}</li>')
     return f'<ol class="seq">{"".join(parts)}</ol>'
 
 
+def year_line(panel):
+    """一行寫完當年各關的最低級分。"""
+    parts = [f'<span>{esc(combo_label(s["subj"]))} <b>{esc(s["value"])}</b></span>' for s in panel["stages"]
+             if s["stage"] == "ratio" and s["value"] is not None]
+    return "".join(parts) or '<span class="seq-empty">倍率資料不全</span>'
+
+
 def criteria_section(d, years_all):
+    """歷年採計與比序。先列各關最低級分，每年可以各自展開。"""
     if not any("comparison" in panel for panel in d["years"].values()):
         return ""
     rows = []
@@ -683,6 +772,8 @@ def criteria_section(d, years_all):
         cmp = panel["comparison"] or {}
         alert = " changed" if cmp.get("flags") else ""
         caption = "分則存檔（原連結可能失效）" if "availability=archived" in (panel.get("order_url") or "") else "分則"
+        if panel.get("order_guide"):
+            caption = "學群表比序"
         source = (f'<a href="{esc(panel["order_url"])}">{caption}</a>' if panel.get("order_url") else "")
         actual = "當年有超篩" if panel["over"] else "當年未超篩"
         if panel["over"] and not any(s["stage"].startswith("over") for s in panel["stages"]):
@@ -696,32 +787,30 @@ def criteria_section(d, years_all):
             changes = (f'<details class="rule-info"><summary>查看 {year-1} → {year} 年變更明細</summary>'
                        f'<div class="rule-diff"><b>項目</b><b>{year-1} 學年</b><b>{year} 學年</b></div>'
                        f'{changes}</details>')
-        rows.append(f"""<article class="criteria-row" data-criteria-year="{year}">
-  <div class="criteria-summary"><a href="?year={year}#yp-{year}" data-select-year="{year}">{year} 學年</a>
-    <span class="change-label{alert}">{esc(change_description(year,panel,years_all[0]))}</span>
-    <small>{esc(panel["code"])}　<a href="{esc(panel["url"])}">原表</a> {source}</small>
-  </div>
+        mark = "、".join(cmp.get("flags") or []) or (panel["program"]["kind"] if panel.get("program") else "")
+        rows.append(f"""<details class="criteria-row" data-criteria-year="{year}">
+  <summary><b class="cy">{year}</b><span class="cy-line">{year_line(panel)}</span>{f'<small class="cy-mark">{esc(mark)}</small>' if mark else ""}</summary>
+  <p class="change-label{alert}">{esc(change_description(year,panel,years_all[0]))}</p>
   {changes}<div class="criteria-grid">
     <div><h3>倍率篩選<small>最低級分{status}</small></h3>{sequence(panel)}
       <p>檢定　{esc(check) if check else "未列檢定"}</p></div>
     <div><h3>同分超篩<small>分則順序</small></h3>{sequence(panel,True)}<p>{actual}</p></div>
   </div>
-</article>""")
+  <p class="criteria-links"><a href="?year={year}#yp-{year}" data-select-year="{year}">對照我的級分</a><a href="{esc(panel["url"])}">原表</a>{source}<small>{esc(panel["code"])}</small></p>
+</details>""")
     foot = ""
     if missing:
         foot = (f'<p class="note">本站未收錄 {"、".join(missing)} 學年度的同名系組。可能涉及更名、分組或資料缺漏，'
                 '僅憑缺年無法判定新設或停招。</p>')
-    return f"""<section id="criteria" class="dsec">
-    {q_head(2, "歷年採計與比序")}
-    <div class="sheet compare-sheet">
-    <p class="note top">依編號順序篩選，「+」表示同一關加總。倍率看甄選會最低級分，超篩看校系分則。超篩級分來自學生回報，只有科目時表示尚無該項可列級分。</p>
-    {"".join(rows)}{foot}</div></section>"""
+    return f"""<h3>各年採計與比序</h3>
+    <div class="criteria-list">{"".join(rows)}</div>
+    <p class="note">每年依序比各關，科目寫在一起的要加總。超篩級分來自學生回報，只列科目時表示還沒有級分。</p>{foot}"""
 
 
 def calculation_chain(panel):
     return [[s["stage"], combo_key(s["subj"]), s["value"], s["label"], s["n"]]
             for s in panel["stages"] if s["value"] is not None and s["stage"] != "min"
-            and s["label"] not in {"single","double","reported"}]
+            and s["label"] not in {"single","double","reported","web"}]
 
 
 def program_directory(model):
@@ -761,10 +850,8 @@ def year_panel(year, y, active, source, dept_name="", first_year=111):
         meta.append(f'<span class="ym"><span class="ym-k">採計</span>{subj_chips(y["subjects"])}</span>')
     if y.get("quota"):
         meta.append(f'<span class="ym"><span class="ym-k">名額</span>{esc(y["quota"])}</span>')
-    meta.append(f'<span class="ym"><span class="ym-k">回報</span>{y["n_reports"]} 筆</span>')
-    comments = y.get("advice") or []
-    if comments:
-        meta.append(f'<a class="ym" href="#advice-{year}">{icon("letter", "ic ic-sm")}學長姐的話 {len(comments)} 則</a>')
+    if y["n_reports"]:
+        meta.append(f'<span class="ym"><span class="ym-k">回報</span>{y["n_reports"]} 筆</span>')
 
     # 各關來源相同時只在標題標一次，不用每一列重複
     labels = {s["label"] for s in ratio}
@@ -792,16 +879,26 @@ def year_panel(year, y, active, source, dept_name="", first_year=111):
         if not any(s["value"] is not None for s in over):
             extra.append("這一年有超篩。甄選會未公布超篩級分，目前沒有足夠一致的門檻回報。")
         else:
-            extra.append("最後一關同分時才比。以下級分來自學生回報。")
+            labels = {s["label"] == "web" for s in over}
+            origin = "學生回報"
+            if True in labels:
+                names = platforms(s for s in over if s["label"] == "web")
+                origin = ("學生回報與 " if False in labels else "") + names + " 公開文章"
+            extra.append(f"最後一關同分時才比。以下級分來自{origin}。")
     elif not over:
         extra.append("尚無法確認這一年是否有超額篩選。")
     if any(s["label"] == "reported" for s in over):
         extra.append("比序尚未經校系分則核對，僅供參考，不列入試算。")
     if any(s["label"] in ("single","double") for s in over):
-        extra.append("單筆或兩筆回報已核對當年度倍率與分則，樣本少，僅供參考，不列入試算。")
+        source = "學群表所列比序" if y.get("order_guide") else "分則"
+        extra.append(f"單筆或兩筆回報已核對當年度倍率與{source}，樣本少，僅供參考，不列入試算。")
+    if any(s["label"] == "web" for s in over):
+        extra.append("標為網路分享的級分，已核對當年度倍率與比序，但無法向發文者確認，不列入試算。")
     if y.get("over_order"):
         order = " → ".join("+".join(esc(k) for k in subj) for subj in y["over_order"])
         label = f'<a href="{esc(y["order_url"])}">分則比序</a>' if y.get("order_url") else "分則比序"
+        if y.get("order_guide"):
+            label = f'<a href="{esc(y["order_url"])}">桃園儒林學群表</a>（比序代號 {esc(y["order_guide"])}）'
         extra.append(f"{label}　{order}" if y.get("over") else f"分則預列順序　{order}（當年未啟用）")
         if "availability=archived" in (y.get("order_url") or ""):
             extra.append("比序依校方歷年簡章存檔核對，原校連結可能已失效。")
@@ -818,7 +915,7 @@ def year_panel(year, y, active, source, dept_name="", first_year=111):
                 nums.append(f'{label} <b>{esc(bounds[key])}</b>')
         ordered = "首個可區分的比序" if bounds.get("ordered") else "比序待核對"
         if nums:
-            bounds_html = (f'<div class="bounds"><h4>同分回報 · {esc(combo_label(bounds["subj"]))}（{bounds["n"]} 筆，{ordered}）</h4>'
+            bounds_html = (f'<div class="bounds"><h4>同分回報 · {esc(combo_label(bounds["subj"]))}<small>{bounds["n"]} 筆 · {ordered}</small></h4>'
                            f'<p>{" ／ ".join(nums)}</p><small>這是最後一關同分者的個人成績，不能當作超篩門檻。</small></div>')
     if minimum and minimum["value"] is not None:
         extra.append(f'通過者回報的 {esc(combo_label(minimum["subj"]))} 最低總和為 {minimum["value"]}（{minimum["n"]} 筆），不能當作超篩門檻。')
@@ -840,8 +937,7 @@ def year_panel(year, y, active, source, dept_name="", first_year=111):
     return (f'<div class="year-panel" role="tabpanel" id="yp-{year}" aria-labelledby="yt-{year}" data-year="{year}"{hidden}>'
             f'<div class="year-meta">{"".join(meta)}</div>{change_notice(year,y,first_year)}'
             f'{check_chips(y)}<h3>倍率篩選最低級分{ratio_badge}</h3>{ratio_html}'
-            f'<h3 id="over-{year}" class="over-heading">同級分超額篩選</h3>{extra}{over_html}{bounds_html}{dist_html}'
-            f'{year_advice(year, comments)}</div>')
+            f'<h3 id="over-{year}" class="over-heading">同級分超額篩選</h3>{extra}{over_html}{bounds_html}{dist_html}</div>')
 
 
 def trend_table(d):
@@ -923,9 +1019,9 @@ def placement_entry(ctx, d, years_all):
         return ""
     year = forecast["year"]
     if d["code"] in forecast["pages"]:
-        return (f'<a class="placement-link" href="/placement/?dept={esc(d["code"])}">{icon("placement")}'
-                f'<span><b>{year} 學年落點分析</b><small>用模型估算今年各關的達標機率，和上面的歷年門檻分開看</small></span>'
-                f'<strong>查看本系落點分析 {icon("arrow", "ic ic-xs")}</strong></a>')
+        return (f'<a class="placement-link" href="/placement/?dept={esc(d["code"])}">'
+                f'<strong>查看本系落點分析 {icon("arrow", "ic ic-xs")}</strong>'
+                f'<small>估算 {year} 年第一階段的達標機率</small></a>')
     last = max(d["years"])
     why = (f"{year} 學年找不到能確認對應到本系組的預測，可能改名、改組或沒有招生。" if last == years_all[-1]
            else f"這個系組最近的資料是 {last} 學年，沒有 {year} 年落點預測。")
@@ -940,9 +1036,8 @@ def placement_list_link(ctx, key, value, label):
     n = forecast[key + "s"].get(value, 0) if forecast else 0
     if not n:
         return ""
-    return (f'<a class="placement-link in-list" href="/placement/?{key}={esc(value)}">{icon("placement")}'
-            f'<span><b>{label} {forecast["year"]} 學年落點</b><small>用同一份級分估算 {n} 個系組的達標機率</small></span>'
-            f'<strong>看落點分析 {icon("arrow", "ic ic-xs")}</strong></a>')
+    return (f'<a class="placement-chip" href="/placement/?{key}={esc(value)}">{icon("placement", "ic ic-sm")}'
+            f'{label} {n} 個系組的 {forecast["year"]} 年落點 {icon("arrow", "ic ic-xs")}</a>')
 
 
 def dept_page(ctx, d, model):
@@ -956,33 +1051,39 @@ def dept_page(ctx, d, model):
     panels = "".join(year_panel(y, d["years"][y], y == default, model.get("sources", {}).get(y), d["name"], years_all[0]) for y in ys)
     codes = "".join(f'<span data-year-code="{y}"{"" if y == default else " hidden"}>{digits(actual_code(d, y))}</span>' for y in ys)
     headlines = "".join(headline_field(d, y, default) for y in ys)
-    sections = [f"""<section class="dsec">
-  {q_head(1, "各關卡門檻")}
-  <div class="sheet">{panels}
+    picker = (f'<div class="year-picker"><span class="yp-label">學年度</span>'
+              f'<div class="year-tabs" role="tablist" aria-label="學年度">{tabs}</div></div>')
+    items = [("gates", "各關門檻", 0)]
+    sections = [folio_page("gates", f"""<h2 class="sr-only">各關卡門檻</h2>
+  <div class="sheet">{picker}{panels}
+    {report_line((ctx.get("placement") or {}).get("codes", {}).get(d["code"], ""), "你在本系")}
     <details class="howto"><summary>這些關卡怎麼看？</summary>
       <p>通過檢定後，依序比各關的級分。同一關列出好幾科時，加總這些科目再比。</p>
       <p>最後一關剛好達到最低級分，且同分人數超出預計甄試人數時，才會逐項比超篩。歷年結果只供參考，請另核對檢定及其他資格。</p>
       <ul class="badge-help">{"".join(f"<li>{badge(k)}<span>{t}</span></li>" for k, t in LABEL_HELP.items())}</ul>
     </details>
-  </div>
-</section>"""]
-    criteria = criteria_section(d, years_all)
-    if criteria:
-        sections.append(criteria)
+  </div>""", first=True)]
+    # 歷年：先看走勢，再看每一年，完整數字收在表格裡
+    trend = table = ""
     if any(s["value"] is not None for y in d["years"].values() for s in y["stages"]):
-        trend = ""
+        table = trend_table(d)
         if any(len(t["points"]) > 1 for t in d["trend"]):
-            trend = ('<p class="note top">只連接相鄰年度、檢定和倍率規則相同的末關門檻。超篩順序請看上方對照。</p>'
-                     '<div class="chart-stack" data-chart="trend"></div>')
-        sections.append(f"""<section class="dsec">
-  {q_head(len(sections)+1, "歷年篩選紀錄")}
-  <div class="sheet">{trend}{trend_table(d) if trend else trend_table(d).replace("<details ", "<details open ")}</div>
-</section>""")
-    sections.append(intro.section(d, q_head(len(sections) + 1, "校系介紹", hid="intro")))
+            trend = ('<h3>末關門檻走勢</h3><div class="chart-stack" data-chart="trend"></div>'
+                     '<p class="note">只連接相鄰年度，而且檢定和倍率規則相同的門檻。</p>')
+    history = trend + criteria_section(d, years_all) + table
+    if history:
+        items.append(("criteria", "歷年", 0))
+        sections.append(folio_page("criteria", f'<h2 class="sr-only">歷年採計與比序</h2><div class="sheet compare-sheet">{history}</div>'))
+    items.append(("intro", "介紹", 0))
+    sections.append(folio_page("intro", '<h2 class="sr-only">校系介紹</h2>' + intro.section(d, "")))
+    comments = [(y, v["advice"]) for y, v in sorted(d["years"].items(), reverse=True) if v.get("advice")]
+    if comments:
+        items.append(("words", "留言", sum(len(c) for _, c in comments)))
+        sections.append(folio_page("words", '<h2 class="sr-only">學長姐的話</h2><div class="sheet">'
+                                   + "".join(year_advice(y, c) for y, c in comments)
+                                   + '<p class="note">匿名原句或節錄，僅供參考。留言不納入門檻與試算。</p></div>'))
 
-    payload = json.dumps(dept_payload(d, years_all), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    group_val = (f'<a class="f-value" href="/g/{esc(d["group_slug"])}/">{esc(d["group"])}</a>' if d["group_slug"]
-                 else '<span class="f-value f-empty">未分類</span>')
+    payload = json.dumps(dept_payload(d, years_all), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     title = f"{d['school']} {d['name']}"
     y = latest_year(d)
     desc = f"{title}（{actual_code(d, default)}）申請入學第一階段篩選歷年門檻與超額篩選資料。"
@@ -991,30 +1092,32 @@ def dept_page(ctx, d, model):
         desc += f"{y} 學年度{short_stage(h)} {combo_label(h['subj'])} {h['value']} 級分（{LABELS[h['label']]}）。"
     body = f"""
 <nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><a href="/s/{esc(d["school_code"])}/">{esc(d["school"])}</a></nav>
-<div class="year-picker"><span class="yp-label">學年度</span><span class="yp-name" aria-hidden="true">{esc(SCHOOL_SHORT.get(d["school"], d["school"]))} {esc(d["name"])}</span><div class="year-tabs" role="tablist" aria-label="學年度">{tabs}</div></div>
+<div class="dept-layout">
 <section class="omr dept-sheet" aria-label="校系資料">
   <div class="fields">
     <div class="field f-school"><span class="f-label">學校</span><a class="f-value" href="/s/{esc(d["school_code"])}/">{esc(d["school"])}</a></div>
     <div class="field f-code"><span class="f-label">校系代碼</span>{codes}</div>
     <div class="field f-name"><span class="f-label">校系名稱</span><h1 class="f-value">{esc(d["name"])}</h1></div>
-    <div class="field f-group"><span class="f-label">學群</span>{group_val}</div>
-    <div class="field f-n"><span class="f-label">歷年回報</span><span class="f-value">{d["n_reports"]} 筆</span></div>
     {headlines}
   </div>
   {program_note(d)}
-  {intro.notice(d)}
+  {intro.notice(d, link=False)}
   <div class="you-box" data-you-box></div>
   <div class="you-editor score-editor" data-editor-panel hidden></div>
   {placement_entry(ctx, d, years_all)}
+  {ctx.get("interviews", {}).get(d["code"], "")}
 </section>
 
+<div class="dept-main">
+{folio(title + "的資料", items)}
 {"".join(sections)}
-
-<section class="action-row">
-  <a class="btn btn-ghost" href="/s/{esc(d["school_code"])}/">同校其他科系</a>
-  {f'<a class="btn btn-ghost" href="/g/{esc(d["group_slug"])}/">同學群其他校系</a>' if d["group_slug"] else ""}
-  <a class="btn btn-ink" href="/check/" data-check-link>用我的級分對照歷年 {icon("arrow", "ic ic-sm")}</a>
-</section>
+<nav class="next-links" aria-label="接著看">
+  <a href="/s/{esc(d["school_code"])}/">同校其他科系</a>
+  {f'<a href="/g/{esc(d["group_slug"])}/">{esc(d["group"])}學群其他校系</a>' if d["group_slug"] else ""}
+  <a href="/check/" data-check-link>用我的級分對照歷年</a>
+</nav>
+</div>
+</div>
 <script type="application/json" id="dept-data">{payload}</script>
 """
     jsonld = {
@@ -1055,7 +1158,7 @@ def table_rows(depts, years, show_school=False):
         tags += load_intro().short_tags(d["school_code"], d["name"])
         search = " ".join((d["school"], d["name"], short_name(d), code, *tags))
         tags_html = "".join(f'<span class="dept-tag">{esc(t)}</span>' for t in tags)
-        details = " · ".join(filter(None, [code, d["group"]]))
+        details = " · ".join(filter(None, [code, "" if show_school else d["group"]]))
         name = f'<small class="t-school">{esc(d["school"])}</small>' if show_school else ""
         rows.append(
             f'<tr data-name="{esc(search)}" data-code="{esc(d["code"])}" data-year="{y or ""}" data-source="{lab}" data-ps="{ps if ps is not None else -1}" data-n="{d["n_reports"]}" '
@@ -1073,23 +1176,21 @@ def dept_table(depts, years, show_school=False):
     return f"""
 <div class="table-tools">
   <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" placeholder="科系、簡稱或代碼" data-table-filter aria-label="篩選科系名稱"></label>
-  <label class="select-field"><span class="field-tag">排序</span>
-    <select data-table-sort aria-label="排序方式">
-      <option value="n">回報多 → 少</option>
-      <option value="ps">平均高 → 低</option>
-      <option value="ps-asc">平均低 → 高</option>
-      <option value="name">名稱</option>
-    </select></label>
-  <label class="select-field"><span class="field-tag">標示</span>
+  <label class="select-field">
     <select data-table-tag aria-label="篩選校系標示">
       <option value="">全部系組</option>
       <option value="changed">最近一年規則變更</option>
       <option value="opening">新設與首招</option>
     </select></label>
   <label class="toggle"><input type="checkbox" data-table-reports>只看有回報</label>
-  <span data-table-count role="status"></span>
 </div>
-<p class="table-me" data-table-me hidden></p>
+<div class="list-bar"><span data-table-count role="status"></span><p class="table-me" data-table-me hidden></p>
+  <label class="quiet-select"><select data-table-sort aria-label="排序方式">
+      <option value="n">回報多 → 少</option>
+      <option value="ps">平均高 → 低</option>
+      <option value="ps-asc">平均低 → 高</option>
+      <option value="name">名稱</option>
+    </select></label></div>
 <div class="sheet flush">
 <table class="dept-table" data-sortable>
   <thead><tr><th>校系</th><th>最近一次門檻</th><th class="num" title="門檻 ÷ 科目數">每科平均</th><th>歷年走勢</th><th class="num">回報</th><th>來源</th></tr></thead>
@@ -1101,9 +1202,8 @@ def dept_table(depts, years, show_school=False):
 <p class="note">每科平均是門檻除以科目數。各年採計科目與倍率可能不同，請點進校系頁查看完整關卡。</p>"""
 
 
-def list_head(kind, name, n_depts, n_reports):
+def list_head(name, n_depts, n_reports):
     return f"""<header class="list-head">
-  <span class="lh-kind">{esc(kind)}</span>
   <h1>{esc(name)}</h1>
   <p class="lh-meta"><span>{n_depts} 個校系</span><span>{fmt_int(n_reports)} 筆回報</span></p>
 </header>"""
@@ -1114,9 +1214,9 @@ def school_page(ctx, code, name, depts, model):
     n = sum(d["n_reports"] for d in depts)
     body = f"""
 <nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><a href="/#schools">學校</a></nav>
-{list_head("學校", name, len(depts), n)}
+{list_head(name, len(depts), n)}
 {placement_list_link(ctx, "school", code, "本校")}
-<section>{q_head(1, "各校系篩選門檻")}{dept_table(depts, model["years"])}</section>
+<section class="list-body"><h2 class="sr-only">各校系篩選門檻</h2>{dept_table(depts, model["years"])}</section>
 """
     return layout(ctx, path=f"/s/{code}/", title=f"{name} 各校系篩選門檻",
                   desc=f"{name}各校系申請入學第一階段篩選、超額篩選歷年門檻一覽，共 {len(depts)} 個校系、{n} 筆回報。",
@@ -1128,9 +1228,9 @@ def group_page(ctx, group, slug, depts, model):
     n = sum(d["n_reports"] for d in depts)
     body = f"""
 <nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><a href="/#groups">學群</a></nav>
-{list_head("學群", group + "學群", len(depts), n)}
+{list_head(group + "學群", len(depts), n)}
 {placement_list_link(ctx, "group", slug, "本學群")}
-<section>{q_head(1, "校系一覽", "依系名分類，供查找參考")}{dept_table(depts, model["years"], show_school=True)}</section>
+<section class="list-body"><h2 class="sr-only">校系一覽</h2>{dept_table(depts, model["years"], show_school=True)}</section>
 """
     return layout(ctx, path=f"/g/{slug}/", title=f"{group}學群 校系篩選門檻比較",
                   desc=f"{group}學群 {len(depts)} 個校系的申請入學第一階段篩選門檻比較，換算每科平均級分排序。",
@@ -1141,8 +1241,8 @@ def group_page(ctx, group, slug, depts, model):
 def placement_page(ctx, data):
     year, scale = data["year"], data["table_year"]
     title = f"{year} 學年度落點分析"
-    switch = (f'{year} 年級分不能直接套用。{year} 年 2 月 25 日公布成績後，請等本站更新刻度。'
-              if scale != year else "")
+    switch = (f'<details class="fold"><summary>為什麼用 {scale} 年的級分？</summary><p>每年一個級分代表的位置不同，{year} 年級分不能直接套用。'
+              f'{year} 年 2 月 25 日公布成績後，請等本站更新刻度。</p></details>' if scale != year else "")
     years = data["backtest_years"]
     period = f"{years[0]}–{years[-1]}" if len(years) > 1 else str(years[0])
     n = len(data["departments"])
@@ -1151,67 +1251,74 @@ def placement_page(ctx, data):
     bands = "".join(
         f'<tr><th scope="row">{esc(b["name"])}</th><td>{interval}</td><td class="num">{b["passed"]:.2%}</td></tr>'
         for b, interval in zip(data["bands"], intervals))
-    ranges = ("90% 以上", "70–90%", "40–70%", "15–40%", "未滿 15%")
-    tabs = [("", "全部", "")] + [(str(i), b["name"], r) for i, (b, r) in enumerate(zip(data["bands"], ranges))]
-    tabs += [("missing", "缺級分", "補科目再算"), ("failed", "檢定未過", "")]
+    tabs = [("", "全部", "")] + [(str(i), b["name"], r) for i, (b, r) in enumerate(zip(data["bands"], intervals))]
+    tabs += [("missing", "缺級分", "補上科目再算"), ("failed", "檢定未過", "")]
     band_tabs = "".join(
-        f'<button type="button" data-pl-band="{key}" data-name="{esc(name)}" aria-pressed="{"false" if key else "true"}">'
-        f'<span>{esc(name)}</span><b>—</b><small>{note}</small></button>' for key, name, note in tabs)
+        f'<button type="button" data-pl-band="{key}" data-name="{esc(name)}" aria-pressed="{"false" if key else "true"}"'
+        f'{f" title={chr(34)}{note}{chr(34)}" if note else ""}>{esc(name)}<b>—</b></button>' for key, name, note in tabs)
+    listing = f"""<fieldset class="pl-tools" data-pl-tools disabled>
+  <legend class="sr-only">篩選</legend>
+  <div class="filter-row">
+    <label class="filter-field grow">{icon("search","ic ic-sm")}<input type="search" data-pl-search placeholder="校名、科系、簡稱或代碼" aria-label="搜尋落點校系"></label>
+    <button type="button" class="filter-toggle" data-pl-toggle aria-expanded="false" aria-controls="pl-more">條件</button>
+    <div class="filter-more" id="pl-more">
+      <label class="select-field"><span class="field-tag">學校</span><select data-pl-school aria-label="學校"><option value="">全部學校</option></select></label>
+      <label class="select-field"><span class="field-tag">學群</span><select data-pl-group aria-label="學群"><option value="">全部學群</option></select></label>
+    </div>
+  </div>
+  <div class="pl-bands" role="group" aria-label="依預測等級篩選" data-pl-bands hidden>{band_tabs}</div>
+  <div class="pl-applied"><div class="chips" data-pl-chips hidden></div><button type="button" class="link-btn" data-pl-reset hidden>清除全部</button>
+    <button type="button" class="pocket-tab" data-pl-pocket aria-pressed="false" hidden></button><button type="button" class="link-btn" data-pl-pocket-clear hidden>清空名單</button></div>
+</fieldset>
+<div class="list-bar"><div class="pl-status" data-pl-status role="status">正在載入落點資料…</div>
+  <label class="quiet-select pl-sort"><select data-pl-sort aria-label="排序" disabled>
+    <option value="high">機率高 → 低</option><option value="low">機率低 → 高</option>
+    <option value="middle">最接近五成</option><option value="school">學校名稱</option><option value="code">校系代碼</option></select></label></div>
+<div data-pl-results class="pl-results"></div>
+<nav class="letters-pages" data-pl-pages aria-label="落點結果分頁" hidden>
+  <button type="button" class="btn btn-ghost" data-pl-prev>上一頁</button>
+  <label class="select-field"><select data-pl-page aria-label="落點結果頁碼"></select></label>
+  <button type="button" class="btn btn-ghost" data-pl-next>下一頁</button>
+</nav>"""
+    sources = source_links(scale)
+    links = "、".join(f'<a href="{esc(sources.get(kind, "https://www.ceec.edu.tw/"))}">{name}</a>'
+                     for kind, name in (("single", "單科"), ("combo", "2 至 4 科組合")))
+    position = f"""<div data-pl-standing></div>
+<p class="note">{scale} 年大考中心累計人數：{links}。人數是報考這些科目的全國考生，扣掉全部缺考的人，不是申請某個校系的人。同級分名次相同，所以是一段範圍。</p>"""
     body = f"""
 <header class="list-head pl-head">
   <h1>{title}</h1>
   {mode_switch(ctx, "placement")}
-  <dl class="scope">
-    <div><dt>估算</dt><dd>第一階段各關都達到學測倍率門檻的機率。</dd></div>
-    <div><dt>不包含</dt><dd>這不是錄取機率，不含同分超篩及第二階段。<a class="nowrap" href="#method">機率怎麼看</a></dd></div>
-    <div class="is-warn"><dt>刻度</dt><dd><strong>目前以 {scale} 年級分表示。</strong>{switch}</dd></div>
-  </dl>
+  <p class="lh-meta">估算第一階段達標機率，不是錄取機率。<b>目前以 {scale} 年級分表示。</b><a class="nowrap" href="#method">機率怎麼看</a></p>
 </header>
 <div class="check-layout pl-layout is-loading">
   <div class="pl-focus" data-pl-focus role="group" aria-label="目前只看一個系組" hidden></div>
   <aside class="check-card" id="scores">{omr_scorecard(sub=f"{scale} 年刻度")}</aside>
   <section class="check-results" id="matches" aria-label="{year} 學年度校系落點">
-    <fieldset class="pl-tools" data-pl-tools disabled>
-      <legend class="sr-only">篩選與排序</legend>
-      <div class="filter-row">
-        <label class="filter-field grow">{icon("search","ic ic-sm")}<input type="search" data-pl-search placeholder="校名、科系、簡稱或代碼" aria-label="搜尋落點校系"></label>
-        <button type="button" class="filter-toggle" data-pl-toggle aria-expanded="false" aria-controls="pl-more">條件</button>
-        <label class="select-field pl-sort"><span class="field-tag">排序</span><select data-pl-sort aria-label="排序">
-          <option value="high">機率高 → 低</option><option value="low">機率低 → 高</option>
-          <option value="middle">最接近五成</option><option value="school">學校名稱</option><option value="code">校系代碼</option>
-        </select></label>
-        <div class="filter-more" id="pl-more">
-          <label class="select-field"><span class="field-tag">學校</span><select data-pl-school aria-label="學校"><option value="">全部學校</option></select></label>
-          <label class="select-field"><span class="field-tag">學群</span><select data-pl-group aria-label="學群"><option value="">全部學群</option></select></label>
-        </div>
-      </div>
-      <div class="pl-bands" role="group" aria-label="依預測等級篩選" data-pl-bands hidden>{band_tabs}</div>
-      <div class="pl-applied"><div class="chips" data-pl-chips hidden></div><button type="button" class="link-btn" data-pl-reset hidden>清除全部</button>
-        <button type="button" class="pocket-tab" data-pl-pocket aria-pressed="false" hidden></button><button type="button" class="link-btn" data-pl-pocket-clear hidden>清空名單</button></div>
-    </fieldset>
-    <div class="pl-status" data-pl-status role="status">正在載入落點資料…</div>
-    <div data-pl-results class="pl-results"></div>
-    <nav class="letters-pages" data-pl-pages aria-label="落點結果分頁" hidden>
-      <button type="button" class="btn btn-ghost" data-pl-prev>上一頁</button>
-      <label class="select-field"><select data-pl-page aria-label="落點結果頁碼"></select></label>
-      <button type="button" class="btn btn-ghost" data-pl-next>下一頁</button>
-    </nav>
+    {folio("落點分析內容", [("odds", "校系落點", 0), ("standing", "科目組合位置", 0)])}
+    {folio_page("odds", listing, first=True)}
+    {folio_page("standing", position)}
     <noscript><p class="sheet">需啟用 JavaScript，才能在這台裝置計算落點。</p></noscript>
   </section>
 </div>
 <a class="live-bar" href="#matches" data-live-bar hidden></a>
-<section class="pl-method" id="method">
+<section class="pl-method" id="method" data-open-first>
   {q_head(0, "如何解讀落點", f"{n:,} 個系組，以 {period} 學年度回測")}
   <div class="sheet pl-guide">
-    <div><h3>先看檢定，再比倍率</h3>
+    <details class="fold"><summary>先看檢定，再比倍率</summary>
       <p>數 A、數 B 同列檢定時，任一達標即可。倍率仍須採計指定科目。同一關列出多科時，將級分加總。英聽、術科、APCS 與其他資格請自行核對。</p>
       <p>門檻列出預測中位數和中間八成範圍。合併機率考量各關的相關性。最可能卡住的關卡是單關達標機率最低的一關。「資料少」表示同科目的歷史資料只有一年或更少，預測較不穩定。</p>
       <p>末關同分機率只估算你的級分剛好等於該關門檻的可能性。若同分使通過人數超出預計甄試人數，可能再比超篩。歷年超篩為學生回報，未計入預測。</p>
-    </div>
-    <div><h3>相同預測等級，過去有多少人達標？</h3>
+    </details>
+    <details class="fold"><summary>相同預測等級，過去有多少人達標？</summary>
       <table><thead><tr><th>等級</th><th>合併機率</th><th class="num">回測過關率</th></tr></thead><tbody>{bands}</tbody></table>
       <p>回測依大考中心分布模擬 {data["students"]:,} 人次，選取接近前一年末關門檻、歷年資料可比的案例，以當年實際倍率門檻核對。未計入檢定、超篩及二階，結果不代表今年的個人錄取機率。</p>
-    </div>
+    </details>
+    <details class="fold"><summary>全國名次怎麼換算？</summary>
+      <p>大考中心公布每一科和 2 至 4 科組合的各級分人數。從最高分往下累加，就知道你的級分排在第幾名到第幾名。校系各關採計的組合都有官方人數，沒有自行估算。</p>
+      <p>預測門檻也用同一張表換成名次，方便比較差多少人。其他年的級分取累計人數相同的位置，各年報考人數不同，只能約略對照。</p>
+    </details>
+    {switch}
   </div>
   <p class="note pl-source">{data["setting_year"]} 年名額與倍率由 <a href="https://university-tw.ldkrsi.men/caac/">University TW</a> 整理，另有 {n_previous} 個系組沿用前一年設定。級分分布來自<a href="https://www.ceec.edu.tw/">大考中心</a>。歷年資料可能有缺漏，請以正式招生簡章為準。<a href="/data/">歷年回報核對方式</a></p>
 </section>"""
@@ -1229,7 +1336,7 @@ def check_page(ctx, model):
 <header class="list-head">
   <h1>劃卡試算</h1>
   {mode_switch(ctx, "check")}
-  <p class="lh-meta">逐關比較當年公布的門檻，是已經發生的結果，不代表今年會不會過，也不是錄取機率。</p>
+  <p class="lh-meta">和當年公布的門檻逐關比，不代表今年的結果，也不是錄取機率。</p>
 </header>
 <div class="check-layout is-loading">
   <aside class="check-card" id="scores">{omr_scorecard()}</aside>
@@ -1241,15 +1348,15 @@ def check_page(ctx, model):
       <div class="filter-more" id="check-filters">
       <label class="select-field"><span class="field-tag">學群</span><select data-f-group aria-label="學群"><option value="">全部</option>{group_opts}</select></label>
       <label class="select-field"><span class="field-tag">年度</span><select data-f-year aria-label="對照學年度">{year_opts}<option value="">各系最新</option></select></label>
-      <label class="select-field"><span class="field-tag">排序</span><select data-f-sort aria-label="排序">
-        <option value="margin-asc">離門檻最近</option><option value="margin-desc">差距最大</option><option value="ps">平均高 → 低</option><option value="name">名稱</option></select></label>
       <label class="toggle"><input type="checkbox" data-f-confirmed><span>只看已複核倍率</span></label>
       </div>
     </div>
-    <p class="warn-line">{icon("info", "ic ic-sm")}<span>只比對可換算的學測檢定與倍率。英聽、術科、APCS 等資格請另行核對，同分時還要看超篩。</span></p>
-    <div class="strip-legend" data-strip-legend hidden><span data-tab-hint role="status"></span><span>↑ 高於　= 同分　↓ 低於　? 缺科　· 無資料</span></div>
+    <div class="list-bar" data-strip-legend hidden><span data-tab-hint role="status"></span>
+      <label class="quiet-select"><select data-f-sort aria-label="排序">
+        <option value="margin-asc">離門檻最近</option><option value="margin-desc">差距最大</option><option value="ps">平均高 → 低</option><option value="name">名稱</option></select></label></div>
     <div class="result-list" data-results><p class="empty-state">載入校系門檻中…</p></div>
     <button type="button" class="btn btn-ghost btn-block" data-more hidden>顯示更多</button>
+    <p class="note">只比對可換算的學測檢定與倍率。英聽、術科、APCS 等資格請另行核對，同分時還要看超篩。</p>
   </section>
 </div>
 <a class="live-bar" href="#results" data-live-bar hidden></a>
@@ -1325,7 +1432,8 @@ def data_page(ctx, model):
         annual = [d["years"][year] for d in model["depts"].values() if year in d["years"]]
         ratio = sum(any(s["stage"] == "ratio" and s["value"] is not None for s in y["stages"]) for y in annual)
         over = sum(any(s["stage"].startswith("over") and s["value"] is not None for s in y["stages"]) for y in annual)
-        counts = (ratio, sum(y.get("over") is True for y in annual), over, sum(y["n_reports"] for y in annual))
+        reports = model.get("audit", {}).get(year, {}).get("accepted", sum(y["n_reports"] for y in annual))
+        counts = (ratio, sum(y.get("over") is True for y in annual), over, reports)
         rows.append(f'<tr><td>{year}</td>' + "".join(f'<td class="num">{fmt_int(n)}</td>' for n in counts) + '</tr>')
         a = model.get("audit", {}).get(year)
         if a:
@@ -1347,7 +1455,7 @@ def data_page(ctx, model):
         audit = f"""<h3>回報核對進度</h3><div class="table-scroll" tabindex="0"><table>
 <thead><tr><th>學年度</th><th class="num">原始回報</th><th class="num">配對校系</th><th class="num">實際比對</th><th class="num">另有分則</th><th class="num">納入</th><th class="num">僅重述倍率</th><th class="num">待查</th><th class="num">排除</th><th class="num">收錄留言</th></tr></thead>
 <tbody>{"".join(audits)}</tbody><tfoot><tr><th>合計</th>{totals}</tr></tfoot></table></div>
-<p class="note">配對指能唯一對應該年校系，實際比對指可核對分數或有無超篩。「另有分則」是其中取得當年同分比序資料的筆數。原始回報分為納入、僅重述倍率、待查與排除四類。納入包括未達公開筆數的有效回報。僅重述倍率的數字與甄選會最低級分相符，不算作超篩或個人成績。留言另計。</p>"""
+<p class="note">配對指能確認當年校系，實際比對指可核對分數或有無超篩。「另有分則」是其中取得當年同分比序資料的筆數。原始回報分為納入、僅重述倍率、待查與排除四類。納入包括未達公開筆數的有效回報。同一列明列多個系組結果時，全站只計一筆，各系組分別計一次。部分個人成績經核對後可計入筆數，不據此推估門檻或補分。僅重述倍率只計與甄選會同科同值的項目。排除包含推測、僅列區間、無法辨識組別或缺少必要資料等情形，不代表填報有誤。留言另計。</p>"""
     body = f"""
 {doc_head("資料說明", "資料來源與核對方法", "甄選會公布各關倍率最低級分。最後一關同分時，超額篩選實際比到多少，則須另看學生回報。")}
 <div class="prose">
@@ -1363,15 +1471,18 @@ def data_page(ctx, model):
   <p>{badge("official")} 各校系篩選標準一覽表經雙重核對的倍率門檻。{badge("reference")} 同樣取自甄選會表格，機讀轉錄尚未完成雙重人工核對，請對照原表。</p>
   {sources}
   <p>111 至 114 學年度以問卷涉及的學校為主，部分術科與主修分組未收錄。查無資料不代表當年沒有招生或沒有超篩。</p>
+  <p>超篩順序依當年校系分則核對。部分 112 至 114 學年度的比序取自桃園儒林學群表，校系頁會附上來源與比序代號。整理表可能有誤，請以該年正式簡章為準。超篩級分來自學生回報。</p>
   <p>學生透過歷年問卷自行回報分數與篩選結果。學群依校系名稱歸類，僅協助查找。</p>
+  <p>{badge("web")} 問卷沒有的級分，另外從 Dcard 和 Threads 公開文章與留言逐篇查找，附上原文連結。本站只記下校系、學年度、科目與級分，不記發文者帳號。</p>
   <p><a href="/advice/">學長姐的話</a>收錄問卷中給後輩的留言，去識別後刊登原句或節錄。若填表人在留言中更正分組或補充分數，會併回同一筆問卷覆核，不重複計票。無法確認校系的留言只收在留言頁。</p>
 </div></section>
 <section>{q_head(3, "哪些回報會顯示")}<div class="sheet"><ol>
   <li>依學年度、校名與系組配對，再核對各關科目、最低級分與有無超篩。科目不同時不能直接比較總分。</li>
   <li>超篩說法若低於同組合可行下限，或該年沒有超篩，便不列為門檻。低於倍率門檻的未通過回報，可以是合理的個人成績。</li>
   <li>筆數按符合條件的問卷列計算，無法確認每列都來自不同人。文字一樣會列入複核，確認重填或撤回才排除。矛盾數字須另查來源，可信度不代表錄取機率。</li>
-  <li>{badge("single")} 只有一筆，缺乏其他回報佐證。{badge("double")} 兩筆說法相同。兩者都須符合當年倍率、檢定與校系分則，僅供參考，不納入試算。</li>
+  <li>{badge("single")} 只有一筆，缺乏其他回報佐證。{badge("double")} 兩筆說法相同。兩者都須符合當年倍率、檢定與超篩比序，僅供參考，不納入試算。</li>
   <li>{badge("confirmed")} 至少 {MIN_N} 筆一致且已核對比序，試算按順序逐項比對，遇到缺項就停下。{badge("reported")} 至少 {MIN_N} 筆一致、比序未確認，僅供查閱。</li>
+  <li>{badge("web")} 文章要看得出學年度與系組，並符合當年倍率、檢定與超篩比序。和問卷數字不同，或文章之間說法不一時不顯示。這類級分不計入問卷筆數，也不納入試算。</li>
   <li>個人成績另外彙整，通過者最低或未過者最高都不能當成超篩門檻。未達公開筆數的分布不顯示。</li>
 </ol></div></section>
 <section>{q_head(4, "試算與限制")}<div class="sheet">
@@ -1408,7 +1519,7 @@ def privacy_page(ctx):
     <div><dt>深淺色</dt><dd>記住你選的畫面顏色。</dd><dd><b>清除</b>清除瀏覽器的網站資料。</dd></div>
     <div><dt>篩選條件與捲動位置</dt><dd>按上一頁時回到原來的地方。</dd><dd><b>清除</b>關閉分頁就會消失。</dd></div>
   </dl>
-  <p>學校、學群、排序等篩選條件會寫在網址上，方便重新整理與分享。輸入的搜尋文字不會。使用共用裝置時，請記得離開前清除級分與名單。</p>
+  <p>學校、學群、排序等篩選條件會寫在網址上，方便重新整理與分享。輸入的搜尋文字不會。校系頁的「分享」只給頁面網址和學年度，放榜提醒的行事曆檔只有公開的日期。使用共用裝置時，請記得離開前清除級分與名單。</p>
   <p>本站沒有廣告、追蹤工具或流量分析程式，也不載入其他網站的內容。</p>
 </div></section>
 </div>
@@ -1438,6 +1549,16 @@ def submit_page(ctx):
     body = f"""
 <div class="sub-wrap">
   {doc_head("申請入學", title, lede)}
+  <div class="sub-mode">
+    <p class="slip-date slip-wait"><small>開放填寫</small><b>{OPENS.month}/{OPENS.day}</b><small>上午 {OPENS.hour} 點</small></p>
+    <p class="slip-date slip-now">{icon("report")}</p>
+    <div>
+      <strong id="sub-state" role="status">{YEAR} 學年度 · 尚未開放</strong>
+      <p class="slip-wait">依<a href="{SCHEDULE}" target="_blank" rel="noopener noreferrer">一階放榜時程</a>，<time id="sub-opens" datetime="{OPENS.isoformat()}">{OPENS.year} 年 {OPENS_TEXT}（臺灣時間）</time>開放。111～115 學年度已截止。</p>
+      <p class="slip-now">已經找到備註，可以<a href="#sub-start">直接填寫</a>。111～115 學年度已截止。</p>
+      <p class="slip-wait"><a class="slip-cal" href="{REMINDER}" download>{icon("calendar", "ic ic-sm")}把開放時間加到行事曆</a></p>
+    </div>
+  </div>
   <div class="sub-grid">
     <section aria-labelledby="sub-guide">
       {q_head(1, "去哪裡找超篩級分？", hid="sub-guide")}
@@ -1471,11 +1592,10 @@ def submit_page(ctx):
     <section aria-labelledby="sub-start">
       {q_head(2, "核對結果備註", hid="sub-start")}
       <div class="sheet sub-entry">
-        <div class="sub-mode">
-          <strong id="sub-state" role="status">{YEAR} 學年度 · 尚未開放</strong>
-          <p>111～115 學年度已截止。依<a href="{SCHEDULE}" target="_blank" rel="noopener noreferrer">一階放榜時程</a>，{YEAR} 學年度自 <time id="sub-opens" datetime="{OPENS.isoformat()}">2027 年 3 月 30 日上午 9 點（臺灣時間）</time>開放。</p>
-          只在本機產生待審檔，尚未開放線上收件。其他人的回報不影響你填寫。
-        </div>
+        <ol class="sub-steps" id="sub-steps" aria-label="填寫進度">
+          <li aria-current="step"><i>1</i>看備註</li><li><i>2</i>選系組</li><li><i>3</i>填級分</li><li><i>4</i>核對</li>
+        </ol>
+        <p class="note top">填完會在你的裝置產生待審檔，尚未開放線上收件。</p>
         <fieldset id="sub-origin" disabled>
           <legend>你在個人篩選結果看到什麼？</legend>
           <label><input type="radio" name="source" value="over">一般名額未通過超篩，備註有該項科目與最低級分</label>

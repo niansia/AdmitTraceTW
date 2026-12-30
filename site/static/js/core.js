@@ -12,7 +12,7 @@ export const STAGE_NAMES = {
 };
 export const LABELS = {
   marks: "大考中心", official: "甄選會", reference: "機讀待核", confirmed: "多筆一致",
-  single: "單筆參考", double: "兩筆一致", reported: "比序待核", pending: "待確認", none: "資料不足",
+  single: "單筆參考", double: "兩筆一致", web: "網路分享", reported: "比序待核", pending: "待確認", none: "資料不足",
 };
 
 /** h("a", {href, class}, "文字", child) — 字串一律當成文字節點，不解析 HTML */
@@ -22,6 +22,7 @@ export function h(tag, attrs, ...children) {
     if (v == null || v === false) continue;
     if (k === "class") el.className = v;
     else if (k === "dataset") Object.assign(el.dataset, v);
+    else if (k === "style") el.style.cssText = v;   // 安全性政策不准行內 style 屬性，改用物件設定
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? "" : v);
   }
@@ -91,11 +92,14 @@ export function setScores(scores) {
 }
 export function hasScores(scores = getScores()) { return Object.keys(scores).length > 0; }
 
+/** 校系識別碼。本機儲存的內容可能被改壞，讀出來先檢查，不合格的就當作沒有。 */
+export const isCode = id => typeof id === "string" && /^\d[^\s<>"'\\]{2,79}$/.test(id);
+
 // 最近看過的校系代碼，只存在這台裝置
 const RECENT_KEY = "at.recent";
 export function getRecent() {
   const list = store.get(RECENT_KEY, []);
-  return Array.isArray(list) ? list.filter(c => typeof c === "string") : [];
+  return Array.isArray(list) ? list.filter(isCode).slice(0, 6) : [];
 }
 export function pushRecent(code) {
   store.set(RECENT_KEY, [code, ...getRecent().filter(c => c !== code)].slice(0, 6));

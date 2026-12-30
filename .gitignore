@@ -25,5 +25,9 @@ __pycache__/
 Thumbs.db
 # Cloudflare
 .wrangler/
-.dev.vars
+.dev.vars*
+# 金鑰與環境變數，一律放 GitHub Secrets 或 wrangler secret
+.env*
+*.pem
+*.key
 data/official/proof/

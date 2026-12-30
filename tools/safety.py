@@ -1,0 +1,83 @@
+"""建站時的最後一道檢查。
+
+頁面上的字串都經過 esc()，正常情況不會有問題。這裡防的是漏網之魚：公開文章、簡章或題庫裡混進程式碼，
+或改版時不小心用了行內程式、外部資源。只要出現一處就停止建置，不會發布出去。
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+from html import unescape
+
+DATA_TYPES = {' type="application/ld+json"', ' type="application/json" id="dept-data"', ' type="application/json" id="iv-index"'}
+APP = re.compile(r' type="module" src="/static/js/app\.js\?v=[0-9a-f]+"')
+SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
+TAG = re.compile(r"<([a-zA-Z][\w:-]*)((?:\s+[^\s=>/\"']+(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>\"']+))?)*)\s*/?>")
+ATTR = re.compile(r"([^\s=>/\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"']+)))?")
+BANNED = {"iframe", "frame", "object", "embed", "applet", "base", "form", "style", "portal"}
+# 會自動載入的屬性只能指向本站。a 的 href 是使用者自己點的，可以連到外面。
+LOADS = {"src", "srcset", "data", "poster", "background", "action", "formaction", "ping"}
+SAFE_LINK = re.compile(r"(?:https?://[^\s/]|mailto:[\w.+-]+@|/(?!/)|[#?])")
+RISKY = re.compile(r'"\s*(?:javascript|vbscript|data)\s*:', re.I)
+
+
+class Unsafe(ValueError):
+    pass
+
+
+def check_script(name, attrs, code, theme):
+    if attrs == "" and code == theme:
+        return
+    if APP.fullmatch(attrs) and not code:
+        return
+    if attrs in DATA_TYPES and "<" not in code:
+        json.loads(code)
+        return
+    raise Unsafe(f"{name} 有不在名單上的程式：<script{attrs}>{code[:60]}")
+
+
+def check_page(name, text, theme):
+    for attrs, code in SCRIPT.findall(text):
+        check_script(name, attrs, code, theme)
+    rest = SCRIPT.sub("", text)
+    if re.search(r"<\s*/?\s*script", rest, re.I):
+        raise Unsafe(f"{name} 有沒關好的 <script>")
+    tags = TAG.findall(rest)
+    if len(tags) != len(re.findall(r"<[a-zA-Z]", rest)) or "<!--" in rest:
+        raise Unsafe(f"{name} 有讀不懂的標籤，可能是內容沒有轉義")
+    for tag, attrs in tags:
+        if tag.lower() in BANNED:
+            raise Unsafe(f"{name} 用了不允許的 <{tag}>")
+        found = {k.lower(): unescape(a or b or c) for k, a, b, c in ATTR.findall(attrs)}
+        for key, value in found.items():
+            if key.startswith("on") or key in ("style", "http-equiv", "srcdoc"):
+                raise Unsafe(f"{name} 的 <{tag}> 用了行內屬性 {key}")
+            # 設定網域後，canonical 會是完整網址，瀏覽器不會去載入
+            local = key in LOADS or (key == "href" and tag == "link" and found.get("rel") != "canonical")
+            if local and not re.match(r"/(?!/)", value):
+                raise Unsafe(f"{name} 的 <{tag} {key}> 載入了外部內容：{value[:80]}")
+            if key == "href" and not SAFE_LINK.match(value):
+                raise Unsafe(f"{name} 有可疑的連結：{value[:80]}")
+        if found.get("target") == "_blank" and "noopener" not in found.get("rel", ""):
+            raise Unsafe(f"{name} 開新分頁的連結少了 noopener")
+
+
+def check(name, text, theme):
+    if name.endswith(".html"):
+        check_page(name, text, theme)
+    elif name.endswith(".json") and RISKY.search(text):
+        raise Unsafe(f"{name} 有會執行程式的連結")
+
+
+class SheetWriter:
+    """寫給 Excel 開的 CSV。以 =、+、-、@ 開頭的格子會被當成公式執行，所以不准寫出去。"""
+
+    def __init__(self, out):
+        self.writer = csv.writer(out)
+
+    def writerow(self, row):
+        for cell in row:
+            if isinstance(cell, str) and cell[:1] in ("=", "+", "-", "@", "\t", "\r"):
+                raise Unsafe(f"CSV 有會被當成公式的內容：{cell[:60]}")
+        self.writer.writerow(row)

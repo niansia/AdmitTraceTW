@@ -1,5 +1,7 @@
 # 資料說明
 
+[面試題庫](interviews/README.md) 依校系、題型與年度分開整理，與第一階段篩選資料分開建置。
+
 ## 111 至 115 學年度
 
 甄選會的[各校系篩選標準一覽表](https://www.cac.edu.tw/CacLink/apply115/115Apply_sievE_Result_querY_615JG8Wgh9d/html_sieve_result_115_Zx57f1dW/Standard/collegeList.htm)列出各次倍率最低級分，星號代表曾進行同級分超額篩選。超篩實際分界由學生回報提供。111 至 114 年以回報涉及的學校為主，詳見[歷年原圖與收錄範圍](official/caac/README.md)。這四年以「機讀待核」標示。115 年保留既有雙重核對紀錄。
@@ -31,6 +33,31 @@ python tools/build.py
 ### 第三輪逐列複核
 
 以本機 `review/recheck1693/baseline/` 為基準。`tools/revisit_early.py`、`tools/revisit_late.py` 重新對照原始列與同年度官表、分則及留言，載入本機 `early.csv`、`late.csv` 和 `exceptions.csv`。`tools/audit.py` 再執行跨列檢查，保留 `review/audit/recheck-1693.csv`。原始問卷、可追溯個人級分的判讀與特例檔僅留在本機。網站僅使用彙整及 `reports/published/judge-115.sha256`，變更舊判讀需同步更新該檔的 SHA-256（使用 LF 換行），重跑所有稽核並驗證公開版本可獨立建站。
+
+### 第五輪逐列複核
+
+歷年校系代碼會變動。[University TW](https://university-tw.ldkrsi.men/caac/) 的現行頁只輔助確認校名及系名。111 年中山醫大與臺南大學的校方分則收於 `official/over_order/verified_archives.csv`。另以桃園儒林的 [112 年](https://drive.google.com/file/d/1Q3LZeqoaw8xebjioNST2drPCePlHyk5X/view)、[113 年](https://www.scribd.com/document/745313413/113)、[114 年](https://drive.google.com/file/d/1NJPvwzn-Xm6OYy7dVijD1aOt_orzLMzk/view)學群表補查同年比序。這些整理表是次級來源，校系頁會標明出處。比序只能核對科目及順序，最低級分仍來自同年官表，超篩分數由學生提供。
+
+`official/over_order/study_guides.csv` 僅保存核對過的學年、當年組別、比序、來源及表列代號。以同年系名、名額、檢定、倍率與組合確認組別，按當年對照表展開代號。例 `Va.數A.自` 依次比國英數A自總和、數A、自然。同一校系如有其他來源，順序必須一致，校方連結優先。
+
+在有私有資料的工作區執行 `python tools/audit.py`。第五輪快照、初讀紀錄、查核來源及指定判讀都在 `review/recheck1563/`。本機 `review/audit/recheck-1563.csv` 逐列列出重跑結果，`recheck-175.csv` 依原年度與分列查核缺件，後者以「覆核結果」為準。只有倍率同值的列不能計為超篩，也不能當作本人通過。選錯組別或新比序與原填科目衝突的列不轉票。原始列、個別分數與自由文字只留在本機。
+
+### 第六輪逐列覆核
+
+本機 `review/recheck1467/` 保留第五輪快照、初讀表、區間與特殊關卡佐證、逐列判讀和比對摘要。`manifest.json` 核對官表、分則、舊版快照和判讀檔，另逐列檢查問卷原文、代碼與分列。變更時須先重新核對受影響列，切勿直接更新摘要值。執行稽核後可查閱 `review/audit/recheck-1467.csv`、`review/audit/index.html` 和 `review/recheck1467/待查系組.csv`。建站與公開測試不需要私有問卷。
+
+- 重述倍率只核對原文明列的同科同值項。舉例、兩端區間、分組不明和無法辨識角色的數字保留原文與不採原因。排除只表示本輪無法據此形成可採資料。
+- 先核對相反說法與同分者，再決定是否公開。個人成績與門檻分開處理，保留本人結果時，另述的相反門檻仍會阻止衝突項公開。已證實的前後列更正只計一次，單憑文字相同不合併。
+- 特殊關卡只對已逐列查證的記錄採用本人結果筆數或重述的倍率。缺項不補零，未提供的術科及 APCS 成績不作推算，這些記錄不形成超篩、個人成績分布或上下界。
+- `reports/web/held.csv` 只列問卷有相反證據的學年度、校系代碼和科目。相同項目不能用網路分享補回，其他年度、其他項目照常判讀。處理新爭議或取得可驗證的更正後，同步核對這份索引，保留文章來源與未公開的原始問卷。
+
+### 第四輪逐列複核
+
+`official/over_order/verified_archives.csv` 補入各校留存的當年分則，以學年度及六碼系組代碼對應。分則用來核對項次、科目與順序，無法單獨證明學生回報的級分。標有 `availability=archived` 的兩份中央大學文件由公開索引存檔核對，校方舊網址已失效。海大 112 年分則由[校方招生公告](https://admission.ntou.edu.tw/info.aspx?v=2396)連至 PDF。
+
+本機 `review/recheck1645/baseline/` 保存上輪快照。`tools/fourth_pass.py` 以 `decisions.csv` 對應原文，`search*.csv` 留存逐系查找結果。執行 `python tools/audit.py` 會產生 `review/audit/recheck-1645.csv` 及 `review/audit/recheck-227.csv`。前者按問卷列核對，後者按同一年度、校系、分列、科目與分數追蹤原本缺分則的項目，兩表不可相加。原文和個別判讀只供本機使用。
+
+合填列必須能對應各組結果，各校系按當年檢定和倍率分別核對。全站按原表列計算，年度各系筆數加總比原表多出的部分記在 `extra_departments`。同一列的超篩門檻只能歸給一個明示組別。部分成績僅在結果明確且與當年官表相容時記入筆數，不補齊其他分數，也不計入分布、上下界或超篩門檻。同列兩個數字無法辨識角色時，原文保留待查，兩者都不拿來投票。不同列明確聲稱不同門檻時，仍暫停該項。
 
 ### 跨年比較與首招
 
@@ -154,6 +181,7 @@ python tools/ingest.py
 | `overrides/` | 逐筆人工校正 |
 | `review/` | 待確認清單（可重新產生，不進 git） |
 | `demo/` | 示範資料（程式產生的假資料，只用來開發） |
+| `reports/web/` | Dcard、Threads 公開文章及留言提及的超篩級分，建站時核對後併入，說明見[資料夾內的 README](reports/web/README.md) |
 
 `departments/<年>.csv` 的欄位：`year, code, school, name, group, subjects, screening, over_order, quota`，例如：
 

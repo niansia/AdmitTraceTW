@@ -3,6 +3,7 @@ import { h, icon, getScores, hasScores, pushRecent, sumFor, evaluate, verdictChi
   SUBJECTS, SUBJECT_NAMES, STAGE_NAMES, tieNote, hideTip } from "./core.js";
 import { trendChart, distChart } from "./charts.js";
 import { scoreEditor } from "./scores.js";
+import { shareButton } from "./share.js";
 
 export function init() {
   const data = JSON.parse(document.getElementById("dept-data").textContent);
@@ -124,9 +125,6 @@ export function init() {
       if (on && focus) t.focus();
     });
     panels.forEach(p => { p.hidden = p.dataset.year !== year; });
-    document.querySelectorAll("[data-criteria-year]").forEach(row => {
-      row.classList.toggle("selected-year", row.dataset.criteriaYear === year);
-    });
     document.querySelectorAll("[data-headline], [data-year-code]").forEach(el => {
       el.hidden = (el.dataset.headline || el.dataset.yearCode) !== year;
     });
@@ -138,7 +136,6 @@ export function init() {
     url.searchParams.set("year", year);
     if (url.hash.startsWith("#over-")) url.hash = "over-" + year;
     if (url.hash.startsWith("#yp-")) url.hash = "yp-" + year;
-    if (url.hash.startsWith("#advice-")) url.hash = document.getElementById("advice-" + year) ? "advice-" + year : "";
     history.replaceState(null, "", url);
     select(year, focus);
   }
@@ -152,12 +149,8 @@ export function init() {
       switchYear(tabs[next].dataset.yearTab, true);
     });
   });
-  // 系名捲出畫面後，讓黏在頂端的學年度列補上系名
-  const picker = document.querySelector(".year-picker");
-  new IntersectionObserver(entries => {
-    const entry = entries.at(-1);
-    picker.classList.toggle("is-stuck", !entry.isIntersecting && entry.boundingClientRect.top < 100);
-  }, { rootMargin: "-110px 0px 0px 0px" }).observe(document.querySelector(".f-name h1"));
+  document.querySelector(".crumbs").append(shareButton(
+    () => location.origin + location.pathname + "?year=" + active, document.title));
   window.addEventListener("at:scores", () => { renderYou(); renderTrend(); });
   select(active);
   renderTrend();
@@ -165,12 +158,8 @@ export function init() {
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
       event.preventDefault();
-      switchYear(link.dataset.selectYear, true);
-      history.replaceState(null,"",link.href);
-      document.getElementById("yp-" + active).scrollIntoView();
+      switchYear(link.dataset.selectYear);
+      location.hash = "gates";   // 翻回「各關門檻」，由 folio.js 處理
     });
   });
-  if (["#criteria", "#intro", "#over-" + active, "#advice-" + active, "#yp-" + active].includes(location.hash)) {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }
 }

@@ -16,11 +16,22 @@
 .sub-example figcaption { font-size: 14px; color: var(--ink-2); border-left: 3px solid var(--red-line); padding-left: 12px; }
 .sub-example strong { display: block; color: var(--red-ink); font-size: 16px; margin-bottom: 4px; text-wrap: balance; }
 .sub-links { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; border-top: 1px solid var(--line); padding-top: 6px; }
-.sub-links a, .sub-entry a { display: inline-flex; align-items: center; min-height: 40px; gap: 3px; font-size: 14px; font-weight: 650; }
-.sub-mode { color: var(--ink-2); background: var(--sheet-2); font-size: 14px; border-radius: 6px; padding: 10px 12px; margin-bottom: 16px; }
+.sub-entry .note a, .sub-mode p a:not(.slip-cal) { position: relative; font-weight: 650; }
+.sub-entry .note a::after, .sub-mode p a:not(.slip-cal)::after { content: ""; position: absolute; inset: -9px 0; }
+.sub-links a { display: inline-flex; align-items: center; min-height: 40px; gap: 3px; font-size: 14px; font-weight: 650; }
+.sub-mode { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-top: 16px; border: 1.5px solid var(--red-print); border-radius: 12px; background: var(--sheet); color: var(--ink-2); font-size: 14px; }
+.sub-mode > div { padding: 12px 16px; }
+.sub-mode .slip-date { min-width: 104px; border-right: 2px dashed var(--red-line); }
+.sub-mode > div > p:last-of-type { margin-bottom: 0; }
+/* 進度：四格，走到哪一步就劃到哪一格 */
+.sub-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 14px; padding: 0 0 12px; list-style: none; border-bottom: 1px solid var(--red-line); }
+.sub-steps li { display: grid; justify-items: center; gap: 4px; font-size: 13px; font-weight: 650; color: var(--muted); }
+.sub-steps i { display: grid; place-items: center; width: 34px; height: 23px; border: 1.4px solid var(--red-print); border-radius: 50%; font: 700 13px var(--mono); color: var(--red-ink); }
+.sub-steps [aria-current] { color: var(--ink); }
+.sub-steps :is(.is-done, [aria-current]) i { background: var(--pencil); border-color: var(--pencil); color: var(--sheet); }
 .sub-entry fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.sub-mode p { margin: 6px 0; }
-.sub-mode strong { color: var(--red-ink); font-size: 16px; }
+.sub-mode p { margin: 4px 0; }
+.sub-mode strong { color: var(--ink); font-size: 16px; }
 .sub-entry fieldset:disabled label { cursor: not-allowed; color: var(--muted); }
 #sub-subjects div { display: grid; grid-template-columns: repeat(3, 1fr); }
 .sub-entry legend { padding: 0; font-weight: 750; margin-bottom: 6px; }
@@ -42,7 +53,8 @@
 @media (max-width: 879px) {
   .sub-wrap { max-width: 620px; }
   .sub-guide, .sub-entry { padding: 14px; }
-  .sub-guide li a { display: inline-block; line-height: 40px; }
+  .sub-guide li a { position: relative; }
+  .sub-guide li a::after { content: ""; position: absolute; inset: -9px 0; }
   .sub-guide p, .sub-guide li { font-size: 14px; }
 }
 @media (max-width: 459px) {

@@ -267,10 +267,11 @@ def _published(p, year):
     stats = raw["audit"]
     if (
         not isinstance(stats, dict)
-        or stats.keys() != {"total", "matched", "compared", "with_order", "prior", "advice",
+        or stats.keys() - {"extra_departments"} != {"total", "matched", "compared", "with_order", "prior", "advice",
                             "review", "accepted", "excluded", "minimum"}
         or any(type(n) is not int or n < 0 for n in stats.values())
         or not stats["total"]
+        or stats.get("extra_departments", 0) > 5 * stats["accepted"]
         or max(stats["prior"], stats["advice"]) > stats["total"]
     ):
         raise ValueError(f"{year} 核對數量異常")
@@ -297,7 +298,9 @@ def build_catalog(make_trend):
         if raw["year"] != year or fingerprint(year) != raw["source"]:
             raise ValueError(f"{year} 官表或判讀已變更，請重新執行 tools/audit.py")
         audit[year] = raw["audit"]
-        urls = {r["code"]: r["source"] for r in supplements(year)}
+        order_sources = {r["code"]: r for r in supplements(year)}
+        urls = {code: r["source"] for code, r in order_sources.items()}
+        guides = {code: r["guide"] for code, r in order_sources.items() if r.get("guide")}
         orders = get_orders(year)
         path = DATA / f"official/{year}.csv"
         entries = [o for o in read_csv(path) if usable(o)]
@@ -347,6 +350,8 @@ def build_catalog(make_trend):
             panel = year_panel(o, orders, raw["departments"].get(rid, {}))
             panel["url"] = source_url(year, o["school_code"])
             panel["order_url"] = urls.get(o["code"])
+            if o["code"] in guides:
+                panel["order_guide"] = guides[o["code"]]
             panel["program"] = announcements.pop((year, o["code"], o["name"]), None)
             if not panel["order_url"] and any(s["label"] in {"single", "double"} for s in panel["stages"]):
                 raise ValueError(f"{year} {rid} 少量回報缺分則來源")
@@ -355,7 +360,8 @@ def build_catalog(make_trend):
         if (
             by_department
             or assigned != raw["departments"].keys()
-            or sum(d["n_reports"] for d in raw["departments"].values()) != stats["accepted"]
+            or sum(d["n_reports"] for d in raw["departments"].values())
+            != stats["accepted"] + stats.get("extra_departments", 0)
         ):
             raise ValueError(f"{year} 校系分配與核對數不一致")
     if any(key[0] in all_years for key in announcements):
@@ -394,8 +400,9 @@ def build_catalog(make_trend):
             "trend": make_trend(data),
             "n_reports": sum(v["n_reports"] for v in data.values()),
         }
-    n_reports = sum(d["n_reports"] for d in depts.values())
-    if not depts or n_reports != sum(x["accepted"] for x in audit.values()):
+    n_reports = sum(x["accepted"] for x in audit.values())
+    memberships = n_reports + sum(x.get("extra_departments", 0) for x in audit.values())
+    if not depts or sum(d["n_reports"] for d in depts.values()) != memberships:
         raise ValueError("官表或回報數量不一致，停止建置")
     advice.sort(key=lambda a: (-a["year"], not a["school"], a["school"], a["name"], a["text"]))
     return {

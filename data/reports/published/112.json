@@ -1,17 +1,18 @@
 {
  "year": 112,
- "source": "f505e1d923337ad2298daa0238326000990412d1c827977a4325a8e07c9d465b",
+ "source": "addcdab1fe4c30489526bc01a7c0e6f87ff42471f8471b607695a17be4f37d82",
  "audit": {
   "total": 596,
-  "matched": 568,
-  "compared": 560,
-  "with_order": 244,
+  "matched": 572,
+  "compared": 566,
+  "with_order": 473,
   "prior": 0,
   "advice": 123,
-  "review": 258,
-  "accepted": 288,
-  "excluded": 9,
-  "minimum": 41
+  "review": 0,
+  "accepted": 302,
+  "excluded": 239,
+  "minimum": 55,
+  "extra_departments": 8
  },
  "departments": {
   "001012": {
@@ -107,7 +108,22 @@
    "n_self": 1
   },
   "001162": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 44,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -318,8 +334,8 @@
    ],
    "bounds": null,
    "dist": null,
-   "n_reports": 1,
-   "n_self": 0
+   "n_reports": 2,
+   "n_self": 1
   },
   "001382": {
    "stages": [],
@@ -388,10 +404,31 @@
   },
   "001522": {
    "stages": [],
-   "bounds": null,
-   "dist": null,
-   "n_reports": 2,
-   "n_self": 2
+   "bounds": {
+    "subj": [
+     "國",
+     "英",
+     "數A"
+    ],
+    "ordered": true,
+    "pass_min": 40,
+    "fail_max": null,
+    "n": 3
+   },
+   "dist": {
+    "pass": {
+     "40": 2,
+     "41": 1
+    },
+    "subj": [
+     "國",
+     "英",
+     "數A"
+    ],
+    "n": 3
+   },
+   "n_reports": 3,
+   "n_self": 3
   },
   "001532": {
    "stages": [],
@@ -472,6 +509,60 @@
    "n_reports": 1,
    "n_self": 0
   },
+  "001622": {
+   "stages": [],
+   "bounds": {
+    "subj": [
+     "國",
+     "英",
+     "數B",
+     "社"
+    ],
+    "ordered": true,
+    "pass_min": 57,
+    "fail_max": null,
+    "n": 4
+   },
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 4
+  },
+  "001632": {
+   "stages": [],
+   "bounds": {
+    "subj": [
+     "國",
+     "英",
+     "數B",
+     "社"
+    ],
+    "ordered": true,
+    "pass_min": 57,
+    "fail_max": null,
+    "n": 4
+   },
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 4
+  },
+  "001642": {
+   "stages": [],
+   "bounds": {
+    "subj": [
+     "國",
+     "英",
+     "數B",
+     "社"
+    ],
+    "ordered": true,
+    "pass_min": 57,
+    "fail_max": null,
+    "n": 4
+   },
+   "dist": null,
+   "n_reports": 4,
+   "n_self": 4
+  },
   "002022": {
    "stages": [
     {
@@ -528,7 +619,23 @@
    "n_self": 1
   },
   "003082": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B",
+      "社"
+     ],
+     "value": 55,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 2,
@@ -537,8 +644,8 @@
   "003092": {
    "stages": [
     {
-     "stage": "over",
-     "step": null,
+     "stage": "over1",
+     "step": 1,
      "subj": [
       "國",
       "英"
@@ -546,7 +653,7 @@
      "value": 28,
      "n": 3,
      "agree": 1.0,
-     "label": "reported",
+     "label": "confirmed",
      "mult": null
     }
    ],
@@ -652,6 +759,13 @@
    "n_reports": 1,
    "n_self": 1
   },
+  "004232": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
   "004272": {
    "stages": [],
    "bounds": null,
@@ -726,6 +840,13 @@
    "n_reports": 1,
    "n_self": 1
   },
+  "004542": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
   "005012": {
    "stages": [],
    "bounds": null,
@@ -782,7 +903,22 @@
    "n_self": 4
   },
   "006022": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 41,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 2,
@@ -803,7 +939,20 @@
    "n_self": 1
   },
   "006082": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "社"
+     ],
+     "value": 15,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 2,
@@ -824,7 +973,22 @@
    "n_self": 2
   },
   "006212": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A"
+     ],
+     "value": 39,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -866,7 +1030,20 @@
    "n_self": 1
   },
   "006382": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "英"
+     ],
+     "value": 15,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 3,
@@ -964,8 +1141,8 @@
    "stages": [],
    "bounds": null,
    "dist": null,
-   "n_reports": 1,
-   "n_self": 1
+   "n_reports": 2,
+   "n_self": 2
   },
   "008422": {
    "stages": [],
@@ -1003,7 +1180,22 @@
    "n_self": 1
   },
   "011072": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B"
+     ],
+     "value": 42,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1024,7 +1216,20 @@
    "n_self": 1
   },
   "011172": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "數A"
+     ],
+     "value": 14,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1083,7 +1288,23 @@
    "n_self": 3
   },
   "011402": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 51,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1256,8 +1477,8 @@
    "stages": [],
    "bounds": null,
    "dist": null,
-   "n_reports": 3,
-   "n_self": 3
+   "n_reports": 4,
+   "n_self": 4
   },
   "013052": {
    "stages": [],
@@ -1302,7 +1523,20 @@
    "n_self": 1
   },
   "013432": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over2",
+     "step": 2,
+     "subj": [
+      "數A"
+     ],
+     "value": 13,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1444,7 +1678,23 @@
    "n_self": 1
   },
   "021152": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 41,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1479,14 +1729,45 @@
    "n_self": 1
   },
   "023012": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B",
+      "社"
+     ],
+     "value": 49,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
    "n_self": 0
   },
   "023152": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 39,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 2,
@@ -1523,7 +1804,23 @@
    "n_self": 2
   },
   "026192": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 40,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1572,8 +1869,31 @@
    "n_reports": 1,
    "n_self": 0
   },
-  "030032": {
+  "027322": {
    "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "030032": {
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 57,
+     "n": 2,
+     "agree": 1.0,
+     "label": "double",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 3,
@@ -1601,13 +1921,35 @@
    "n_self": 1
   },
   "035062": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 31,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
    "n_self": 0
   },
   "036202": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "040012": {
    "stages": [],
    "bounds": null,
    "dist": null,
@@ -1622,7 +1964,22 @@
    "n_self": 1
   },
   "041012": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 37,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1671,7 +2028,23 @@
    "n_self": 1
   },
   "045502": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 54,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1699,7 +2072,23 @@
    "n_self": 1
   },
   "099012": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數B",
+      "社"
+     ],
+     "value": 52,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1727,7 +2116,22 @@
    "n_self": 1
   },
   "099312": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 38,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 5,
@@ -1741,6 +2145,13 @@
    "n_self": 1
   },
   "099422": {
+   "stages": [],
+   "bounds": null,
+   "dist": null,
+   "n_reports": 1,
+   "n_self": 1
+  },
+  "100182": {
    "stages": [],
    "bounds": null,
    "dist": null,
@@ -1762,7 +2173,22 @@
    "n_self": 1
   },
   "101072": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "社"
+     ],
+     "value": 40,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1776,10 +2202,35 @@
    "n_self": 1
   },
   "108012": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over3",
+     "step": 3,
+     "subj": [
+      "英"
+     ],
+     "value": 15,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    },
+    {
+     "stage": "over4",
+     "step": 4,
+     "subj": [
+      "數A"
+     ],
+     "value": 14,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
-   "n_reports": 1,
+   "n_reports": 2,
    "n_self": 1
   },
   "108172": {
@@ -1797,7 +2248,23 @@
    "n_self": 2
   },
   "109032": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 56,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 2,
@@ -1806,8 +2273,8 @@
   "109042": {
    "stages": [
     {
-     "stage": "over",
-     "step": null,
+     "stage": "over1",
+     "step": 1,
      "subj": [
       "國",
       "英",
@@ -1817,7 +2284,7 @@
      "value": 55,
      "n": 4,
      "agree": 1.0,
-     "label": "reported",
+     "label": "confirmed",
      "mult": null
     }
    ],
@@ -1836,8 +2303,8 @@
   "109062": {
    "stages": [
     {
-     "stage": "over",
-     "step": null,
+     "stage": "over1",
+     "step": 1,
      "subj": [
       "國",
       "英",
@@ -1847,7 +2314,7 @@
      "value": 53,
      "n": 3,
      "agree": 1.0,
-     "label": "reported",
+     "label": "confirmed",
      "mult": null
     }
    ],
@@ -1857,7 +2324,23 @@
    "n_self": 2
   },
   "109082": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 43,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1871,7 +2354,23 @@
    "n_self": 1
   },
   "150062": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "英",
+      "數A",
+      "自"
+     ],
+     "value": 40,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,
@@ -1885,7 +2384,21 @@
    "n_self": 1
   },
   "153222": {
-   "stages": [],
+   "stages": [
+    {
+     "stage": "over1",
+     "step": 1,
+     "subj": [
+      "國",
+      "社"
+     ],
+     "value": 25,
+     "n": 1,
+     "agree": null,
+     "label": "single",
+     "mult": null
+    }
+   ],
    "bounds": null,
    "dist": null,
    "n_reports": 1,

@@ -2,8 +2,9 @@
 
 import { initSearch, initSearchSheet } from "./search.js";
 import { backLink } from "./trail.js";
-import { getScores } from "./core.js";
+import { getScores, h } from "./core.js";
 import { getPocket } from "./pocket.js";
+import { initFolio } from "./folio.js";
 
 function initTheme() {
   const root = document.documentElement;
@@ -23,6 +24,8 @@ function initTheme() {
 }
 
 initTheme();
+// 不小心貼上一大段文字時，搜尋不會卡住整個畫面。校名加系名最長也不到 40 個字。
+document.querySelectorAll("input[type=search]").forEach(input => { if (input.maxLength < 0) input.maxLength = 60; });
 document.querySelectorAll("[data-search]").forEach(initSearch);
 initSearchSheet();
 backLink(document.querySelector(".crumbs"));
@@ -37,5 +40,14 @@ window.addEventListener("storage", event => { if (!event.key || ["at.scores", "a
 
 const page = document.body.dataset.page;
 const modules = { home: "./home.js", over: "./over.js", dept: "./dept.js", check: "./check.js", placement: "./placement-page.js",
-  school: "./table.js", group: "./table.js", advice: "./advice.js", submit: "./submit.js" };
-if (modules[page]) import(modules[page]).then(m => m.init());
+  school: "./table.js", group: "./table.js", advice: "./advice.js", submit: "./submit.js",
+  interviews: "./interviews.js" };
+// 先讓各頁決定要顯示哪一年，再依網址的錨點翻到指定的內容
+// 網路中斷或程式出錯時說清楚，頁面上原本就有的資料仍然看得到
+function broken(error) {
+  console.error(error);
+  document.getElementById("main").prepend(h("p", { class: "page-alert", role: "alert" }, "這一頁有些功能沒有載入成功。",
+    h("button", { type: "button", class: "link-btn", onclick: () => location.reload() }, "重新整理")));
+}
+if (modules[page]) import(modules[page]).then(m => m.init()).catch(broken).finally(initFolio);
+else initFolio();

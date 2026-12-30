@@ -8,10 +8,10 @@ const PAGE = 36;
 const TABS = ["above", "tie", "below", "missing"];
 const SHORT = { above: "高於", tie: "同分", below: "低於", missing: "缺科" };
 const TAB_HELP = {
-  above: "各關均達標，最後比較的級分高於門檻",
-  tie: "與最後比較的門檻同分，請核對超篩規定",
-  below: "至少一項低於門檻",
-  missing: "補上所缺科目後才能繼續比較",
+  above: "各關都高於門檻",
+  tie: "最後一關同分，要再看超篩",
+  below: "至少一關低於門檻",
+  missing: "補上缺的科目才能比",
 };
 
 export async function init() {
@@ -127,7 +127,7 @@ export async function init() {
       b.setAttribute("aria-pressed", String(t === tab));
       b.lastChild.textContent = counts[t];
     });
-    legend.querySelector("[data-tab-hint]").textContent = TAB_HELP[tab] + "，共 " + counts[tab] + " 系。";
+    legend.querySelector("[data-tab-hint]").replaceChildren(h("b", null, counts[tab].toLocaleString("zh-TW") + " 系"), TAB_HELP[tab]);
     live.replaceChildren(...["above", "tie", "below"].map(t =>
       h("span", { class: "lb-item t-" + t }, SHORT[t], h("b", null, counts[t]))), h("span", { class: "lb-go" }, "看結果 ↓"));
   }
@@ -143,29 +143,32 @@ export async function init() {
     return list.sort(cmp);
   }
 
+  /** 其他年度的結果收成一句話，逐年的門檻在校系頁看。 */
+  function pastYears(d, scores) {
+    const all = data.years.map(yr => deptVerdict(d, scores, yr).verdict).filter(v => ["above", "tie", "below"].includes(v));
+    if (all.length < 2) return null;
+    const above = all.filter(v => v === "above").length;
+    return "近 " + all.length + " 年" + (above === all.length ? "都高於" : above ? "有 " + above + " 年高於" : "都沒高於") + "門檻";
+  }
+
   function card({ d, ev }, scores) {
     const { at, year, record, verdict, missing, margin } = ev;
     const parts = [];
     if (verdict === "missing") {
-      parts.push("需要 " + missing.map(k => SUBJECT_NAMES[k] || k).join("、") + " 的級分");
+      parts.push("還需要" + missing.map(k => SUBJECT_NAMES[k] || k).join("、"));
     } else {
-      parts.push((STAGE_SHORT[at.stage] || at.stage) + " " + comboPlus(at.subj) + "　你 " + at.you + "／門檻 " + at.cut);
+      parts.push((at.stage === "ratio" ? "" : (STAGE_SHORT[at.stage] || at.stage) + " ") + comboPlus(at.subj).replaceAll("+", "") + "　你 " + at.you + "／門檻 " + at.cut);
       if (verdict === "tie") parts.push(tieNote(record, at));
-      if (LABELS[at.label]) parts.push(LABELS[at.label]);
+      if (at.label !== "official" && LABELS[at.label]) parts.push(LABELS[at.label]);
+      const past = pastYears(d, scores);
+      if (past) parts.push(past);
     }
     const diff = margin > 0 ? "高 " + margin : margin < 0 ? "差 " + -margin : verdict === "tie" ? "同分" : null;
-    const strip = h("span", { class: "years-strip" }, data.years.map(yr => {
-      const v = deptVerdict(d, scores, yr).verdict;
-      const label = yr + " 學年度 " + VERDICTS[v].text;
-      return h("span", { class: "ys ys-" + v, title: label, "aria-label": label },
-        yr, h("span", { "aria-hidden": "true" }, { above: "↑", below: "↓", tie: "=", missing: "?", nodata: "·" }[v]));
-    }));
     return h("a", { class: "result", href: "/d/" + d.c + "/?year=" + year },
-      h("div", null, h("div", { class: "r-school" }, d.school + " · " + year + " 學年 · " + (record.code || d.c)),
-        h("div", { class: "r-name" }, d.n),
-        record.tag ? h("span", { class: "dept-tag" }, year + " 年" + record.tag) : null),
-      h("div", { class: "r-right" }, verdictChip(verdict, diff || undefined)),
-      h("div", { class: "r-detail" }, parts.join(" · "), strip));
+      h("div", { class: "r-school" }, d.school + (f.year.value ? "" : " · " + year + " 學年")),
+      h("div", { class: "r-name" }, d.n),
+      h("div", { class: "r-detail" }, parts.map(text => h("span", null, text))),
+      h("div", { class: "r-right" }, verdictChip(verdict, diff || undefined)));
   }
 
   function render(append = false) {

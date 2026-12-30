@@ -13,6 +13,9 @@ from common import DATA, MIN_N, SUBJECTS, combo_key, read_csv, sort_subjects, wr
 from dept_match import DeptMatcher
 from form_evidence import norm, prior_reviews, read_evidence, reviewed, signature
 from second_pass import Batch
+import fourth_pass
+import fifth_pass
+import sixth_pass
 from standards import (
     EXTRAS,
     combos,
@@ -336,9 +339,8 @@ def reconcile(rows, order, off):
         vals = {v for _, v, _ in claims}
         # 待查不能支持門檻，但同組合的相反說法必須先解決。
         for r in rows:
-            if r["status"] == "review" and any(
-                subject == s and value not in vals for subject, value, _ in r["claims"]
-            ):
+            held = r["claims"] if r["status"] == "review" else r.get("disputed", ())
+            if any(subject == s and value not in vals for subject, value, _ in held):
                 conflicts[s].add("待查回報另有門檻說法")
         if len(vals) > 1:
             conflicts[s].add("同系門檻說法不一")
@@ -506,6 +508,12 @@ def audit_year(year):
     orders = get_orders(year)
     urls = {r["code"]: r["source"] for r in supplements(year)}
     batch = Batch(DATA, year)
+    decisions = fourth_pass.decisions(DATA, year)
+    more = fourth_pass.decisions(DATA, year, "recheck1563")
+    if decisions.keys() & more.keys():
+        raise ValueError("同列有兩次指定判讀")
+    decisions.update(more)
+    review = sixth_pass.Review(DATA, year, fingerprint(year))
     advice = []
     prior = prior_reviews(year)
     rows, grouped, references = [], defaultdict(list), {}
@@ -592,11 +600,17 @@ def audit_year(year):
             kind=r["kind"],
         )
         batch.annotate(a, r)
+        if decision := decisions.pop(r["row"], None):
+            if correction.get("action") in ("withdraw", "duplicate"):
+                raise ValueError("撤回或自述重填不可重新納入")
+            fourth_pass.apply(decision, r, a, sid, official, orders, urls, grouped, references,
+                              audit_one, matcher.school_id)
+        review.apply(r, a, sid, official, orders, urls, grouped, references, audit_one, matcher.school_id)
         if a["excerpt"]:
             advice.append({"key": advice_key, "text": a["excerpt"]})
         rows.append(a)
 
-    if batch.old and batch.old.keys() != {r["row"] for r in rows}:
+    if decisions or (batch.old and batch.old.keys() != {r["row"] for r in rows}):
         raise ValueError("原表與舊版覆核列號不一致")
     advice.sort(key=lambda a: (a["key"], a["text"]))
     public = {}
@@ -604,6 +618,7 @@ def audit_year(year):
         result = reconcile(rs, orders.get(references[c]["code"]), references[c])
         if result["n_reports"]:
             public[c] = result
+    review.finish(rows)
     stats = dict(
         total=len(rows),
         matched=sum(bool(r["code"]) for r in rows),
@@ -613,6 +628,11 @@ def audit_year(year):
         advice=len(advice),
         **{s: sum(r["status"] == s for r in rows) for s in ("review", "accepted", "excluded", "minimum")},
     )
+    extra = sum(r["code"].count("|") for r in rows if r["status"] == "accepted")
+    if extra:
+        stats["extra_departments"] = extra
+    if sum(d["n_reports"] for d in public.values()) != stats["accepted"] + extra:
+        raise ValueError("原表列數與逐組核對數量不一致")
     if len({r["row"] for r in rows}) != len(rows) or any(r["row"] < 2 for r in rows):
         raise ValueError("來源列號重複或無效")
     if not rows or any(r["status"] == "accepted" and not r["compared"] for r in rows):
@@ -677,6 +697,7 @@ def audit_year(year):
         "route",
         "detail",
         "claims",
+        "claim_code",
         "limits",
         "subjects",
         "kind",
@@ -763,6 +784,9 @@ def review_page():
         entries.sort(key=lambda r: (-int(r["一致筆數"]), -int(r["學年度"]), r["校系代碼"]))
         write_csv(PRIVATE / "evidence.csv", entries, entries[0].keys())
         trace_small_samples(entries)
+        fourth_pass.trace(PRIVATE, rows, entries)
+        fifth_pass.trace(PRIVATE, rows, entries)
+        sixth_pass.trace(PRIVATE, rows)
     labels = defaultdict(list)
     for entry in entries:
         if entry["狀態"] in ("單筆參考", "兩筆一致"):

@@ -51,8 +51,19 @@ export function init() {
     { code: key, school: "簡章索引未收錄", name: "校系與分列待查" } : null);
   const option = (value, text) => h("option", { value }, text);
   const name = r => r.code + " · " + r.school + " " + r.name;
+  // 從校系頁點進來時，網址帶著當年代碼，只用來先填搜尋欄
+  let asked = new URLSearchParams(location.search).get("dept");
   let data, rows = [], generation = 0, reviewed = null, receipt;
   const selected = () => origin.querySelector(":checked")?.value;
+  // 填到哪一步，和畫面上目前看得到的欄位一致
+  function progress() {
+    const at = !confirm.hidden ? 3 : !values.hidden ? 2 : !form.hidden && !find.hidden ? 1 : 0;
+    [...get("steps").children].forEach((li, i) => {
+      li.classList.toggle("is-done", i < at);
+      if (i === at) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+  }
   function invalidate() {
     reviewed = null;
     receipt = null;
@@ -100,9 +111,16 @@ export function init() {
       if (!open() || response.year !== y || response.format !== "admittrace.over.v2") throw new Error();
       data = response;
       rows = Object.entries(data.rows).sort((a, b) => a[1].code.localeCompare(b[1].code));
+      if (/^\d{6}$/.test(asked) && data.rows[asked]) query.value = asked;
+      asked = null;
       updateList();
       info.replaceChildren();
       find.hidden = false;
+      if (query.value && dept.options.length === 2) {
+        dept.selectedIndex = 1;
+        changeDept();
+      }
+      progress();
     } catch {
       if (id === generation) info.replaceChildren("當年資料暫時無法載入。",
         h("button", { type: "button", class: "btn btn-ghost", onclick: changeYear }, "重試"));
@@ -210,6 +228,8 @@ export function init() {
   refresh();
   window.addEventListener("pageshow", refresh);
   document.addEventListener("visibilitychange", refresh);
+  // 欄位各自處理完，再更新進度
+  for (const type of ["change", "input", "click"]) origin.parentElement.addEventListener(type, progress);
   function tick() {
     refresh();
     if (!open() && year.value) setTimeout(tick, Math.min(86400000, Math.max(1000, Date.parse(opens) - Date.now())));

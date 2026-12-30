@@ -29,7 +29,8 @@ def _items(directory, year):
         routes = []
         for i in map(int, item["原表列號"].split("、")):
             row = rows[i]
-            if row["status"] != "accepted" or row["code"] != item["校系代碼"]:
+            code = row.get("claim_code") or row["code"]
+            if row["status"] != "accepted" or code != item["校系代碼"] or code not in row["code"].split("|"):
                 raise ValueError(f"{year} 原表第 {i} 列與公開佐證不符")
             if row["previous"] and row["route"] in {"above", "below"}:
                 label = "高於末關" if row["route"] == "above" else "未達檢定或倍率"

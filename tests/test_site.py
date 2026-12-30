@@ -207,7 +207,10 @@ def visit(browser, server):
     for method, url, body in requests:
         assert method == "GET" and body is None and url.startswith((server, "data:", "blob:")), url
         query = dict(part.split("=", 1) for part in urlsplit(url).query.split("&") if part)
-        assert query.keys() <= allowed, url
+        if urlsplit(url).path.startswith("/interviews/"):
+            assert query.keys() <= allowed | {"set", "kind", "order"}, url
+        else:
+            assert query.keys() <= allowed, url
 
 
 def until(page, condition):
@@ -495,10 +498,98 @@ def test_no_sideways_scroll(visit, width):
     page = visit("/", SCORES, width, 900)
     base = page.url
     for path in ("", "placement/", "placement/?dept=001012", "check/", "over/", "d/001572/", "g/it/", "intro/", "advice/",
-                 "data/", "privacy/", "submit/", "report/"):
+                 "interviews/", "interviews/practice-it/", "data/", "privacy/", "submit/", "report/"):
         page.goto(base + path)
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, path
+
+
+def test_interview_directory_and_practice(visit):
+    page = visit("/interviews/", width=390, height=844)
+    page.wait_for_selector(".iv-list a")
+    page.locator("[data-next]").click()
+    assert "page=2" in page.url
+    page.go_back()
+    until(page, "document.querySelector('[data-prev]').disabled")
+    page.fill("[data-find]", "台大國企")
+    assert page.locator(".iv-list a").count() == 1
+    assert "國際企業學系" in page.locator(".iv-list").inner_text()
+    assert "?" not in page.url
+    page.locator(".iv-list a").click()
+    page.wait_for_selector(".iv-card")
+    first = page.locator("[data-question]").inner_text()
+    page.locator("[data-next]").click()
+    assert first != page.locator("[data-question]").inner_text()
+    page.locator("[data-prev]").click()
+    assert first == page.locator("[data-question]").inner_text()
+    page.locator("[data-shuffle]").click()
+    assert first != page.locator("[data-question]").inner_text()
+    page.locator(".iv-outline summary").first.click()
+    page.locator(".iv-outline li button").first.click()
+    assert first == page.locator("[data-question]").inner_text()
+    assert page.locator('a[href="/d/001542/"]').count() == 1
+    page.go_back()
+    page.wait_for_selector(".iv-list a")
+    assert page.input_value("[data-find]") == "台大國企"
+    page.fill("[data-find]", "查無此系不存在")
+    page.locator("[data-clear]").click()
+    page.select_option("[data-school]", "國立成功大學")
+    page.select_option("[data-kind]", "筆試")
+    page.locator(".iv-list a").filter(has_text="化學工程學系").click()
+    page.wait_for_selector(".iv-card")
+    assert "筆試" in page.locator("[data-label]").inner_text()
+    page.select_option("[data-kind]", "面試")
+    assert "面試" in page.locator("[data-label]").inner_text()
+
+
+def test_interview_scope_and_separation(site):
+    exact = {}
+    for path, text in PAGES.items():
+        if path.parent.parent != site / "d":
+            continue
+        links = re.findall(r'class="interview-link" href="([^"]+)"', text)
+        assert len(links) == 1
+        body = html(site, links[0])
+        assert 'class="omr iv-card"' in body
+        assert 'id="iv-index"' not in text + body
+        if any(label in text for label in ("本系面試題庫", "本系筆試題目", "本系術科題目", "本系參考題")):
+            name = re.search(r'<h1 class="f-value">(.+?)</h1>', text)[1]
+            assert f"<h1>{name}</h1>" in body
+            assert f'href="/d/{path.parent.name}/"' in body
+        elif "本系共用題庫" in text:
+            assert "紀錄未標明組別" in body
+        else:
+            assert "自編練習" in body
+        exact[path.parent.name] = links[0]
+    assert exact["011012"] == exact["011022"]
+    assert "中國文學系" in html(site, exact["011012"])
+    assert "國際企業學系" in html(site, exact["001542"])
+    assert "本系筆試題目" in html(site, "/d/003012/")
+    assert "筆試" in html(site, exact["003012"])
+
+
+def test_interviews_separate_mock_and_historical_questions(visit):
+    page = visit("/interviews/", width=320, height=800)
+    page.wait_for_selector(".iv-list a")
+    page.locator('[data-set="practice"]').click()
+    page.select_option("select[data-kind]", "模擬題")
+    page.select_option("select[data-group]", "資訊")
+    assert page.locator(".iv-list a").count() == 1
+    page.locator(".iv-list a").click()
+    page.wait_for_selector(".iv-card")
+    assert "自編" in page.locator(".iv-title").inner_text()
+    assert "模擬題" in page.locator("[data-label]").inner_text()
+    page.go_back()
+    page.wait_for_selector(".iv-list a")
+    assert page.input_value("select[data-group]") == "資訊"
+    assert page.input_value("select[data-kind]") == "模擬題"
+    page.locator('[data-set="school"]').click()
+    page.select_option("select[data-group]", "")
+    page.select_option("select[data-kind]", "術科")
+    page.locator(".iv-list a").filter(has_text="高雄醫學大學").click()
+    page.wait_for_selector(".iv-card")
+    assert "術科" in page.locator("[data-label]").inner_text()
+    assert page.locator(".iv-turn").is_hidden()
 
 
 @pytest.mark.parametrize("path", ["/placement/?dept=001012", "/check/"])
@@ -535,4 +626,202 @@ def test_failed_download_offers_retry(visit, browser, server):
     page.unroute("**/placement.json*")
     retry.click()
     page.wait_for_selector(".pl-result")
+    context.close()
+
+
+# ── 一次只看一份 ─────────────────────────────────────────
+
+def shown(page):
+    """目前翻到的索引標籤內容。"""
+    return page.locator(".folio-page").evaluate_all("els => els.filter(e => e.checkVisibility({ contentVisibilityAuto: true }) && !e.hidden).map(e => e.id)")
+
+
+def test_home_shows_one_way_to_browse_at_a_time(visit):
+    page = visit("/")
+    until(page, "document.querySelector('[role=tab][aria-selected=true]')")
+    assert shown(page) == ["groups"]
+    page.get_by_role("tab", name="學校").click()
+    assert shown(page) == ["schools"] and page.url.endswith("/#schools")
+    page.locator("[data-school-filter]").fill("成大")
+    page.locator("#schools .idx:visible").first.click()
+    page.wait_for_selector("[data-sortable]")
+    page.go_back()
+    until(page, "!document.querySelector('#schools').hidden")
+    assert shown(page) == ["schools"]
+    # 鍵盤：左右鍵換標籤，焦點跟著走
+    page.get_by_role("tab", name="學校").focus()
+    page.keyboard.press("ArrowRight")
+    assert shown(page) == ["over"]
+    assert page.evaluate("document.activeElement.hash") == "#over"
+    page.keyboard.press("Home")
+    assert shown(page) == ["groups"] and "#" not in page.url
+
+
+@pytest.mark.parametrize("target, tab", [("", "gates"), ("#intro", "intro"), ("#criteria", "criteria"), ("?year=114#yp-114", "gates"),
+                                         ("?year=113#over-113", "gates"), ("?year=112#advice-112", "words")])
+def test_department_link_opens_the_right_tab(visit, target, tab):
+    """舊連結的 # 照樣有效：先翻到那一份，再捲到指定的位置。"""
+    page = visit("/d/002202/" + target, SCORES, 390, 844)
+    until(page, "document.querySelector('[role=tab][aria-selected=true][href]')")
+    assert shown(page) == [tab]
+    if "#" in target:
+        top = page.evaluate("document.querySelector(location.hash).getBoundingClientRect().top")
+        assert 60 <= top < 500, top
+
+
+def test_department_history_leads_back_to_that_year(visit):
+    page = visit("/d/002202/#criteria", SCORES)
+    until(page, "!document.querySelector('#criteria').hidden")
+    row = page.locator('[data-criteria-year="113"]')
+    assert not row.locator(".criteria-grid").is_visible()
+    row.locator("summary").click()
+    assert row.locator(".criteria-grid").is_visible()
+    row.locator("[data-select-year]").click()
+    until(page, "!document.querySelector('#gates').hidden")
+    assert page.locator("#yp-113").is_visible() and "year=113" in page.url
+    page.go_back()
+    until(page, "!document.querySelector('#criteria').hidden")
+
+
+def test_phone_marks_one_subject_at_a_time(visit):
+    page = visit("/check/", None, 390, 844)
+    page.wait_for_selector(".se-row.is-active")
+    rows = page.locator(".se-row:visible")
+    subject = lambda: rows.evaluate_all("els => els.map(e => e.dataset.subj).join()")
+    assert subject() == "國"
+    page.locator('.se-row[data-subj="國"] .bubble').nth(13).click()
+    until(page, "document.querySelector('.se-row.is-active').dataset.subj === '英'")   # 劃完自動換下一科
+    page.get_by_role("button", name="沒考，下一科").click()
+    assert subject() == "數A"
+    page.get_by_role("button", name=re.compile("^國文 13 級分$")).click()             # 跳回去改，改完留在原地
+    page.locator('.se-row[data-subj="國"] .bubble').nth(12).click()
+    page.wait_for_timeout(450)
+    assert subject() == "國" and stored(page) == {"國": 12}
+    page.locator(".se-pick .ss-cell").nth(5).click()
+    page.locator('.se-row[data-subj="社"] .bubble').nth(11).click()
+    page.locator(".se-skip", has_text="劃好了").click()
+    assert not page.locator(".score-editor").is_visible()
+    assert page.locator("[data-score-toggle]").inner_text() == "修改級分"
+    assert stored(page) == {"國": 12, "社": 11} and "12" not in page.url.split("/check/")[1]
+
+
+def test_wide_screens_show_the_whole_answer_card(visit):
+    page = visit("/check/", None, 768, 1024)
+    page.wait_for_selector(".se-row")
+    assert page.locator(".se-row:visible").count() == 6
+    assert not page.locator(".se-pick").is_visible() and not page.locator(".se-skip").is_visible()
+
+
+def test_tabs_work_without_javascript(browser, server):
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    page.goto(server + "/")
+    page.locator('.folio a[href="#schools"]').click()
+    assert page.locator('#schools a[href="/s/001/"]').is_visible()
+    context.close()
+
+
+# ── 科目組合的全國名次 ───────────────────────────────────
+
+def test_ranks_match_the_official_tables(visit):
+    """瀏覽器算出的名次與跨年換算，和大考中心表格、模型用的換算逐格相同。"""
+    import ceec
+    page = visit("/placement/")
+    got = page.evaluate("""async () => {
+        const { standing, convert } = await import(location.origin + '/static/js/cumulative.js');
+        const data = await (await fetch('/static/data/ceec.json')).json(), out = {};
+        for (const key of Object.keys(data.counts)) for (const year of data.years)
+            out[key + year] = data.counts[key][0].map((_, g) => {
+                const r = standing(data, year, key, g);
+                return [r.first, r.last, r.total, ...data.years.map(y => convert(data, key, g, year, y))];
+            });
+        return out;
+    }""")
+    assert len(got) == 56 * len(ceec.years())
+    for (year, key), t in ceec._load().items():
+        want = [[t.above[g + 1] + 1, t.above[g], t.total, *(ceec.convert(key, g, year, y) for y in ceec.years())]
+                for g in range(t.top + 1)]
+        assert got[f"{key}{year}"] == want, (key, year)
+
+
+def test_result_shows_where_the_combination_stands(visit):
+    import ceec
+    page = visit("/placement/?dept=001572", SCORES)
+    page.wait_for_selector(".pl-nums")
+    raw = json.loads((ROOT / "data/placement/116.json").read_text(encoding="utf-8"))["departments"]["001572"]["stages"][-1]
+    t, you = ceec.table(115, raw["subjects"]), sum(SCORES[k] for k in raw["subjects"].split("+"))
+    numbers = page.locator(".pl-nums").last.inner_text()
+    assert f"第 {t.above[you + 1] + 1:,}–{t.above[you]:,} 名" in numbers       # 你
+    assert f"第 {t.above[raw['mid']]:,} 名" in numbers                          # 預測中位
+    assert "全國前" in page.locator(".pl-hint").inner_text()
+    assert "不是這個系申請者的排名" in page.locator(".pl-stages").inner_text()
+    # 展開後可以直接看同一種組合的分布，上一頁回到原來的系組
+    page.locator("[data-pl-combo]").click()
+    until(page, "!document.querySelector('#standing').hidden")
+    assert shown(page) == ["standing"] and page.url.endswith("?dept=001572#standing")
+    assert page.locator(".rk-name").inner_text().replace("\n", "").startswith(raw["subjects"].replace("+", ""))
+    assert f"{t.above[you + 1] + 1:,}–{t.above[you]:,}" in page.locator(".rk-rank").inner_text()
+    page.go_back()
+    until(page, "!document.querySelector('#odds').hidden")
+    assert shown(page) == ["odds"] and page.locator(".pl-result.is-single").is_visible()
+
+
+def test_combination_view_picks_one_to_four_subjects(visit):
+    page = visit("/placement/#standing", {"國": 13, "英": 12, "數A": 0, "自": 11, "社": 10}, 390, 844)
+    page.wait_for_selector(".rk-now svg")
+    pick = lambda name: page.locator(".rk-pick .ss-cell").filter(has=page.locator(f"i:text-is('{name}')"))
+    pressed = lambda: page.locator('.rk-pick [aria-pressed="true"] i').all_inner_texts()
+    assert pressed() == ["國", "英", "數A", "自"]                        # 先選科目最多、最常採計的組合
+    assert pick("數B").is_disabled() and pick("數A").is_enabled()       # 沒劃不能選；0 級分是有考
+    pick("社").click()
+    assert "先取消一科" in page.locator(".rk-hint").inner_text() and len(pressed()) == 4
+    for name in ("數A", "自", "英"):
+        pick(name).click()
+    pick("國").click()                                                   # 至少留一科
+    assert pressed() == ["國"] and "13 級分" in page.locator(".rk-name").inner_text()
+    pick("社").click()
+    assert "23 級分" in page.locator(".rk-name").inner_text()
+    # 常見組合：點了換成那一種，焦點留在原處
+    row = page.locator(".rk-list button").last
+    row.focus()
+    page.keyboard.press("Enter")
+    assert row.get_attribute("aria-pressed") == "true" and page.evaluate("document.activeElement.matches('.rk-list button')")
+    assert "".join(pressed()) == row.locator("b").inner_text()
+    page.locator(".rk-now .fold summary").click()
+    mine = page.locator(".rk-scroll .is-you")
+    mine.wait_for()                                                      # 打開就捲到自己那一列
+    top, box = mine.bounding_box(), page.locator(".rk-scroll").bounding_box()
+    assert box["y"] <= top["y"] and top["y"] + top["height"] <= box["y"] + box["height"]
+    # 重新整理後還是同一種組合；級分改了，名次跟著改
+    kept = pressed()
+    page.reload()
+    page.wait_for_selector(".rk-now svg")
+    assert pressed() == kept
+    before = page.locator(".rk-rank").inner_text()
+    page.evaluate("""s => { localStorage.setItem('at.scores', JSON.stringify(s));
+        dispatchEvent(new CustomEvent('at:scores', { detail: s })); }""", {"國": 5, "英": 5, "數A": 5, "自": 5, "社": 5})
+    assert page.locator(".rk-rank").inner_text() != before
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+
+
+def test_combination_view_without_scores_or_with_one_subject(visit):
+    page = visit("/placement/#standing")
+    page.wait_for_selector("#standing .empty-state")
+    assert "先劃級分" in page.locator("#standing").inner_text()
+    page = visit("/placement/#standing", {"數B": 15})
+    page.wait_for_selector(".rk-now svg")
+    assert page.locator(".rk-rank b").inner_text().startswith("1–") and not page.locator(".rk-more").is_visible()
+
+
+def test_odds_still_work_when_ranks_fail_to_load(browser, server):
+    context = browser.new_context()
+    page = context.new_page()
+    page.route("**/ceec.json*", lambda route: route.abort())
+    page.goto(server + "/privacy/")
+    page.evaluate("s => localStorage.setItem('at.scores', JSON.stringify(s))", SCORES)
+    page.goto(server + "/placement/?dept=001572")
+    page.wait_for_selector(".pl-odds strong")
+    assert "名" not in page.locator(".pl-nums").first.inner_text() and not page.locator("[data-pl-combo]").count()
+    page.get_by_role("tab", name="科目組合位置").click()
+    assert "暫時無法載入" in page.locator("#standing").inner_text()
     context.close()

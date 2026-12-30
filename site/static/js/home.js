@@ -18,7 +18,7 @@ export function init() {
     const current = ++ticket;
     const scores = getScores();
     if (!hasScores(scores)) { out.replaceChildren(); return; }
-    if (!out.children.length) out.append(h("p", { class: "loading" }, "對照中…"));
+    if (!out.children.length) out.append(h("span", { class: "loading" }, "對照中…"));
     let data;
     try {
       data = await loadJSON("/static/data/check.json");
@@ -34,9 +34,8 @@ export function init() {
       if (v in counts) counts[v]++;
     }
     const tally = key => h("a", { class: "tally t-" + key, href: "/check/#" + key },
-      h("b", null, counts[key]), h("span", null, icon(VERDICTS[key].icon), VERDICTS[key].text));
-    out.replaceChildren(tally("above"), tally("tie"), tally("below"),
-      h("p", { class: "loading" }, "另有 ", h("a", { href: "/check/#missing" }, counts.missing + " 系缺少級分"), "，補上才能比。"));
+      icon(VERDICTS[key].icon, "ic ic-xs"), { above: "高於", tie: "同分", below: "低於" }[key], h("b", null, counts[key].toLocaleString("zh-TW")));
+    out.replaceChildren(tally("above"), tally("tie"), tally("below"));
   }
   window.addEventListener("at:scores", debounce(render, 60));
   render();

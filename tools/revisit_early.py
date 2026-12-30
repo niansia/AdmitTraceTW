@@ -199,7 +199,7 @@ def run():
             expected_order = " → ".join(map(combo_key, order or [])) or ("無" if order is not None else "")
             if code and (
                 not o
-                or expected_order != r["order"]
+                or (r["order"] and expected_order != r["order"])
                 or (o["steps"], o["check"], o["over"]) != (r["official"], r["check"], r["over"])
             ):
                 raise ValueError(f"{year} 第 {i} 列官表或分則有變更")
