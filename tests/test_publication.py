@@ -11,6 +11,27 @@ import build
 import safety
 
 
+def test_cloudflare_keeps_contact_links_without_decoding_script(tmp_path):
+    email = build.pages.CONTACT
+    footer = f'<a href="mailto:{email}">{email}</a>'
+    button = (f'<a class="btn btn-ink" href="mailto:{email}?subject=AdmitTraceTW%20%E5%8B%98%E8%AA%A4">'
+              '寫信給 Niansia</a>')
+    links = [footer, button, f'<p>{email}</p>']
+    html = '\n'.join(links + ['<p>ordinary@example.test</p>'])
+    page = tmp_path / "index.html"
+    build.write(page, html)
+    result = page.read_text(encoding="utf-8")
+    assert result.count("<!--email_off-->") == len(links)
+    for link in links:
+        assert f"<!--email_off-->{link}<!--/email_off-->" in result
+    assert result.replace("<!--email_off-->", "").replace("<!--/email_off-->", "") == html
+    contact = tmp_path / "security.txt"
+    build.write(contact, f"Contact: mailto:{email}\n")
+    assert contact.read_text(encoding="utf-8") == f"Contact: mailto:{email}\n"
+    with pytest.raises(safety.Unsafe):
+        build.write(page, f"<!--email_off-->{footer}<!--/email_off-->")
+
+
 def test_site_origin():
     assert safety.site_origin("") == ""
     assert safety.site_origin("https://WWW.Example.tw/") == "https://www.example.tw"

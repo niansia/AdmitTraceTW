@@ -18,6 +18,10 @@ from web_reports import platform, platforms
 
 SITE_NAME = "AdmitTraceTW"
 CONTACT = "niansia930202@gmail.com"
+CONTACT_LINK = f'<a href="mailto:{CONTACT}">{CONTACT}</a>'
+CONTACT_BUTTON = (f'<a class="btn btn-ink" href="mailto:{CONTACT}?subject=AdmitTraceTW%20%E5%8B%98%E8%AA%A4">'
+                  '寫信給 Niansia</a>')
+CONTACT_TEXT = f'<p>{CONTACT}</p>'
 REPO = "https://github.com/niansia/AdmitTraceTW"
 AUTHOR = {"@type": "Person", "@id": "https://niansia.com/#me", "name": "Niansia", "url": "https://niansia.com/"}
 LICENSE_URL = "https://creativecommons.org/licenses/by-nc/4.0/"
@@ -268,7 +272,7 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
       <a href="/report/">聯絡與勘誤</a>
     </nav>
     <div class="footer-contact">
-      <a href="mailto:{CONTACT}">{CONTACT}</a>
+      {CONTACT_LINK}
       <a href="https://github.com/niansia" rel="author">GitHub @niansia</a>
       <span>若這個專案對你有幫助，歡迎到 <a href="{REPO}">AdmitTraceTW 按 ★ Star</a>（目前為私人專案）。</span>
     </div>
@@ -1641,8 +1645,8 @@ def report_page(ctx):
 <div class="prose">
 <section>{q_head(1, "回報資料問題")}<div class="sheet">
   <p>請附上頁面連結、學年度、校名與系組、需要更正的項目。若有公開的校系分則或公告，也請附上連結。</p>
-  <p><a class="btn btn-ink" href="mailto:{CONTACT}?subject=AdmitTraceTW%20%E5%8B%98%E8%AA%A4">寫信給 Niansia</a></p>
-  <p>{CONTACT}</p>
+  <p>{CONTACT_BUTTON}</p>
+  {CONTACT_TEXT}
   <p class="note">寄信時對方會看見寄件地址。請勿寄送身分證字號、准考證號碼、登入資料或未遮蔽個資的截圖。超篩填寫請先看<a href="/submit/">備註範例與開放時間</a>。</p>
 </div></section>
 <section>{q_head(2, "參與專案")}<div class="sheet">

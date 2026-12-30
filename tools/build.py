@@ -46,6 +46,11 @@ from web_reports import merge as merge_web, platforms
 
 def write(path, text):
     safety.check(path.name, text, pages.THEME_SCRIPT)
+    if path.suffix == ".html":
+        # 嚴格的 Trusted Types 政策下，Cloudflare 的信箱解碼程式無法還原連結。
+        # 先完整檢查原始 HTML，再只替站方的固定公開信箱加上官方指定的標記。
+        for fragment in (pages.CONTACT_LINK, pages.CONTACT_BUTTON, pages.CONTACT_TEXT):
+            text = text.replace(fragment, f"<!--email_off-->{fragment}<!--/email_off-->")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 
