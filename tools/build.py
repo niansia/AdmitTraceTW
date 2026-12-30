@@ -42,6 +42,7 @@ from cumulative import build_cumulative
 from intro.index import build as build_intro
 from intro.page import load as load_intro
 from placement_data import build_placement
+from plan_data import build_plan
 from submission import OPENS, YEAR, active_index
 from web_reports import merge as merge_web, platforms
 
@@ -336,6 +337,7 @@ def main():
         urls += interviews.build(ctx, bank, write, DIST)
     if placement:
         dump_json(DIST / "static/data/placement.json", placement_payload(placement))
+        dump_json(DIST / "static/data/second-stage.json", build_plan(placement))
         dump_json(DIST / "static/data/ceec.json", build_cumulative())
         write(DIST / "placement/index.html", pages.placement_page(ctx, placement))
         urls.append("/placement/")

@@ -195,7 +195,8 @@ THEME_SCRIPT = (f'if(Date.now()>={int(OPENS.timestamp() * 1000)})document.docume
 
 
 # 只有這幾頁需要的樣式
-STYLES = {"submit": ("submit",), "flag": ("submit",), "interviews": ("interviews",), "board": ("board",), "admin": ("board", "admin")}
+STYLES = {"submit": ("submit",), "flag": ("submit",), "interviews": ("interviews",), "board": ("board",),
+          "admin": ("board", "admin"), "placement": ("plan",)}
 
 
 def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=None, full_title=False, index=True):
@@ -1493,7 +1494,7 @@ def placement_page(ctx, data):
   </div>
   <div class="pl-bands" role="group" aria-label="依預測等級篩選" data-pl-bands hidden>{band_tabs}</div>
   <div class="pl-applied"><div class="chips" data-pl-chips hidden></div><button type="button" class="link-btn" data-pl-reset hidden>清除全部</button>
-    <button type="button" class="pocket-tab" data-pl-pocket aria-pressed="false" hidden></button><button type="button" class="link-btn" data-pl-pocket-clear hidden>清空名單</button></div>
+    <button type="button" class="pocket-tab" data-pl-pocket aria-pressed="false" hidden></button><a class="pn-jump" data-pl-plan hidden href="#plan">排六志願</a><button type="button" class="link-btn" data-pl-pocket-clear hidden>清空名單</button></div>
 </fieldset>
 <div class="list-bar"><div class="pl-status" data-pl-status role="status">正在載入落點資料…</div>
   <label class="quiet-select pl-sort"><select data-pl-sort aria-label="排序" disabled>
@@ -1521,9 +1522,10 @@ def placement_page(ctx, data):
   <div class="pl-focus" data-pl-focus role="group" aria-label="目前只看一個系組" hidden></div>
   <aside class="check-card" id="scores">{omr_scorecard(sub=f"{scale} 年刻度")}</aside>
   <section class="check-results" id="matches" aria-label="{year} 學年度校系落點">
-    {folio("落點分析內容", [("odds", "校系落點", 0), ("standing", "科目組合位置", 0)])}
+    {folio("落點分析內容", [("odds", "校系落點", 0), ("standing", "科目組合位置", 0), ("plan", "六志願", 0)])}
     {folio_page("odds", listing, first=True)}
     {folio_page("standing", position)}
+    {folio_page("plan", '<div data-plan><p class="note">正在整理口袋名單…</p></div>')}
     <noscript><p class="sheet">需啟用 JavaScript，才能在這台裝置計算落點。</p></noscript>
   </section>
 </div>
@@ -1783,6 +1785,7 @@ def privacy_page(ctx):
   <dl class="keep-list">
     <div><dt>學測級分</dt><dd>各頁共用，不必重填。</dd><dd><b>清除</b>到<a href="/check/">劃卡試算</a>或任何一張答案卡按「清除」。</dd></div>
     <div><dt>口袋名單</dt><dd>記住你在校系頁和落點分析收藏的系組。</dd><dd><b>清除</b>打開<a href="/placement/?list=pocket">口袋名單</a>，按「清空名單」。留在當頁可復原，重新整理後即無法復原。</dd></div>
+    <div><dt>六志願</dt><dd>這台裝置只記住挑選的校系代碼與順序。匯出的志願表含一階預估，請妥善保管。</dd><dd><b>清除</b>在<a href="/placement/#plan">六志願</a>逐一移出。清空口袋名單會同步移出有落點的志願，僅有二階分則的志願會保留。已下載的檔案請另行刪除。</dd></div>
     <div><dt>最近看過的校系</dt><dd>搜尋時快速回到看過的系。</dd><dd><b>清除</b>點開搜尋框，按「清除紀錄」。</dd></div>
 {BOARD_KEPT if online else ""}    <div><dt>深淺色</dt><dd>記住你選的淺色或深色。</dd><dd><b>清除</b>右上角的配色改回「自動」。</dd></div>
     <div><dt>看過落點說明</dt><dd>記住你看過落點分析的說明，下次不再自動跳出。</dd><dd><b>清除</b>清除瀏覽器的網站資料。</dd></div>

@@ -6,6 +6,7 @@ import { initScoreCard } from "./scores.js";
 import { evaluatePlacement, bandIndex } from "./placement.js";
 import { loadIntro, introLine } from "./intro.js";
 import { initStanding } from "./standing.js";
+import { initPlanner } from "./plan.js";
 import { rankTable, standing, share, people, places } from "./cumulative.js";
 import { getPocket, clearPocket, restorePocket, pocketButton } from "./pocket.js";
 import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
@@ -72,7 +73,7 @@ function notices(dept) {
     dept.incomplete && ["有一關缺資料", "有一關資料不完整，未計入。"],
     dept.other?.length && ["另有" + (dept.other.some(o => o.startsWith("術科")) ? "術科" : " APCS ") + "關卡",
       "另有 " + dept.other.join("、") + " 等關卡未計入。"],
-    dept.setting_year && ["沿用 " + dept.setting_year + " 年設定", "沿用 " + dept.setting_year + " 年名額與倍率，還沒有今年的資料。"],
+    dept.setting_year && ["沿用 " + dept.setting_year + " 年設定", "一階預估沿用 " + dept.setting_year + " 年名額與倍率。"],
     dept.changed === "mult" && ["倍率有改", "今年倍率有改，和過去的門檻不能直接比。"],
     dept.changed === "subjects" && ["採計科目有改", "今年採計科目有改，和過去的門檻不能直接比。"],
     dept.new && ["新設或改組", "今年新設、改名或重新分組，沒有可直接對照的歷年門檻。"],
@@ -197,7 +198,8 @@ function detail({ dept, ev }, data, single) {
     band ? h("p", { class: "pl-facts" }, partial ? "學測關卡合併機率 " : "合併機率 ", h("b", null, percent(ev.probability)),
       "，屬於「" + band.name + "」。拿過去的級分分布回測，同一級的實際過關率是 ", h("b", null, (band.passed * 100).toFixed(2) + "%"),
       "。這是第一階段達標機率，不是錄取機率。") : null,
-    stageList(dept, ev, data), checkDetails(dept, getScores()), overBlock(dept, ev), links(dept, ev, data, single));
+    stageList(dept, ev, data), checkDetails(dept, getScores()), overBlock(dept, ev),
+    data.planner.entry(dept), links(dept, ev, data, single));
 }
 
 /** 清單的一列：系名、機率、最弱的一關。其他都點開再看；預測的限制只留最重要的一個標籤。 */
@@ -363,6 +365,7 @@ function bind(data) {
     pocketTab.hidden = !n && !pocketOnly;
     pocketTab.replaceChildren("口袋名單", h("b", null, n));
     pocketTab.setAttribute("aria-pressed", String(pocketOnly));
+    get("plan").hidden = !pocketOnly;
     clearButton.hidden = !pocketOnly || (!list.length && !cleared.length);
     clearButton.textContent = cleared.length ? "復原清空" : "清空名單";
   }
@@ -500,6 +503,7 @@ function bind(data) {
   function compute() {
     const scores = getScores();
     evaluated = rows.map(row => ({ dept: row, ev: evaluatePlacement(row, scores, data.rho) }));
+    data.planner.update(evaluated);
     render();
   }
 
@@ -567,12 +571,13 @@ function bind(data) {
     renderLive();
   }, { rootMargin: "0px 0px -180px 0px" }).observe(top);
 
+  data.planner = initPlanner(data, outcome, notices);
   read();
   layout.classList.remove("is-loading");
   compute();
   if (returning()) restoreScroll();
   // 從校系頁點進來：窄螢幕直接帶到級分和該系結果，不必先捲過說明
-  else if (dept && matchMedia("(max-width: 959px)").matches) layout.scrollIntoView();
+  else if (dept && !location.hash && matchMedia("(max-width: 959px)").matches) layout.scrollIntoView();
   keepScroll();
 }
 

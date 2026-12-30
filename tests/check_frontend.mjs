@@ -5,6 +5,7 @@ import { test } from "node:test";
 import "./check_submit.mjs";
 import "./check_worker.mjs";
 import "./check_cumulative.mjs";
+import "./check_plan.mjs";
 
 const script = name => readFile(new URL("../site/static/js/" + name, import.meta.url), "utf8");
 const asModule = code => "data:text/javascript;base64," + Buffer.from(code).toString("base64");
