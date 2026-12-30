@@ -276,7 +276,7 @@ function original(r) {
   box.ontoggle = () => {
     if (box.open && !img.src) {
       pane.append(img);
-      img.src = "../../official_raw/" + r.year + "/" + encodeURIComponent(r.image);
+      img.src = "../../official_raw/" + encodeURIComponent(r.year) + "/" + encodeURIComponent(r.image);
     }
   };
   return box;

@@ -1,0 +1,17 @@
+# 每月檢查一次相依套件，有新版就開 PR。合併仍由 @niansia 決定。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /worker
+    schedule:
+      interval: monthly
+    groups:
+      worker:
+        patterns: ["*"]

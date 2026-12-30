@@ -166,7 +166,13 @@ $env:SITE_URL = "https://admittracetw.com"; $env:SUBMIT_SITEKEY = "<網站金鑰
    starts_with(http.request.uri.path, "/api/") and ip.src.country ne "TW"
    ```
 
-兩條都沒有在真的 Cloudflare 帳號試過。存檔時如果顯示方案不支援，第一條可以略過，Worker 會再檢查一次。
+3. 暫停造訪計數，**先建好但不要開**。計數和收件端共用同一個帳號的每日額度，被灌的時候要能單獨關掉：
+
+   ```
+   http.request.uri.path eq "/api/visits"
+   ```
+
+三條都沒有在真的 Cloudflare 帳號試過。存檔時如果顯示方案不支援，第一條可以略過，Worker 會再檢查一次。
 
 **花費上限**（付費方案）。Billing → [Spend Management](https://developers.cloudflare.com/billing/manage/spend-management/) → Workers，填每月願意付的上限，例如 20 美元。
 
@@ -203,6 +209,7 @@ python tools/online_submissions.py status
 |---|---|
 | 清單讀不到或很慢，流量暴增 | 打開「只留臺灣」那條規則。國外的考生會暫時看不到即時回報 |
 | 流量來自臺灣，或連靜態頁都很慢 | 打開 [Under Attack Mode](https://developers.cloudflare.com/fundamentals/reference/under-attack-mode/)。每個人進站會先等幾秒驗證，也會多一個必要的 cookie，結束後記得關 |
+| 造訪次數突然暴增，或免費額度被 `/api/visits` 用掉 | 打開「暫停造訪計數」那條規則。頁尾的次數會消失，其他功能照常 |
 | 留言板被洗版 | `BOARD_LIMIT` 改 `"0"` 後 `npm run deploy`，原有的留言照樣看得到，再到後台隱藏 |
 | 假回報變多 | 在 Turnstile 把模式改嚴，用 `sweep` 移除低於最低級分的。真的停不下來才把 `DAILY_LIMIT` 改 `"0"` |
 | 顯示「今天的收件數已滿」，但都是真的考生 | 調高 `DAILY_LIMIT` 後部署 |

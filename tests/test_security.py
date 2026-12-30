@@ -46,6 +46,7 @@ OPEN_DAY = "2027-04-01T10:00:00+08:00"
     '<meta http-equiv="refresh" content="0;url=https://evil.test/">',
     '<link rel="stylesheet" href="https://evil.test/a.css">',
     '<p title="沒關好>字</p>', "<!-- 註解 -->",
+    '<script type="application/json" id="dept-data">{}</script x><script>alert(1)</script>',
 ])
 def test_build_stops_on_unsafe_markup(bad):
     with pytest.raises((safety.Unsafe, json.JSONDecodeError)):
