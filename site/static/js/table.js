@@ -2,14 +2,17 @@ import { h, normalizeText, matches, getScores, hasScores, loadJSON, deptVerdict,
 import { scoreStrip } from "./scores.js";
 import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
 
-// 排序方式只從這張表挑，選單的值就算被改過也不會叫到別的東西
-const ORDERS = new Map([
-  ["ps", (a, b) => b.dataset.ps - a.dataset.ps],
-  ["ps-asc", (a, b) => (a.dataset.ps < 0) - (b.dataset.ps < 0) || a.dataset.ps - b.dataset.ps],
-  ["n", (a, b) => b.dataset.n - a.dataset.n],
-  ["name", (a, b) => a.dataset.name.localeCompare(b.dataset.name, "zh-Hant")],
-  ["me", (a, b) => (a.dataset.gap ?? 999) - (b.dataset.gap ?? 999)],
-]);
+/** 兩列的先後。不認得的排序方式維持原本順序。 */
+function inOrder(by, a, b) {
+  switch (by) {
+    case "ps": return b.dataset.ps - a.dataset.ps;
+    case "ps-asc": return (a.dataset.ps < 0) - (b.dataset.ps < 0) || a.dataset.ps - b.dataset.ps;
+    case "n": return b.dataset.n - a.dataset.n;
+    case "name": return a.dataset.name.localeCompare(b.dataset.name, "zh-Hant");
+    case "me": return (a.dataset.gap ?? 999) - (b.dataset.gap ?? 999);
+    default: return 0;
+  }
+}
 
 export function init() {
   const tbody = document.querySelector("[data-sortable] tbody");
@@ -40,9 +43,8 @@ export function init() {
   function apply() {
     const q = normalizeText(filter.value);
     const by = sort.value;
-    const cmp = ORDERS.get(by);
-    if (lastSort !== by && typeof cmp === "function") {
-      rows.sort((a, b) => cmp(a.el, b.el));
+    if (lastSort !== by) {
+      rows.sort((a, b) => inOrder(by, a.el, b.el));
       tbody.replaceChildren(...rows.map(r => r.el));
       lastSort = by;
     }
