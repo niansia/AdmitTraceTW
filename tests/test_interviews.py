@@ -35,6 +35,30 @@ def test_department_match_requires_school_and_full_name(tmp_path):
         interviews.prepare(depts, path)
 
 
+def test_unmatched_archives_cannot_be_published(tmp_path):
+    source = tmp_path / "archive.jsonl"
+    book = dict(example(), scope="archive")
+    source.write_text(json.dumps(book), encoding="utf-8")
+    # 同名也不能取代人工核定的歷屆題本對應。
+    with pytest.raises(ValueError, match="無法確認對應校系"):
+        interviews.prepare({"1": {"school": "甲大學", "name": "化學系"}}, source)
+
+
+def test_archive_list_and_verified_groups_match():
+    path = interviews.DATA / "interviews"
+    books = [json.loads(line) for line in (path / "bank.jsonl").read_text(encoding="utf-8").splitlines()]
+    mappings = json.loads((path / "history.json").read_text(encoding="utf-8"))
+    verified = {(s, n): (school, names) for s, n, school, names in mappings}
+    assert {(b["school"], b["department"]) for b in books if b["scope"] == "archive"} == set(verified)
+    assert verified["國立臺灣大學", "生物產業機電工程學系"] == ("國立臺灣大學", ["生物機電工程學系"])
+    assert verified["國立臺灣師範大學", "應用華語文學系"] == (
+        "國立臺灣師範大學", ["華語文教學系應用華語文學組"])
+    for book in books:
+        if book["scope"] == "common":
+            assert not book["school"]
+            assert all(s["year"] == 0 and s["kind"] == "跨校練習" for s in book["sets"])
+
+
 def test_only_grouped_names_have_a_shared_department():
     assert interviews.ungrouped("政治學系公共行政組") == "政治學系"
     assert interviews.ungrouped("資訊工程學系(APCS組)") == "資訊工程學系"
@@ -78,6 +102,12 @@ def test_years_and_unattributed_rows():
 
     assert ("", "土木系", 0) in lookup("肥皂泡內部和外部的壓力哪一個比較大？")
     assert ("國立交通大學", "土木工程系", 0) not in lookup("肥皂泡內部和外部的壓力哪一個比較大？")
-    assert ("國立嘉義大學", "農場管理", 113) in lookup("未來要怎麼規劃自家的農場？")
+    # 進修學程沒有對應的一般申請入學頁，整份題本不公開，也不改掛其他系。
+    assert not lookup("未來要怎麼規劃自家的農場？")
+    assert ("國立嘉義大學", "生化科技學系", 113) in lookup("請簡單介紹自己和選擇本系的動機。")
     assert ("中原大學", "土木工程學系", 108) in lookup("怎麼對土木有興趣？")
     assert ("義守大學", "電機工程學系", 0) in lookup("若 log(x) = 5.2，log(1/x) 等於多少？")
+    assert ("東海大學", "國經(英文專班)", 103) in lookup("你怎麼看臺灣未來的經濟發展？")
+    assert ("東海大學", "行政管理暨政策學系", 103) in lookup("在這麼多申請者中，你認為我們為什麼應該選你進入本系？")
+    assert ("", "醫學影像與放射科學", 0) in lookup("請簡單介紹 X 光。")
+    assert ("", "數學推理與自然現象", 0) in lookup("大小兩個肥皂泡，哪一個內部壓力較大？")

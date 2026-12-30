@@ -5,6 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        這份表單會公開。涉及資安或個資，請改用[私下回報管道](https://github.com/niansia/AdmitTraceTW/security/policy)。
         請使用虛構的測試資料。不要貼准考證號、個人成績、學校帳號、查詢結果截圖或含私人參數的網址。
         若問題出在資料本身，請改用「公開資料勘誤」。
   - type: input

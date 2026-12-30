@@ -11,7 +11,7 @@ from common import DATA, GROUP_SLUG
 from pages import SCHOOL_SHORT, esc, fmt_int, icon, layout, short_name
 
 ROOT = "/interviews/"
-SCOPE = {"exact": "校系題目", "base": "本系共用", "archive": "原名紀錄",
+SCOPE = {"exact": "校系題目", "base": "本系共用", "archive": "歷屆題本",
          "common": "跨校練習", "mock": "模擬題"}
 SCHOOL_KINDS = {"面試", "筆試", "術科", "參考題"}
 # 原始工作表校名留白，整本改列跨校練習。保留先前分享的網址，避免誤指校系。
@@ -108,7 +108,7 @@ def prepare(depts, source=DATA / "interviews/bank.jsonl", history=None):
         key = school, dept
         matches = (exact[key] if scope == "exact" else bases[key] if scope == "base"
                    else reviewed.pop(key, []) if scope == "archive" else [])
-        if scope == "exact" and len(matches) != 1 or scope == "base" and not matches:
+        if (scope == "exact" and len(matches) != 1) or (school and not matches):
             raise ValueError(f"題庫無法確認對應校系：{school} {dept}")
         # 以名稱決定網址。不同年份的校系代碼可能已經換系。
         slug = hashlib.sha256(f"{school}\n{dept}".encode()).hexdigest()[:12]
@@ -154,8 +154,7 @@ def book_row(b):
     year = max(s["year"] for s in b["sets"])
     tag = SCOPE[b["scope"]] if b["scope"] != "exact" else ""
     related = {}
-    if b["scope"] == "archive" and b["matches"]:
-        tag = "歷屆題本"
+    if b["scope"] == "archive":
         target = b["matches"][0]["school"]
         short = SCHOOL_SHORT.get(target, target.removeprefix("國立").removesuffix("大學"))
         related = {"school": target, "short": short, "names": [d["name"] for d in b["matches"]],
@@ -201,7 +200,7 @@ def index(ctx, books):
     <button class="btn btn-ghost" data-prev>上一頁</button><span data-page-no></span><button class="btn btn-ghost" data-next>下一頁</button>
   </nav>
   <details class="fold iv-help"><summary>校系名稱、年份和題數怎麼看？</summary>
-    <p>「本系共用」是未標分組的紀錄。「歷屆題本」沿用當時的校系名或簡稱，可用對應的站內校系查找。「原名紀錄」尚無法確認對應的系組。</p>
+    <p>「本系共用」是未標分組的紀錄。「歷屆題本」沿用當時的校系名或簡稱，可用對應的站內校系查找。未指定校系的練習題請到「跨校與模擬題」。</p>
     <p>無法確認學年的題目列為「歷屆題目」，仍可逐題練習。</p>
     <p>清單標出可確認的最近年份。相同題型的重複題幹在同一本內只列一次，優先保留能確認的較新年份。不同校系問過相同問題時各自保留。</p>
     <p>校系題數包含面試、筆試、術科和參考題。跨校練習與本站自編的模擬題另外列出。歷年題意經整理，當年的時事和甄試方式可能已改變，請以當年度簡章為準。</p>
@@ -217,7 +216,7 @@ def detail(ctx, b, practice, shared):
     scope, g, school, name = (b[k] for k in ("scope", "group", "school", "department"))
     subtitle = {"exact": "依過往題意整理，實際甄試方式請以當年簡章為準。",
                 "base": "紀錄未標明組別，僅供同系各組練習。",
-                "archive": "保留原校系名或簡稱，尚未對應本站系組。校名或招生方式可能已改變。",
+                "archive": "保留原紀錄的校系名稱。歷年分組與甄試方式可能不同，請以當年度簡章為準。",
                 "common": "跨校整理的練習題，未指定學校。",
                 "mock": "本站自編練習，與各校歷屆試題分開收錄。"}[scope]
     kinds = list(dict.fromkeys(s["kind"] for s in b["sets"]))
@@ -239,9 +238,7 @@ def detail(ctx, b, practice, shared):
     links = []
     related = ""
     badge = SCOPE[scope]
-    if scope == "archive" and b["matches"]:
-        badge = "歷屆題本"
-        subtitle = "保留原紀錄的校系名稱。歷年分組與甄試方式可能不同，請以當年度簡章為準。"
+    if scope == "archive":
         targets = "".join(f'<a href="/d/{esc(d["code"])}/">{esc(d["name"])}</a>' for d in b["matches"])
         heading = esc(b["matches"][0]["school"]) + " · 對應校系"
         related = (f'<details class="iv-related fold"{" open" if len(b["matches"]) == 1 else ""}>'

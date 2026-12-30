@@ -26,6 +26,7 @@ Thumbs.db
 # Cloudflare
 .wrangler/
 .dev.vars*
+node_modules/
 # 金鑰與環境變數，一律放 GitHub Secrets 或 wrangler secret
 .env*
 *.pem

@@ -5,6 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        發現個人資料外洩，請走[私下回報管道](https://github.com/niansia/AdmitTraceTW/security/policy)，不要在這裡轉貼。
         這裡只處理能用公開來源查證的差異。請勿貼學生原始回報、成績單、私人試算表或回報檔。
         甄選會一覽表的星號表示執行過超篩，無法由星號推得超篩級分。
   - type: input

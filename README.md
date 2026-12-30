@@ -7,7 +7,7 @@
 
 **AdmitTraceTW** 整理大學申請入學第一階段的歷年篩選結果：每個校系各關倍率要幾級分，最後一關同分時，超額篩選（超篩）又比到幾級分。給準備申請入學的高中生，也給一起看資料的家長與老師。免費，永遠沒有廣告。
 
-網站尚未公開上線，這個 repo 目前是私人專案。
+網站使用 [admittracetw.com](https://admittracetw.com/)，目前程式碼倉庫仍為私人專案。
 
 <table>
   <tr>
@@ -84,7 +84,7 @@
 - **只公開彙整結果。** 個人成績分布要通過、未通過各至少 3 筆才顯示。原始問卷和逐筆判讀不放進這個 repo，留言去識別後才刊登。
 - **回報不會自動送出。** 超篩回報只在瀏覽器產生檔案，收到後由人工核對。
 
-發現資安或個資問題，請直接寄信到 [niansia930202@gmail.com](mailto:niansia930202@gmail.com)，不要貼在 Issue。
+發現資安或個資問題，請照 [SECURITY.md](SECURITY.md) 私下回報，不要貼在 Issue。
 
 ## 四、在自己的電腦上執行
 
@@ -127,7 +127,9 @@ node tests/check_frontend.mjs
 <details>
 <summary><b>部署</b></summary>
 
-只需要部署 `dist/`，裡面的 `_headers` 是 Cloudflare Pages 的安全性與快取標頭。先設定環境變數 `SITE_URL`（例如 `https://example.tw`）再建置，才會產生 canonical、分享圖網址與 sitemap，並檢查歷年公開核對檔是否齊備。
+綁定網域或開放 GitHub 前，請依[上線檢查清單](docs/go-live.md)核對發布歷史、分支保護、預覽權限與正式站設定。這個版本只產生靜態網站，回報檔由使用者自行下載。
+
+只需要部署 `dist/`，裡面的 `_headers` 是 Cloudflare Pages 的安全性與快取標頭。先設定環境變數 `SITE_URL`（正式站為 `https://admittracetw.com`）再建置，才會產生 canonical、分享圖網址與 sitemap，並檢查歷年公開核對檔是否齊備。
 
 </details>
 

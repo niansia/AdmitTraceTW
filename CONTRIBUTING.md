@@ -8,6 +8,8 @@
 
 不要將成績單、甄選結果截圖、原始問卷、回報檔、私人試算表或任何可識別個人的內容放進 Issue、PR、提交紀錄及測試輸出。請用合成資料重現。學生超篩回報的審查方式見[資料說明](data/README.md)。
 
+發現可以被利用的漏洞，或看到外洩的個資與金鑰，請照 [SECURITY.md](SECURITY.md) 私下回報，不要開公開的 Issue。
+
 ## 準備 PR
 
 從最新的 `main` 開分支，集中處理一項問題，附上能驗證修正的測試。遵循現有程式與繁體中文用語。資料變更請區分甄選會公布的倍率最低級分、校系分則的超篩順序和學生回報的分界。先檢查同名異組與跨年換碼，再核對網站、下載表與試算是否一致。
@@ -24,6 +26,7 @@ python -m playwright install chromium
 python tools/build.py
 python -m pytest -p no:cacheprovider -q -rs tests
 node tests/check_frontend.mjs
+python tools/check_public.py
 ```
 
 `check_frontend.mjs` 也會執行回報表單測試。若只驗證該表單，可執行 `node tests/check_submit.mjs`。沒有原圖時，原圖比對測試會跳過。缺少 Playwright 或 Chromium 時，瀏覽器操作測試也會跳過。請在 PR 描述中列出實測範圍、跳過的檢查與原因。

@@ -54,14 +54,18 @@ def dump_json(path, obj):
     write(path, json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
 
 
-def copy_static():
+def copy_static(assets=None):
     src = SITE / "static"
     dst = DIST / "static"
-    shutil.copytree(src, dst, dirs_exist_ok=True)
+    if assets is None:
+        assets = safety.public_assets(src)
     h = hashlib.sha1()
-    for p in sorted(src.rglob("*")):
-        if p.is_file():
-            h.update(p.read_bytes())
+    for p in assets:
+        target = dst / p.relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        content = p.read_bytes()
+        target.write_bytes(content)
+        h.update(content)
     return h.hexdigest()[:10]
 
 
@@ -238,13 +242,15 @@ def placement_links(placement, submit=None):
 
 def main():
     t0 = time.time()
+    site_url = safety.site_origin(os.environ.get("SITE_URL", ""))
     model = build_model()
-    if os.environ.get("SITE_URL") and (model["demo"] or not set(YEARS).issubset(model.get("audit", {}))):
+    if site_url and (model["demo"] or not set(YEARS).issubset(model.get("audit", {}))):
         raise ValueError("正式建置需要完整的歷年核對檔，請檢查 data/reports/published/")
     if not model["demo"]:
         merge_web(model)   # 公開文章講到的超篩級分，核對後才補上
     placement = build_placement(model) if not model["demo"] and model.get("audit") else None
     bank = interviews.prepare(model["depts"]) if not model["demo"] else None
+    assets = safety.public_assets(SITE / "static")
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
@@ -252,8 +258,8 @@ def main():
     submit = active_index(model) if ready else None
     ctx = {
         "demo": model["demo"],
-        "site_url": os.environ.get("SITE_URL", "").rstrip("/"),
-        "asset_version": copy_static(),
+        "site_url": site_url,
+        "asset_version": copy_static(assets),
         "has_placement": placement is not None,
         "interviews": bank[1] if bank else {},
         "placement": placement_links(placement, submit) if placement else None,

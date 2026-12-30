@@ -2,6 +2,10 @@ name: 功能建議
 description: 說明想改進的查詢、比較或操作流程
 title: "[建議] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        這份建議會公開。請用虛構資料說明，勿附上成績單或可辨識身分的截圖。資安與個資問題請[私下回報](https://github.com/niansia/AdmitTraceTW/security/policy)。
   - type: textarea
     id: problem
     attributes:

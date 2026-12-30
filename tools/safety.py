@@ -8,7 +8,9 @@ from __future__ import annotations
 import csv
 import json
 import re
+import stat
 from html import unescape
+from pathlib import Path
 
 DATA_TYPES = {' type="application/ld+json"', ' type="application/json" id="dept-data"', ' type="application/json" id="iv-index"'}
 APP = re.compile(r' type="module" src="/static/js/app\.js\?v=[0-9a-f]+"')
@@ -24,6 +26,48 @@ RISKY = re.compile(r'"\s*(?:javascript|vbscript|data)\s*:', re.I)
 
 class Unsafe(ValueError):
     pass
+
+
+def site_origin(value: str) -> str:
+    """正式網址只接受一個 HTTPS 網域。空字串沿用本機建置。"""
+    if not value:
+        return ""
+    error = Unsafe("SITE_URL 請填 https:// 開頭的正式網域，不含帳號、路徑、連接埠或查詢參數")
+    match = re.fullmatch(r"https://([^/]+)/?", value, flags=re.I | re.ASCII)
+    if not match or any(c.isspace() or not c.isprintable() for c in value):
+        raise error
+    try:
+        host = match[1].encode("idna").decode("ascii").lower()
+    except UnicodeError:
+        raise error from None
+    labels = host.split(".")
+    if (len(host) > 253 or len(labels) < 2 or labels[-1].isdigit()
+            or not all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels)):
+        raise error
+    return "https://" + host
+
+
+def public_assets(root: Path):
+    """只複製網站用的直接子檔案，不走符號連結或 Windows 目錄接合點。"""
+    kinds = {"css": {".css"}, "js": {".js"}, "img": {".svg", ".png", ".ico"}}
+
+    def check_path(path):
+        info = path.lstat()
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise Unsafe("靜態資源不可使用連結或目錄接合點")
+        return info.st_mode
+
+    check_path(root)
+    assets = []
+    for folder in sorted(root.iterdir()):
+        if folder.name not in kinds or not stat.S_ISDIR(check_path(folder)):
+            raise Unsafe("site/static 只能放 css、js 和 img 資源目錄")
+        for path in sorted(folder.iterdir()):
+            if (not stat.S_ISREG(check_path(path)) or path.name.startswith(".")
+                    or path.suffix not in kinds[folder.name]):
+                raise Unsafe("靜態資源格式不符，請移出私人檔案或確認公開格式")
+            assets.append(path)
+    return assets
 
 
 def check_script(name, attrs, code, theme):
