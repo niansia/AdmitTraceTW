@@ -166,10 +166,14 @@ def validate(raw, indices, *, now=None):
     if not index or index["year"] != record["year"]:
         raise ValueError("尚未開放該學年度")
     row = index["rows"].get(record["key"])
-    if index.get("provisional"):
-        if not row and not re.fullmatch(r"[0-9]{6}", record["key"]):
+    if not record["step"]:
+        # 放榜當天下載的暫存檔可能在官表上線後才交到管理者手中。
+        # 僅收進待審，仍須由 inspect_candidate 唯一比對校系、項次與分數。
+        if not re.fullmatch(r"[0-9]{6}", record["key"]):
             raise ValueError("請核對當年六碼代碼")
         return record
+    if index.get("provisional"):
+        raise ValueError("當年官表尚未核對，項次必須留待覆核")
     if row is None:
         raise ValueError("查無該年度校系或分列")
     for step, subjects, values in row["items"]:

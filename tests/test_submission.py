@@ -78,7 +78,7 @@ def test_years_and_key_mapping(site):
         {"year": 115.0},
         {"key": "001082"},
         {"key": "001082-女"},
-        {"step": 0},
+        {"step": 0, "key": "001082-女"},
         {"step": True},
         {"step": 2},
         {"step": 5},
@@ -122,9 +122,36 @@ def test_opening_and_closed_years(site):
     with pytest.raises(ValueError, match="期間"):
         validate(payload(step=0), indices, now=OPENS - timedelta(microseconds=1))
     assert validate(payload(step=0), indices, now=OPENS)["year"] == YEAR
-    for fields in ({"key": "abc"}, {"subjects": "國+國"}, {"value": 46}, {"step": -1}):
+    for fields in (
+        {"key": "abc"},
+        {"subjects": "國+國"},
+        {"value": 46},
+        {"step": -1},
+        {"step": 1},
+    ):
         with pytest.raises(ValueError):
-            validate(payload(**fields), indices, now=OPENS)
+            validate(payload(**({"step": 0} | fields)), indices, now=OPENS)
+
+
+def test_first_day_download_can_arrive_after_official_index(site, tmp_path):
+    model, old = site
+    indices = {YEAR: old[115] | {"year": YEAR}}
+    db = connect(tmp_path / "delayed.sqlite3")
+    try:
+        for i, fields in enumerate(({"key": "001082"}, {"value": 22}), 1):
+            raw = payload(step=0, receipt=str(i) * 32, **fields)
+            assert enqueue(db, indices, raw, now=OPENS) == "待審"
+            with pytest.raises(ValueError, match="官表或分則"):
+                decide(db, i, "checked", model, indices)
+        assert enqueue(db, indices, payload(step=0), now=OPENS) == "待審"
+        assert (
+            db.execute(
+                "SELECT count(*) FROM candidates WHERE state='pending'"
+            ).fetchone()[0]
+            == 3
+        )
+    finally:
+        db.close()
 
 
 def test_queue_is_per_submission_not_per_score_or_department(site, tmp_path):

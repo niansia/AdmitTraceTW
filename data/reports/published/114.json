@@ -1,11 +1,11 @@
 {
  "year": 114,
- "source": "dd3c08e335fb1ca99243b62452764b3d894f55cf6d889e5076f654aa511e3470",
+ "source": "98536f2fa5e2b186a64d8c24230d5d4f8e0c92a3f3116e0d57396bb6cb32a578",
  "audit": {
   "total": 2050,
   "matched": 1997,
   "compared": 1971,
-  "with_order": 1040,
+  "with_order": 1047,
   "prior": 0,
   "advice": 379,
   "review": 144,
@@ -6475,8 +6475,8 @@
   "027252": {
    "stages": [
     {
-     "stage": "over",
-     "step": null,
+     "stage": "over1",
+     "step": 1,
      "subj": [
       "國",
       "英",
@@ -6485,7 +6485,7 @@
      "value": 35,
      "n": 4,
      "agree": 1.0,
-     "label": "reported",
+     "label": "confirmed",
      "mult": null
     }
    ],

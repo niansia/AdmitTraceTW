@@ -1,6 +1,6 @@
 {
  "year": 115,
- "source": "70489064e8d5c71475e9f2688f48fc015f43ad430edf40300ca19cf5956a542f",
+ "source": "1a7dc4d997a4c4717c5c35d5fac4092629b423c6f07b98fcf7838ee754cf64fc",
  "audit": {
   "total": 2386,
   "matched": 2346,
@@ -8,9 +8,9 @@
   "with_order": 2324,
   "prior": 393,
   "advice": 411,
-  "review": 209,
-  "accepted": 1870,
-  "excluded": 66,
+  "review": 210,
+  "accepted": 1872,
+  "excluded": 63,
   "minimum": 241
  },
  "departments": {
@@ -919,8 +919,8 @@
     ],
     "n": 3
    },
-   "n_reports": 4,
-   "n_self": 4
+   "n_reports": 5,
+   "n_self": 5
   },
   "001422": {
    "stages": [],
@@ -1564,9 +1564,20 @@
   "002202": {
    "stages": [],
    "bounds": null,
-   "dist": null,
-   "n_reports": 2,
-   "n_self": 2
+   "dist": {
+    "pass": {
+     "38": 2,
+     "39": 1
+    },
+    "subj": [
+     "國",
+     "英",
+     "社"
+    ],
+    "n": 3
+   },
+   "n_reports": 3,
+   "n_self": 3
   },
   "002212": {
    "stages": [

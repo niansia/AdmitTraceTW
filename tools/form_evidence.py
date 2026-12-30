@@ -83,7 +83,9 @@ def reviewed(j, order):
             else:
                 e.issues.append("人工同分科目待核")
     for flag in filter(None, j["flags"].split(";")):
-        if flag in ("亂填", "重複填寫", "外加名額", "官方無超篩", "低於最低級分"):
+        # 舊表「重複填寫」曾只依分數或文字相似註記，不能作為排除依據。
+        # 仍以原列獨立核對，明示更正與撤回由逐列覆核處理。
+        if flag in ("亂填", "外加名額", "官方無超篩", "低於最低級分"):
             e.rejected.append(flag)
         elif flag in ("組別不明", "與校系不符", "與他人矛盾", "資料不足"):
             e.issues.append(flag)

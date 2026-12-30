@@ -20,13 +20,28 @@ from aggregate import build_model
 from build import thresholds_csv
 from catalog import year_panel
 from common import MIN_N, read_csv, write_csv
-from form_evidence import Evidence
+from form_evidence import Evidence, reviewed
 from second_pass import Batch, check_text
 from standards import benchmark, feasible, limits, possible, report_key, rules
 
 F = frozenset
 C, E, A, B = (F([v]) for v in ["國", "英", "數A", "數B"])
 ORDER = [C | E | A, E]
+
+
+def test_legacy_similarity_does_not_discard_a_report_or_clear_other_flags():
+    prior = {"own": "國12 英12", "outcome": "過", "claim": "", "route": "?", "over": "", "flags": "重複填寫"}
+    e = reviewed(prior, [])
+    assert e.outcome == "過" and len(e.own) == 2 and not e.rejected and not e.issues
+    assert reviewed(prior | {"flags": "重複填寫;外加名額"}, []).rejected == ["外加名額"]
+
+
+def test_nsysu_114_over_order_uses_first_stage_in_the_114_brochure():
+    from standards import get_orders, supplements
+
+    assert get_orders(114)["027252"] == [C | E | A, A, E, C]
+    source = next(r["source"] for r in supplements(114) if r["code"] == "027252")
+    assert source.endswith("17586850808527Ji66UQv.pdf#page=42")
 
 
 def office(**kwargs):
