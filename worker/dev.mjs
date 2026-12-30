@@ -133,7 +133,7 @@ export function serve({ dist, db, port = 0, open = false, limit = 20, dailyLimit
       if (open && found.file.endsWith(".html")) {
         // 頁首那段程式的時間也要改，安全政策裡的雜湊才會跟著換
         const html = found.body.toString().replace(`datetime="${rules.opens}"`, 'datetime="2020-01-01T00:00:00+08:00"');
-        const script = html.match(/<script>(.*?)<\/script>/si)[1], opened = script.replace(Date.parse(rules.opens), "0");
+        const script = html.match(/<script>(.*?)<\/script\b[^>]*>/si)[1], opened = script.replace(Date.parse(rules.opens), "0");
         found.body = html.replace(script, () => opened);
         headers["content-security-policy"] = headers["content-security-policy"].replace(sha256(script), sha256(opened));
       }

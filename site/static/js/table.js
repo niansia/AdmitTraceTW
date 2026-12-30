@@ -2,6 +2,15 @@ import { h, normalizeText, matches, getScores, hasScores, loadJSON, deptVerdict,
 import { scoreStrip } from "./scores.js";
 import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
 
+// 排序方式只從這張表挑，選單的值就算被改過也不會叫到別的東西
+const ORDERS = new Map([
+  ["ps", (a, b) => b.dataset.ps - a.dataset.ps],
+  ["ps-asc", (a, b) => (a.dataset.ps < 0) - (b.dataset.ps < 0) || a.dataset.ps - b.dataset.ps],
+  ["n", (a, b) => b.dataset.n - a.dataset.n],
+  ["name", (a, b) => a.dataset.name.localeCompare(b.dataset.name, "zh-Hant")],
+  ["me", (a, b) => (a.dataset.gap ?? 999) - (b.dataset.gap ?? 999)],
+]);
+
 export function init() {
   const tbody = document.querySelector("[data-sortable] tbody");
   const rows = [...tbody.rows].map(el => ({ el, name: normalizeText(el.dataset.name) }));
@@ -31,14 +40,8 @@ export function init() {
   function apply() {
     const q = normalizeText(filter.value);
     const by = sort.value;
-    if (lastSort !== by) {
-      const cmp = {
-        ps: (a, b) => b.dataset.ps - a.dataset.ps,
-        "ps-asc": (a, b) => (a.dataset.ps < 0) - (b.dataset.ps < 0) || a.dataset.ps - b.dataset.ps,
-        n: (a, b) => b.dataset.n - a.dataset.n,
-        name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "zh-Hant"),
-        me: (a, b) => (a.dataset.gap ?? 999) - (b.dataset.gap ?? 999),
-      }[by];
+    const cmp = ORDERS.get(by);
+    if (lastSort !== by && typeof cmp === "function") {
       rows.sort((a, b) => cmp(a.el, b.el));
       tbody.replaceChildren(...rows.map(r => r.el));
       lastSort = by;

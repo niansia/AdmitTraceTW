@@ -10,7 +10,8 @@ const practice = b => b.scope === "mock" || b.scope === "common";
 
 function entry(b, kind) {
   const link = document.createElement("a");
-  link.href = b.url + (kind && Object.keys(b.counts).length > 1 ? "?kind=" + encodeURIComponent(kind) : "");
+  // 只連到本站的題本頁
+  link.href = "/interviews/" + encodeURIComponent(b.url.split("/")[2]) + "/" + (kind && Object.keys(b.counts).length > 1 ? "?kind=" + encodeURIComponent(kind) : "");
   const school = document.createElement("span");
   school.textContent = b.scope === "mock" ? "自編模擬題" : b.s;
   const dept = document.createElement("strong");
