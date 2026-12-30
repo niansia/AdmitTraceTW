@@ -2,18 +2,31 @@
 import { h, s, store, isCode } from "./core.js";
 
 const KEY = "at.pocket";
+const LIMIT = 500;
 export const getPocket = () => {
   const list = store.get(KEY, []);
-  return Array.isArray(list) ? list.filter(isCode).slice(0, 500) : [];
+  return Array.isArray(list) ? [...new Set(list.filter(isCode))].slice(0, LIMIT) : [];
 };
 function put(list) {
   if (list.length) store.set(KEY, list);
   else store.remove(KEY);
+  const saved = getPocket();
+  if (saved.length !== list.length || list.some((id, i) => saved[i] !== id)) {
+    window.alert("口袋名單未能儲存，請檢查瀏覽器是否允許本站儲存資料。");
+    return false;
+  }
   window.dispatchEvent(new CustomEvent("at:pocket", { detail: list }));
+  return true;
 }
 export const clearPocket = () => put([]);
+export const restorePocket = list => !getPocket().length && put(list);
 export function togglePocket(id) {
+  if (!isCode(id)) return;
   const list = getPocket();
+  if (!list.includes(id) && list.length >= LIMIT) {
+    window.alert("口袋名單最多可收藏 " + LIMIT + " 個系組，請先移出其他系組。");
+    return;
+  }
   put(list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
 }
 

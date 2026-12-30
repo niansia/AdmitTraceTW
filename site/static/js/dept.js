@@ -4,6 +4,28 @@ import { h, icon, getScores, hasScores, pushRecent, sumFor, evaluate, verdictChi
 import { trendChart, distChart } from "./charts.js";
 import { scoreEditor } from "./scores.js";
 import { shareButton } from "./share.js";
+import { getPocket, pocketButton } from "./pocket.js";
+
+// 只收藏建站時已核對過落點的校系。切換歷年分頁時沿用同一個 page，不拿當年招生代碼查找。
+function initPocket(id) {
+  const entry = document.querySelector(".dept-sheet a.placement-link");
+  if (!entry || new URL(entry.href).searchParams.get("dept") !== id) return;
+  const name = document.querySelector(".dept-sheet .f-school .f-value").textContent
+    + document.querySelector(".dept-sheet h1").textContent;
+  const button = pocketButton(id, name);
+  const label = h("span");
+  button.append(label);
+  function paint(list) {
+    button.paint(list);
+    const saved = list.includes(id);
+    label.textContent = saved ? "已收藏" : "放進口袋";
+    if (saved) button.setAttribute("aria-label", "已收藏，" + button.getAttribute("aria-label"));
+  }
+  paint(getPocket());
+  window.addEventListener("at:pocket", event => paint(event.detail));
+  entry.after(h("div", { class: "dept-pocket" }, button,
+    h("a", { class: "link-btn", href: "/placement/?list=pocket" }, "查看口袋名單", icon("arrow", "ic ic-xs"))));
+}
 
 export function init() {
   const data = JSON.parse(document.getElementById("dept-data").textContent);
@@ -16,6 +38,7 @@ export function init() {
   let active = tabs.find(t => t.getAttribute("aria-selected") === "true")?.dataset.yearTab;
   const url = new URL(location.href);
   pushRecent(data.code);
+  initPocket(data.code);
   if (tabs.some(t => t.dataset.yearTab === url.searchParams.get("year"))) active = url.searchParams.get("year");
   const needed = new Set();
   for (const y of Object.values(data.years)) {

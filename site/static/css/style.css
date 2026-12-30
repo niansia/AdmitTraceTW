@@ -1002,7 +1002,8 @@ body[data-page="advice"] main { max-width: 1060px; }
 .pl-tools .filter-field { padding-left: 12px; }
 .pl-tools .filter-field .ic { color: var(--muted); }
 .pl-tools .filter-row { margin-bottom: 8px; }
-.pl-tools .filter-more { flex: 1.4 1 330px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pl-tools .filter-more { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pl-tools .filter-more:has(label[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pl-tools .filter-more .select-field { min-width: 0; }
 .pl-tools select { width: 100%; min-width: 0; min-height: 40px; text-overflow: ellipsis; }
 @media (max-width: 639px) {
@@ -1078,6 +1079,9 @@ body[data-page="advice"] main { max-width: 1060px; }
   border: 0; border-radius: 8px; background: none; color: var(--muted);
 }
 .pocket .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.dept-pocket { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 14px 10px; }
+.dept-pocket .pocket { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: auto; min-height: 44px; margin: 0; padding: 0 8px; font-size: 14px; font-weight: 650; }
+.dept-pocket .link-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 .pocket:hover { background: var(--red-soft); color: var(--red-ink); }
 .pocket[aria-pressed="true"] { color: var(--ink); }
 .pocket[aria-pressed="true"] .ic { fill: currentColor; }
@@ -1450,6 +1454,21 @@ body[data-page="advice"] main { max-width: 1060px; }
 
 /* ── 頁尾 ─────────────────────────────────────────── */
 .site-footer { border-top: 3px double var(--red-line); background: var(--sheet); margin-top: 28px; }
+.visit-strip {
+  grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px;
+  padding: 12px clamp(12px, 3vw, 24px); border: 1px solid var(--red-line); border-radius: var(--r);
+  background: linear-gradient(110deg, var(--paper), var(--sheet-2));
+}
+.visit-strip dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 240px; margin: 0; }
+.visit-strip dl div + div { border-inline-start: 1px dashed var(--line-2); padding-inline-start: clamp(12px, 3vw, 32px); }
+.visit-strip dt { font-size: 13px; font-weight: 650; color: var(--ink-2); letter-spacing: .05em; }
+.visit-strip dt::before { content: ""; display: inline-block; width: 10px; height: 6px; margin-right: 7px; border-radius: 50%; border: 1.5px solid var(--red); vertical-align: 2px; }
+.visit-strip dl div + div dt::before { background: var(--red); }
+.visit-strip dd { margin: 4px 0 0; font: 700 clamp(20px, 4vw, 28px)/1.15 var(--mono); overflow-wrap: anywhere; }
+.visit-strip dl div + div dd { color: var(--red-ink); }
+.visit-strip a { color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; min-height: 40px; margin-inline-start: auto; }
+@media (max-width: 420px) { .visit-strip a { margin-bottom: -8px; } }
+@media print { .visit-strip { display: none; } }
 .footer-inner { display: grid; gap: 14px; padding-top: 22px; padding-bottom: 26px; }
 @media (min-width: 760px) { .footer-inner { grid-template-columns: auto 1fr; align-items: center; column-gap: 28px; } .footer-note { grid-column: 1 / -1; } }
 .author-card { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); padding: 5px 14px 5px 5px; border-radius: 999px; border: 1px solid var(--line-2); justify-self: start; text-decoration: none; }
@@ -1531,6 +1550,8 @@ body[data-page="advice"] main { max-width: 1060px; }
   :root[data-scored] .omr-score .score-editor:empty { min-height: 0; }
 }
 .is-loading .check-results { min-height: 100vh; }
+/* 門檻抵達前，先替結果保留位置，避免排序列下方的註記被整頁推走。 */
+:root[data-scored] .is-loading .check-results > .result-list { min-height: 60vh; }
 :root[data-scored] .is-loading .verdict-tabs { min-height: 83px; }
 :root[data-scored] .is-loading .list-bar[hidden] { display: flex !important; visibility: hidden; }
 :root[data-single] .is-loading .pl-tools { display: none; }

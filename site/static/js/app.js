@@ -51,3 +51,5 @@ function broken(error) {
 }
 if (modules[page]) import(modules[page]).then(m => m.init()).catch(broken).finally(initFolio);
 else initFolio();
+// 計數失敗時保留靜態頁尾，不影響搜尋、劃卡和落點。
+if (document.querySelector("[data-visits]")) import("./visits.js").catch(() => {});

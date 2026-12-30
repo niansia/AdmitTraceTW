@@ -1,15 +1,23 @@
 import { h, icon, getScores, hasScores, loadJSON, deptVerdict, debounce, VERDICTS, normalizeText, matches } from "./core.js";
 import { initScoreCard } from "./scores.js";
+import { memo, save } from "./trail.js";
 
 export function init() {
   const out = document.querySelector("[data-home-result]");
   const schools = [...document.querySelectorAll("[data-school]")];
   const filter = document.querySelector("[data-school-filter]");
   const empty = document.querySelector("[data-school-empty]");
-  filter.addEventListener("input", () => {
+  function filterSchools() {
     const q = normalizeText(filter.value);
     schools.forEach(a => { a.hidden = !matches(q, normalizeText(a.dataset.school)); });
     empty.hidden = schools.some(a => !a.hidden);
+  }
+  // 瀏覽器回上一頁時可能只還原輸入框，沒有觸發 input。
+  filter.value = memo().schoolFilter ?? filter.value;
+  filterSchools();
+  filter.addEventListener("input", () => {
+    filterSchools();
+    save({ schoolFilter: filter.value });
   });
   initScoreCard(document.querySelector(".omr-score"));
 

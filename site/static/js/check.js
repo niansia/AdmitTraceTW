@@ -1,6 +1,7 @@
 // 對照結果依指定年度計算，歷年列只為畫面上的校系產生。
 import { h, icon, getScores, hasScores, loadJSON, deptVerdict, verdictChip, comboPlus,
-  parseCombo, normalizeText, matches, debounce, STAGE_SHORT, SUBJECT_NAMES, VERDICTS, LABELS, tieNote } from "./core.js";
+  parseCombo, normalizeText, debounce, STAGE_SHORT, SUBJECT_NAMES, VERDICTS, LABELS, tieNote } from "./core.js";
+import { departmentTerms, matchDepartments } from "./department-search.js";
 import { initScoreCard } from "./scores.js";
 import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
 
@@ -8,8 +9,8 @@ const PAGE = 36;
 const TABS = ["above", "tie", "below", "missing"];
 const SHORT = { above: "高於", tie: "同分", below: "低於", missing: "缺科" };
 const TAB_HELP = {
-  above: "各關都高於門檻",
-  tie: "最後一關同分，要再看超篩",
+  above: "各關都達標，最後比到的一關高於門檻",
+  tie: "最後比到的一關同分，請看各系的超篩註記",
   below: "至少一關低於門檻",
   missing: "補上缺的科目才能比",
 };
@@ -57,7 +58,8 @@ export async function init() {
     { group: f.group.value, sort: f.sort.selectedIndex ? f.sort.value : "", confirmed: f.confirmed.checked });
   const depts = data.depts.map(d => {
     const school = data.schools[d.s];
-    return { ...d, school, hay: normalizeText(school + d.n) };
+    const terms = departmentTerms(data, school, d.n);
+    return { ...d, school, terms, hay: terms.combined[0] };
   });
 
   function compute() {
@@ -68,15 +70,15 @@ export async function init() {
       const ev = deptVerdict(d, scores, f.year.value);
       if (ev.verdict === "nodata") continue;
       const official = ev.record.c.some(c => c[0] === "ratio" && c[3] === "official");
-      results.push({ d, ev, official });
+      results.push({ dept: d, ev, official });
     }
   }
 
   function filtered() {
     const q = normalizeText(f.q.value);
-    return results.filter(({ d, ev, official }) =>
-      (!q || (/^\d+$/.test(q) ? (ev.record.code || d.c).startsWith(q) : matches(q, d.hay))) &&
-      (!f.group.value || d.g === f.group.value) && (!f.confirmed.checked || official));
+    const found = matchDepartments(results, q, ({ dept, ev }) => ev.record.code || dept.c);
+    return found.filter(({ dept, official }) =>
+      (!f.group.value || dept.g === f.group.value) && (!f.confirmed.checked || official));
   }
 
   // 窄螢幕：學群、年度、排序收在「條件」裡，按鈕上標出已套用幾項
@@ -138,20 +140,20 @@ export async function init() {
       "margin-asc": (a, b) => Math.abs(a.ev.margin ?? 99) - Math.abs(b.ev.margin ?? 99) || ps(b) - ps(a),
       "margin-desc": (a, b) => Math.abs(b.ev.margin ?? 0) - Math.abs(a.ev.margin ?? 0),
       ps: (a, b) => ps(b) - ps(a),
-      name: (a, b) => a.d.hay.localeCompare(b.d.hay, "zh-Hant"),
+      name: (a, b) => a.dept.hay.localeCompare(b.dept.hay, "zh-Hant"),
     }[f.sort.value];
     return list.sort(cmp);
   }
 
-  /** 其他年度的結果收成一句話，逐年的門檻在校系頁看。 */
+  /** 統計所有能判定的學年，包含選定年度，各年不一定連續。 */
   function pastYears(d, scores) {
     const all = data.years.map(yr => deptVerdict(d, scores, yr).verdict).filter(v => ["above", "tie", "below"].includes(v));
     if (all.length < 2) return null;
     const above = all.filter(v => v === "above").length;
-    return "近 " + all.length + " 年" + (above === all.length ? "都高於" : above ? "有 " + above + " 年高於" : "都沒高於") + "門檻";
+    return "可比對 " + all.length + " 個學年，" + (above === all.length ? "都高於" : above ? "有 " + above + " 年高於" : "都未高於") + "門檻";
   }
 
-  function card({ d, ev }, scores) {
+  function card({ dept: d, ev }, scores) {
     const { at, year, record, verdict, missing, margin } = ev;
     const parts = [];
     if (verdict === "missing") {

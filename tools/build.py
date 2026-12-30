@@ -98,6 +98,10 @@ def headers():
   Cache-Control: no-cache
 /static/img/*
   Cache-Control: public, max-age=604800
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/*/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 """
 
 
@@ -183,7 +187,8 @@ def check_index(model):
                                "check":y.get("check",""), "over_order":y["over_order"], "tag":year_tag(y)}
         if years:
             out.append({"c": d["code"], "s": s_idx[d["school"]], "n": d["name"], "g": d["group"], "y": years})
-    return {"schools": schools, "years": model["years"], "depts": out}
+    return {"schools": schools, "years": model["years"], "depts": out,
+            "school_short": pages.SCHOOL_SHORT, "dept_short": pages.DEPT_SHORT}
 
 
 def thresholds_csv(model):
@@ -282,6 +287,8 @@ def main():
     write(DIST / "static/download/thresholds.csv", thresholds_csv(model))
     (DIST / f"static/download/{YEAR}-over.ics").write_bytes(reminder(ctx["site_url"]).encode())
     write(DIST / ".well-known/security.txt", security_txt(ctx["site_url"]))
+    # 只有計數端點使用 Pages Functions。靜態頁與下載不消耗函式額度。
+    dump_json(DIST / "_routes.json", {"version": 1, "include": ["/api/visits"], "exclude": []})
     shutil.copy(SITE / "static/img/favicon.ico", DIST / "favicon.ico")
 
     write(DIST / "_headers", headers())

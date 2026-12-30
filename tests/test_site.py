@@ -124,6 +124,18 @@ def test_domain_is_applied_everywhere_and_nothing_is_hard_coded(site):
         assert "localhost" not in path.read_text(encoding="utf-8"), path
 
 
+def test_visit_counter_scope_and_privacy(site):
+    routes = json.loads((site / "_routes.json").read_text(encoding="utf-8"))
+    assert routes == {"version": 1, "include": ["/api/visits"], "exclude": []}
+    headers = (site / "_headers").read_text(encoding="utf-8")
+    for path in ("/", "/*/"):
+        assert f"\n{path}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform" in headers
+    for path in ("/", "/check/", "/placement/", "/submit/", "/d/001572/"):
+        doc = html(site, path)
+        assert "data-visits-total" in doc and "data-visits-today" in doc and "/privacy/#visits" in doc
+    assert 'id="visits"' in html(site, "/privacy/")
+
+
 def test_every_internal_link_and_anchor_exists(site):
     ids, links = {}, {}
     for path, text in PAGES.items():
@@ -469,6 +481,49 @@ def test_pocket_list(visit):
     page.reload()
     page.locator(".empty-state button", has_text="看完整清單").click()
     until(page, "document.querySelectorAll('.pl-result').length === 20")
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_pocket_updates_and_recovers_without_reload(visit, width):
+    page = visit("/placement/?sort=code", SCORES, width=width)
+    rows = page.locator(".pl-result")
+    for i in (0, 1):
+        rows.nth(i).locator(".pocket").click()
+    page.locator("[data-pl-pocket]").click()
+    assert rows.count() == 2
+    page.locator("[data-pl-search]").fill("不在名單內")
+    page.locator(".empty-state button", has_text="查看整份口袋名單").click()
+    assert "list=pocket" in page.url and rows.count() == 2
+    second = rows.nth(1).get_attribute("data-uid")
+    rows.first.locator(".pocket").click()
+    assert rows.count() == 1 and rows.first.get_attribute("data-uid") == second
+    assert page.locator("[data-pl-band=''] b").inner_text() == "1"
+    button = page.locator("[data-pl-pocket-clear]")
+    button.click()
+    assert rows.count() == 0 and button.inner_text() == "復原清空"
+    button.click()
+    assert rows.count() == 1 and rows.first.get_attribute("data-uid") == second
+    assert button.inner_text() == "清空名單"
+    rows.first.locator(".pocket").click()
+    assert rows.count() == 0 and page.locator(".empty-state").is_visible()
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_major_filter_and_reload(visit, width):
+    page = visit("/placement/?school=001", SCORES, width=width)
+    page.wait_for_selector(".pl-result")
+    if width < 640:
+        page.locator("[data-pl-toggle]").click()
+    major = page.locator("[data-pl-major]")
+    major.select_option(label="電機工程學類")
+    assert "major=" in page.url and page.locator(".pl-result [data-pocket='001572']").count() == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    page.wait_for_selector(".pl-result")
+    assert major.locator("option:checked").text_content() == "電機工程學類"
+    assert page.locator(".pl-result [data-pocket='001572']").count() == 1
+    page.locator("[data-pl-reset]").click()
+    assert "major=" not in page.url
 
 
 def test_displayed_probabilities_match_the_model(visit, forecast):

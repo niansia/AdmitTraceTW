@@ -1,12 +1,13 @@
 // 這頁才載入預測。級分沿用全站答案卡，篩選與試算都在本頁進行，不會送出任何資料。
-import { h, s, icon, badge, verdictChip, loadJSON, getScores, hasScores, normalizeText, matches, debounce,
+import { h, s, icon, badge, verdictChip, loadJSON, getScores, hasScores, normalizeText, debounce,
   parseCombo, SUBJECT_NAMES } from "./core.js";
+import { departmentTerms, matchDepartments } from "./department-search.js";
 import { initScoreCard } from "./scores.js";
 import { evaluatePlacement, bandIndex } from "./placement.js";
 import { loadIntro, introLine } from "./intro.js";
 import { initStanding } from "./standing.js";
 import { rankTable, standing, share, people, places } from "./cumulative.js";
-import { getPocket, clearPocket, pocketButton } from "./pocket.js";
+import { getPocket, clearPocket, restorePocket, pocketButton } from "./pocket.js";
 import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
 
 const PAGE_SIZE = 20;
@@ -28,10 +29,7 @@ function rowsFrom(data) {
   return Object.entries(data.departments).map(([uid, dept]) => {
     // 舊年度沿用的識別碼可能有年份或性別、主修後綴，網址只看 page。
     const code = uid.split(":").at(-1).slice(0, 6);
-    const school = data.school_short[dept.school] || dept.school.replace(/^國立/, "").replace("大學", "大");
-    const short = Object.keys(data.dept_short).find(full => dept.name.startsWith(full));
-    const name = short ? dept.name.replace(short, data.dept_short[short]) : dept.name;
-    const terms = [dept.school + dept.name, school + name, school + dept.name, dept.school + name].map(normalizeText);
+    const terms = departmentTerms(data, dept.school, dept.name);
     const stages = dept.stages.map(values => Object.fromEntries(data.stage_fields.map((k, i) => [k, values[i]])));
     // 指定校系的網址：有校系頁的用校系頁網址；新系組用「116-代碼」，不和歷年代碼混用。
     const id = dept.page || data.year + "-" + uid;
@@ -41,14 +39,6 @@ function rowsFrom(data) {
     return { uid, id, code, terms, ...dept, stages, level, major: String(major),
       schoolCode: code.slice(0, 3), group: dept.group || "未分類", groupSlug: data.group_slugs[dept.group] || "other" };
   });
-}
-
-function matchDepartments(rows, query) {
-  if (!query) return rows;
-  if (/^\d+$/.test(query)) return rows.filter(({ dept: d }) => d.code.startsWith(query));
-  // 優先使用連續字詞，避免「台大電機」也帶出臺北大學。找不到時才放寬到間隔字詞。
-  const exact = rows.filter(({ dept: d }) => d.terms.some(t => t.includes(query)));
-  return exact.length ? exact : rows.filter(({ dept: d }) => d.terms.some(t => matches(query, t)));
 }
 
 /** 檢定標準。寫法和校系頁的檢定格相同，達標與否附圖示與文字。 */
@@ -79,13 +69,13 @@ function checkDetails(dept, scores) {
 /** 預測限制。清單上用短標籤，展開後寫完整。 */
 function notices(dept) {
   return [
+    dept.incomplete && ["有一關缺資料", "有一關資料不完整，未計入。"],
+    dept.other?.length && ["另有" + (dept.other.some(o => o.startsWith("術科")) ? "術科" : " APCS ") + "關卡",
+      "另有 " + dept.other.join("、") + " 等關卡未計入。"],
     dept.setting_year && ["沿用 " + dept.setting_year + " 年設定", "沿用 " + dept.setting_year + " 年名額與倍率，還沒有今年的資料。"],
     dept.changed === "mult" && ["倍率有改", "今年倍率有改，和過去的門檻不能直接比。"],
     dept.changed === "subjects" && ["採計科目有改", "今年採計科目有改，和過去的門檻不能直接比。"],
     dept.new && ["新設或改組", "今年新設、改名或重新分組，沒有可直接對照的歷年門檻。"],
-    dept.incomplete && ["有一關缺資料", "有一關資料不完整，未計入。"],
-    dept.other?.length && ["另有" + (dept.other.some(o => o.startsWith("術科")) ? "術科" : " APCS ") + "關卡",
-      "另有 " + dept.other.join("、") + " 等關卡未計入。"],
     dept.stages.some(st => st.years <= 1) && ["歷史資料少", "有關卡同科目的歷史資料只有一年或更少，預測較不穩定。"],
   ].filter(Boolean);
 }
@@ -258,6 +248,7 @@ function bind(data) {
   const rows = rowsFrom(data);
   const get = name => document.querySelector("[data-pl-" + name + "]");
   const q = get("search"), school = get("school"), group = get("group"), sort = get("sort");
+  const majorSelect = get("major"), clearButton = get("pocket-clear");
   const bands = [...document.querySelectorAll("[data-pl-band]")];
   const status = get("status"), list = get("results"), jump = get("page"), reset = get("reset"), chips = get("chips");
   const prev = get("prev"), next = get("next"), pager = get("pages"), tools = get("tools"), focusBar = get("focus");
@@ -275,6 +266,23 @@ function bind(data) {
   populate(group, "groupSlug", "group");
 
   let evaluated = [], filtered = [], page = 0, band = "", major = "", dept = "", pocketOnly = false, seen = false;
+  let scope = [], cleared = [], majorKey = null;
+  const names = data.intro?.majors || {};
+  function syncMajors() {
+    if (!majorSelect || !data.intro) return;
+    const key = [school.value, group.value].join("/");
+    if (majorKey !== key || (major && ![...majorSelect.options].some(o => o.value === major))) {
+      majorKey = key;
+      const ids = new Set(rows.filter(r => (!school.value || r.schoolCode === school.value) &&
+        (!group.value || r.groupSlug === group.value)).map(r => r.major));
+      // 從校系頁帶來的條件要保留，即使這一組篩選剛好沒有預測。
+      if (major) ids.add(major);
+      const options = [...ids].filter(id => Object.hasOwn(names, id)).sort((a, b) => order.compare(names[a], names[b]));
+      majorSelect.replaceChildren(h("option", { value: "" }, "全部學類"), ...options.map(id => h("option", { value: id }, names[id])));
+      majorSelect.parentElement.hidden = !options.length;
+    }
+    majorSelect.value = major;
+  }
   const codeOrder = (a, b) => a.dept.code.localeCompare(b.dept.code) || order.compare(a.dept.name, b.dept.name);
   const rank = { ok: 0, missing: 1, failed: 2 };
   function compare(a, b) {
@@ -297,7 +305,7 @@ function bind(data) {
     setIf(group, p.get("group"));
     setIf(sort, p.get("sort"));
     band = bands.some(b => b.dataset.plBand === p.get("band")) ? p.get("band") : "";
-    major = data.intro?.majors[p.get("major")] ? p.get("major") : "";
+    major = Object.hasOwn(names, p.get("major")) ? p.get("major") : "";
     dept = p.get("dept") || "";
     pocketOnly = p.get("list") === "pocket";
     page = Math.max(0, (Number.parseInt(p.get("page"), 10) || 1) - 1);
@@ -312,11 +320,11 @@ function bind(data) {
     write(push);
     render();
   }
-  function clear() {
+  function clear(keepPocket = false) {
     q.value = school.value = group.value = "";
     sort.value = "high";
     band = major = dept = "";
-    pocketOnly = false;
+    pocketOnly = keepPocket === true;
     change(true);
   }
 
@@ -344,16 +352,19 @@ function bind(data) {
     chips.hidden = !items.length;
     chips.replaceChildren(...items.map(([label, drop]) => h("button", { type: "button", class: "chip", "aria-label": "移除條件 " + label,
       onclick: () => { drop(); change(); status.focus({ preventScroll: true }); } }, label, icon("x", "ic ic-xs"))));
-    reset.hidden = !items.length && sort.value === "high";
-    const n = [school.value, group.value].filter(Boolean).length;
+    reset.hidden = items.length === Number(pocketOnly) && sort.value === "high";
+    reset.textContent = pocketOnly ? "清除篩選" : "清除全部";
+    const n = [school.value, group.value, major].filter(Boolean).length;
     toggle.replaceChildren("條件", n ? h("b", { class: "count-dot", "aria-label": "已套用 " + n + " 項" }, n) : "");
   }
   function renderPocket(list = getPocket()) {
     const n = list.filter(id => byId.has(id)).length;
+    if (list.length) cleared = [];
     pocketTab.hidden = !n && !pocketOnly;
     pocketTab.replaceChildren("口袋名單", h("b", null, n));
     pocketTab.setAttribute("aria-pressed", String(pocketOnly));
-    get("pocket-clear").hidden = !n || !pocketOnly;
+    clearButton.hidden = !pocketOnly || (!list.length && !cleared.length);
+    clearButton.textContent = cleared.length ? "復原清空" : "清空名單";
   }
 
   function showPage(index) {
@@ -430,13 +441,13 @@ function bind(data) {
   }
 
   function renderLive() {
-    if (!hasScores()) { live.hidden = true; return; }
+    if (!hasScores() || (dept ? !byId.has(dept) : !scope.length)) { live.hidden = true; return; }
     const one = dept && evaluated.find(r => r.dept.id === dept);
     if (one) {
       const o = outcome(one.ev, data);
       live.replaceChildren(h("span", { class: "lb-item" }, one.dept.name), h("span", { class: "lb-item" }, h("b", null, o.odds || ""), o.chip.textContent));
     } else {
-      const n = i => evaluated.filter(({ ev }) => ev.status === "ok" && bandIndex(ev.probability) === i).length;
+      const n = i => scope.filter(({ ev }) => ev.status === "ok" && bandIndex(ev.probability) === i).length;
       live.replaceChildren(...[0, 1, 2].map(i => h("span", { class: "lb-item" }, data.bands[i].name, h("b", null, count(n(i))))));
     }
     live.append(h("span", { class: "lb-go" }, "看結果 ↓"));
@@ -448,22 +459,27 @@ function bind(data) {
     layout.classList.toggle("is-single", single);
     tools.hidden = single;
     focusBar.hidden = !single;
-    renderLive();
-    if (single) { renderSingle(); return; }
+    if (single) { renderLive(); renderSingle(); return; }
     document.title = pageTitle;
+    syncMajors();
     renderChips();
     renderPocket();
-    const text = normalizeText(q.value), blank = !hasScores(), pocket = pocketOnly ? new Set(getPocket()) : null;
-    const base = matchDepartments(evaluated, text).filter(({ dept: d }) =>
+    const text = normalizeText(q.value), blank = !hasScores(), pocket = pocketOnly ? new Set(getPocket().filter(id => byId.has(id))) : null;
+    const base = matchDepartments(evaluated.filter(({ dept: d }) =>
       (!school.value || school.value === d.schoolCode) && (!group.value || group.value === d.groupSlug) &&
-      (!major || major === d.major) && (!pocket || pocket.has(d.id)));
+      (!major || major === d.major) && (!pocket || pocket.has(d.id))), text);
+    scope = base;
+    renderLive();
     const noPocket = pocketOnly && !pocket.size;
     get("bands").hidden = blank || noPocket;
     if (!blank) renderBands(base);
     filtered = base.filter(({ ev }) => blank || !band || band === (ev.status === "ok" ? String(bandIndex(ev.probability)) : ev.status))
       .sort(blank ? (sort.value === "code" ? codeOrder : (a, b) => order.compare(a.dept.school, b.dept.school) || codeOrder(a, b)) : compare);
     const pages = Math.ceil(filtered.length / PAGE_SIZE);
-    page = Math.min(page, Math.max(0, pages - 1));
+    if (page > Math.max(0, pages - 1)) {
+      page = Math.max(0, pages - 1);
+      save({}, { page: page ? page + 1 : "" });
+    }
     status.replaceChildren(h("strong", null, count(filtered.length) + " 個系組"),
       blank ? h("span", null, "劃卡後計算機率") : "",
       pages > 1 ? h("span", null, "第 " + (page + 1) + " / " + pages + " 頁") : "");
@@ -472,7 +488,8 @@ function bind(data) {
       list.replaceChildren(h("div", { class: "sheet empty-state" },
         h("p", null, noPocket ? "口袋名單還是空的。在完整清單按系名旁的書籤，就能把想比較的系組放在一起看。"
           : pocketOnly ? "口袋名單裡沒有符合這些條件的系組。" : "沒有符合條件的系組，請放寬學校、學群或機率等級。"),
-        h("button", { type: "button", class: "btn btn-ghost", onclick: clear }, noPocket ? "看完整清單" : "清除全部條件")));
+        h("button", { type: "button", class: "btn btn-ghost", onclick: () => clear(pocketOnly && !noPocket) },
+          noPocket ? "看完整清單" : pocketOnly ? "查看整份口袋名單" : "清除全部條件")));
       return;
     }
     jump.replaceChildren(...Array.from({ length: pages }, (_, i) =>
@@ -489,10 +506,16 @@ function bind(data) {
   status.tabIndex = focusBar.tabIndex = -1;
   tools.disabled = sort.disabled = false;
   q.addEventListener("input", debounce(() => change(), 120));
-  for (const input of [school, group, sort]) input.addEventListener("change", () => change());
+  for (const input of [school, group]) input.addEventListener("change", () => {
+    if (!rows.some(d => d.major === major && (!school.value || d.schoolCode === school.value) &&
+      (!group.value || d.groupSlug === group.value))) major = "";
+    change();
+  });
+  sort.addEventListener("change", () => change());
+  majorSelect?.addEventListener("change", () => { major = majorSelect.value; change(); });
   for (const b of bands) b.addEventListener("click", () => { band = b.dataset.plBand; change(); });
   toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", String(more.classList.toggle("is-open"))));
-  reset.addEventListener("click", clear);
+  reset.addEventListener("click", () => clear(pocketOnly));
   pocketTab.addEventListener("click", () => { pocketOnly = !pocketOnly; change(true); });
   prev.addEventListener("click", () => goPage(page - 1));
   next.addEventListener("click", () => goPage(page + 1));
@@ -511,10 +534,26 @@ function bind(data) {
   });
   window.addEventListener("at:scores", debounce(compute, 40));
   window.addEventListener("at:pocket", event => {
+    if (pocketOnly && !dept) {
+      const i = [...list.querySelectorAll("[data-pocket]")].indexOf(document.activeElement);
+      render();
+      if (i >= 0) {
+        const remaining = list.querySelectorAll("[data-pocket]");
+        (remaining[Math.min(i, remaining.length - 1)] || status).focus({ preventScroll: true });
+      }
+      return;
+    }
     document.querySelectorAll("[data-pocket]").forEach(b => b.paint(event.detail));
     renderPocket(event.detail);
   });
-  get("pocket-clear").addEventListener("click", clearPocket);
+  clearButton.addEventListener("click", () => {
+    if (cleared.length) {
+      if (!restorePocket(cleared)) renderPocket();
+      return;
+    }
+    cleared = getPocket();
+    if (!clearPocket()) renderPocket();
+  });
   window.addEventListener("popstate", event => {
     // 點同頁錨點（機率怎麼看）也會觸發，那筆紀錄還沒有內容，把目前的條件帶過去就好
     if (!event.state) { save({ q: q.value.trim() }); return; }

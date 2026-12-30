@@ -262,6 +262,13 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
+    <section class="visit-strip" data-visits hidden aria-label="站內造訪統計">
+      <dl>
+        <div><dt>累計造訪</dt><dd data-visits-total></dd></div>
+        <div><dt>今日造訪</dt><dd data-visits-today></dd></div>
+      </dl>
+      <a href="/privacy/#visits">計次方式<span aria-hidden="true"> ↗</span></a>
+    </section>
     <a class="author-card" href="https://niansia.com/" rel="author">
       <span class="author-avatar" aria-hidden="true">N</span>
       <span><span class="author-by">由 Niansia 製作</span><span class="author-link">niansia.com {icon("arrow", "ic ic-xs")}</span></span>
@@ -1267,6 +1274,7 @@ def placement_page(ctx, data):
     <div class="filter-more" id="pl-more">
       <label class="select-field"><span class="field-tag">學校</span><select data-pl-school aria-label="學校"><option value="">全部學校</option></select></label>
       <label class="select-field"><span class="field-tag">學群</span><select data-pl-group aria-label="學群"><option value="">全部學群</option></select></label>
+      <label class="select-field" hidden><span class="field-tag">學類</span><select data-pl-major aria-label="學類"><option value="">全部學類</option></select></label>
     </div>
   </div>
   <div class="pl-bands" role="group" aria-label="依預測等級篩選" data-pl-bands hidden>{band_tabs}</div>
@@ -1359,7 +1367,7 @@ def check_page(ctx, model):
         <option value="margin-asc">離門檻最近</option><option value="margin-desc">差距最大</option><option value="ps">平均高 → 低</option><option value="name">名稱</option></select></label></div>
     <div class="result-list" data-results><p class="empty-state">載入校系門檻中…</p></div>
     <button type="button" class="btn btn-ghost btn-block" data-more hidden>顯示更多</button>
-    <p class="note">只比對可換算的學測檢定與倍率。英聽、術科、APCS 等資格請另行核對，同分時還要看超篩。</p>
+    <p class="note">先比對可換算的學測檢定與倍率。末關同分時，僅接續比對順序已核對且至少三筆一致的超篩回報。英聽、術科、APCS 等資格請另行核對。</p>
   </section>
 </div>
 <a class="live-bar" href="#results" data-live-bar hidden></a>
@@ -1517,13 +1525,16 @@ def privacy_page(ctx):
   <p>劃卡試算與落點分析共用同一份級分，計算都在你的瀏覽器裡完成。級分不會上傳，也不會出現在網址裡，分享網址時對方看不到你的級分。</p>
   <dl class="keep-list">
     <div><dt>學測級分</dt><dd>各頁共用，不必重填。</dd><dd><b>清除</b>到<a href="/check/">劃卡試算</a>或任何一張答案卡按「清除」。</dd></div>
-    <div><dt>口袋名單</dt><dd>記住你在落點分析收藏的系組。</dd><dd><b>清除</b>打開<a href="/placement/?list=pocket">口袋名單</a>，按「清空名單」。</dd></div>
+    <div><dt>口袋名單</dt><dd>記住你在校系頁和落點分析收藏的系組。</dd><dd><b>清除</b>打開<a href="/placement/?list=pocket">口袋名單</a>，按「清空名單」。留在當頁可復原，重新整理後即無法復原。</dd></div>
     <div><dt>最近看過的校系</dt><dd>搜尋時快速回到看過的系。</dd><dd><b>清除</b>點開搜尋框，按「清除紀錄」。</dd></div>
     <div><dt>深淺色</dt><dd>記住你選的畫面顏色。</dd><dd><b>清除</b>清除瀏覽器的網站資料。</dd></div>
     <div><dt>篩選條件與捲動位置</dt><dd>按上一頁時回到原來的地方。</dd><dd><b>清除</b>關閉分頁就會消失。</dd></div>
   </dl>
   <p>學校、學群、排序等篩選條件會寫在網址上，方便重新整理與分享。輸入的搜尋文字不會。校系頁的「分享」只給頁面網址和學年度，放榜提醒的行事曆檔只有公開的日期。使用共用裝置時，請記得離開前清除級分與名單。</p>
-  <p>本站沒有廣告、追蹤工具或流量分析程式，也不載入其他網站的內容。</p>
+  <p>本站沒有廣告或第三方追蹤工具，也不載入其他網站的內容。</p>
+  <h3 id="visits">造訪次數怎麼算？</h3>
+  <p>頁尾從計數啟用當天起累計造訪次數。臺灣時間每天零點換日。同一分頁在 30 分鐘內換頁或重新整理合計一次，開新分頁或換日可能另計。這是造訪次數，無法用來判斷有多少位不同考生。</p>
+  <p>分頁暫存計數和時間，關閉分頁即可清除。本站的計數資料庫只存日期、今日次數和累計次數，不記錄 IP、個別瀏覽紀錄或訪客識別碼。計數請求不帶級分、搜尋內容或收藏。Cloudflare 會處理連線所需的網路資訊。</p>
 </div></section>
 </div>
 """
