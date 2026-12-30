@@ -6,21 +6,50 @@ import { getScores, h } from "./core.js";
 import { getPocket } from "./pocket.js";
 import { initFolio } from "./folio.js";
 
+/** 右上角的配色：自動、淺色、深色。選自動就不留紀錄，畫面跟著瀏覽器走，瀏覽器切換時也會立刻跟上。 */
 function initTheme() {
-  const root = document.documentElement;
-  // 手機瀏覽器的網址列顏色跟著使用者選的主題，不跟系統
-  const syncColor = () => {
-    const color = getComputedStyle(root).getPropertyValue("--paper").trim();
-    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = color; });
-  };
-  if (root.dataset.theme) syncColor();
-  document.querySelectorAll("[data-theme-toggle]").forEach(btn => btn.addEventListener("click", () => {
-    const current = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    const next = current === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    syncColor();
-    try { localStorage.setItem("at.theme", next); } catch { /* 無法儲存就只套用這次 */ }
-  }));
+  const root = document.documentElement, pick = document.querySelector(".theme-pick");
+  const button = pick.querySelector("[data-theme-open]"), menu = pick.querySelector(".theme-menu");
+  const metas = [...document.querySelectorAll('meta[name="theme-color"]')], auto = metas.map(m => m.content);
+  const known = value => ["light", "dark"].includes(value) ? value : "";
+  function show(theme) {
+    if (theme) root.dataset.theme = theme;
+    else delete root.dataset.theme;
+    // 手機瀏覽器的網址列顏色跟著使用者選的配色，選自動時還給瀏覽器決定
+    const color = theme && getComputedStyle(root).getPropertyValue("--paper").trim();
+    metas.forEach((m, i) => { m.content = color || auto[i]; });
+    for (const input of menu.querySelectorAll("input")) input.checked = input.value === theme;
+    button.setAttribute("aria-label", "畫面配色：" + { light: "淺色", dark: "深色", "": "自動" }[theme]);
+  }
+  function open(on) {
+    menu.hidden = !on;
+    button.setAttribute("aria-expanded", String(on));
+    if (on) menu.querySelector(":checked").focus({ focusVisible: false });
+  }
+  // 別的分頁改了配色，或按上一頁拿出舊畫面時，以這台裝置記住的為準
+  const reload = () => { try { show(known(localStorage.getItem("at.theme"))); } catch { /* 讀不到就維持現在的樣子 */ } };
+  show(known(root.dataset.theme));
+  button.addEventListener("click", () => open(menu.hidden));
+  menu.addEventListener("change", event => {
+    const theme = known(event.target.value);
+    show(theme);
+    try {
+      if (theme) localStorage.setItem("at.theme", theme);
+      else localStorage.removeItem("at.theme");
+    } catch { /* 無法儲存就只套用這次 */ }
+  });
+  // 用滑鼠或手指選完就收起來，用方向鍵可以一路試下去
+  menu.addEventListener("click", event => { if (event.detail && event.target.closest("label")) setTimeout(() => open(false), 180); });
+  pick.addEventListener("keydown", event => {
+    if (menu.hidden || !["Escape", "Enter"].includes(event.key) || event.target === button && event.key === "Enter") return;
+    event.preventDefault();
+    open(false);
+    button.focus();
+  });
+  pick.addEventListener("focusout", event => { if (event.relatedTarget && !pick.contains(event.relatedTarget)) open(false); });
+  document.addEventListener("pointerdown", event => { if (!menu.hidden && !pick.contains(event.target)) open(false); });
+  window.addEventListener("storage", event => { if (!event.key || event.key === "at.theme") reload(); });
+  window.addEventListener("pageshow", event => { if (event.persisted) reload(); });
 }
 
 initTheme();
@@ -41,7 +70,7 @@ window.addEventListener("storage", event => { if (!event.key || ["at.scores", "a
 const page = document.body.dataset.page;
 const modules = { home: "./home.js", over: "./over.js", dept: "./dept.js", check: "./check.js", placement: "./placement-page.js",
   school: "./table.js", group: "./table.js", advice: "./advice.js", submit: "./submit.js",
-  interviews: "./interviews.js" };
+  interviews: "./interviews.js", live: "./live.js", flag: "./flag.js", board: "./board.js", admin: "./admin.js" };
 // 先讓各頁決定要顯示哪一年，再依網址的錨點翻到指定的內容
 // 網路中斷或程式出錯時說清楚，頁面上原本就有的資料仍然看得到
 function broken(error) {
@@ -53,3 +82,5 @@ if (modules[page]) import(modules[page]).then(m => m.init()).catch(broken).final
 else initFolio();
 // 計數失敗時保留靜態頁尾，不影響搜尋、劃卡和落點。
 if (document.querySelector("[data-visits]")) import("./visits.js").catch(() => {});
+// 校系頁的 116 年回報是附加的，載入失敗不影響門檻
+if (page !== "live" && document.querySelector("[data-live]")) import("./live.js").then(m => m.init()).catch(console.error);

@@ -1,0 +1,86 @@
+# 線上收件端。上線步驟見 README.md。金鑰一律用 wrangler secret 輸入，不要寫進任何檔案。
+name = "admittrace-submit"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 只能從正式網域進來，才會經過網域上的防護規則
+workers_dev = false
+preview_urls = false
+
+# 網域已經綁定 Pages。換網域時要先綁 Pages 再改這裡，順序相反時 Cloudflare 會拒絕綁定。
+# 只接收件端自己的路徑。寫成 /api/* 會把 Pages 的造訪計數 /api/visits 一起攔走。
+[[routes]]
+pattern = "admittracetw.com/api/submit*"
+zone_name = "admittracetw.com"
+
+[[routes]]
+pattern = "admittracetw.com/api/live*"
+zone_name = "admittracetw.com"
+
+[[routes]]
+pattern = "admittracetw.com/api/flag*"
+zone_name = "admittracetw.com"
+
+[[routes]]
+pattern = "admittracetw.com/api/board*"
+zone_name = "admittracetw.com"
+
+[[routes]]
+pattern = "admittracetw.com/api/admin*"
+zone_name = "admittracetw.com"
+
+[vars]
+# 正式網址，結尾不加斜線。留空時一律不收件。
+ORIGIN = "https://admittracetw.com"
+# 每天最多收幾筆。改成 "0" 可以立刻停收。
+DAILY_LIMIT = "5000"
+# 留言板每天最多收幾則。改成 "0" 可以立刻暫停留言，原有的照樣看得到。
+BOARD_LIMIT = "1000"
+
+[secrets]
+required = ["TURNSTILE_SECRET", "RATE_SALT"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "admittrace-submit"
+database_id = ""
+migrations_dir = "../migrations"
+
+# 同一來源每分鐘 20 次。整班共用同一個網路時會一起計算，不能設得太低。
+[[ratelimits]]
+name = "RATE"
+namespace_id = "1160"
+
+[ratelimits.simple]
+limit = 20
+period = 60
+
+# 管理員後台，以及讀取沒有快取的留言，同一來源每分鐘 120 次
+[[ratelimits]]
+name = "WIDE_RATE"
+namespace_id = "1161"
+
+[ratelimits.simple]
+limit = 120
+period = 60
+
+# 不必驗證真人的讀取和同感、刪除，一個機房每分鐘合計的上限。被很多 IP 灌水時先停這些，收回報不受影響
+[[ratelimits]]
+name = "ALL_RATE"
+namespace_id = "1162"
+
+[ratelimits.simple]
+limit = 600
+period = 60
+
+# 升級到付費方案後拿掉下面兩行的註解。一個請求最多用 200 毫秒的運算時間，被打時帳單才不會失控。免費方案固定是 10 毫秒
+# [limits]
+# cpu_ms = 200
+
+# 每天臺灣時間 03:20 刪除滿保存期限的回報
+[triggers]
+crons = ["20 19 * * *"]
+
+# 執行紀錄會留下連線者的 IP，所以關閉
+[observability]
+enabled = false

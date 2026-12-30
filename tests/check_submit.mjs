@@ -6,7 +6,7 @@ import { test } from "node:test";
 const script = name => readFile(new URL("../site/static/js/" + name, import.meta.url), "utf8");
 const asModule = code => "data:text/javascript;base64," + Buffer.from(code).toString("base64");
 const core = asModule(await script("core.js"));
-const { makeRecord, searchRows, isOpen } = await import(asModule((await script("submit.js")).replace("./core.js", core)));
+const { makeRecord, searchRows, isOpen, timeLeft } = await import(asModule((await script("submit.js")).replace("./core.js", core)));
 const data = {
   format: "admittrace.over.v2",
   year: 115,
@@ -51,4 +51,12 @@ test("只在臺灣 116 一階放榜時開放，舊年永久截止", () => {
   assert.equal(record.step,0);
   assert.throws(() => makeRecord(pending,"099112","0","50",["社"]));
   assert.throws(() => makeRecord(pending,"099112","0","50",[]));
+});
+
+test("放榜倒數不會跳秒，歸零的那一刻就是開放的時間", () => {
+  const opens = "2027-03-30T09:00:00+08:00", at = Date.parse(opens), left = ms => Object.values(timeLeft(opens, at - ms));
+  assert.deepEqual(left(((2 * 24 + 3) * 60 + 4) * 60000 + 5000), [2, 3, 4, 5]);
+  assert.deepEqual([left(86400000), left(86399000), left(60000), left(1)], [[1, 0, 0, 0], [0, 23, 59, 59], [0, 0, 1, 0], [0, 0, 0, 1]]);
+  assert.deepEqual([left(0), left(-5000), Object.values(timeLeft("亂填", at))], [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+  for (const ms of [1, 999, 1000, 0]) assert.equal(isOpen(116, opens, at - ms), left(ms).every(n => n === 0));
 });

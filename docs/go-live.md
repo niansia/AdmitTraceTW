@@ -23,6 +23,7 @@
 - [ ] 在 Pages [綁定正式網域](https://developers.cloudflare.com/pages/configuration/custom-domains/)後，確認憑證有效、HTTP 正確導向主站的 HTTPS，且其他子網域可支援預期的 [HTTPS 設定](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/)。核對主站、別名與預設 pages.dev 的公開範圍。
 - [ ] 用瀏覽器查看正式站首頁、校系頁、落點頁、填寫頁、下載檔及 404 的實際回應，確認 [Pages 標頭](https://developers.cloudflare.com/pages/configuration/headers/)有套用。核對 CSP、HSTS、防嵌入、內容類型與來源政策。使用合成級分操作，確認級分不在網址、分享連結和網路請求內。檢查 `/.well-known/security.txt` 的聯絡地址、期限與網址。
 - [ ] 在 [Google Search Console](https://search.google.com/search-console/) 新增 `admittracetw.com` 網域資源，驗證成功後保留 DNS 驗證紀錄。提交 [sitemap.xml](https://admittracetw.com/sitemap.xml) 並確認 Google 能讀取。使用網址審查檢查首頁、校系頁和落點分析頁是否可供索引。
+- [x] 關掉 Cloudflare 自動插入的流量分析。2026-12-31 複查時已不再插入。若日後又出現，到 Web Analytics 找到 `admittracetw.com`，按 Manage site，把自動設定改成 [Disable](https://developers.cloudflare.com/web-analytics/get-started/)。插入的 `static.cloudflareinsights.com` 程式雖然會被 CSP 擋下，仍和「沒有流量分析程式」的隱私說明不符，也會在主控台留下錯誤。
 - [ ] 準備上一個通過檢查的靜態版本，記錄可回復的部署編號。驗收不通過就暫緩切換。
 
 ## 三、開放 GitHub 社群投稿

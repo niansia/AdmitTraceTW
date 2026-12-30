@@ -1,8 +1,42 @@
-// 回報只從結果備註抄錄，不存取全站答案卡。這一頁不傳送表單。
+// 回報只從結果備註抄錄，不存取全站答案卡。
+// 建站時設定了 Turnstile 網站金鑰，才會出現「送出」。沒設定時這一頁只能下載，不傳送任何內容。
 import { h, loadJSON, normalizeText, matches } from "./core.js";
 
 export function isOpen(year, opens, now = Date.now()) {
   return year === 116 && now >= Date.parse(opens);
+}
+
+/** 離放榜還有多久，拆成天、時、分、秒。不滿一秒算一秒，歸零的那一刻就是開放的時間。 */
+export function timeLeft(opens, now = Date.now()) {
+  const left = Math.max(0, Math.ceil((Date.parse(opens) - now) / 1000)) || 0;
+  return { day: Math.floor(left / 86400), hour: Math.floor(left / 3600) % 24, minute: Math.floor(left / 60) % 60, second: left % 60 };
+}
+
+/** 放榜前的倒數：跳出來的視窗和頁首各一份，每秒更新。 */
+function startCountdown(opens, opened) {
+  const dialog = document.getElementById("sub-count"), line = document.querySelector("[data-count-line]");
+  if (!dialog) return;
+  const pad = n => String(n).padStart(2, "0");
+  function draw() {
+    const left = timeLeft(opens);
+    for (const [name, n] of Object.entries(left)) {
+      const box = dialog.querySelector(`[data-count="${name}"]`), text = pad(n);
+      if (box.textContent !== text) box.replaceChildren(...[...text].map(digit => h("i", null, digit)));
+    }
+    line.textContent = `${left.day} 天 ${pad(left.hour)} 時 ${pad(left.minute)} 分 ${pad(left.second)} 秒`;
+    if (Date.now() >= Date.parse(opens)) return opened();
+    // 對準下一次整秒，不會愈跑愈慢，也不會跳秒
+    setTimeout(draw, (Date.parse(opens) - Date.now()) % 1000 + 5);
+  }
+  draw();
+  line.parentElement.hidden = false;
+  dialog.querySelector("[data-count-close]").addEventListener("click", () => {
+    dialog.close();
+    if (Date.now() >= Date.parse(opens)) document.getElementById("sub-start").scrollIntoView();
+  });
+  // 點視窗外面也能關
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.showModal();
 }
 
 export function makeRecord(data, key, step, input, checked = []) {
@@ -39,6 +73,67 @@ export function searchRows(rows, query) {
   return direct.length ? direct : partial;
 }
 
+const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const FAILED = {
+  closed: "現在不是收件時間，這筆沒有送出。",
+  rate: "這個網路送出太多次，請等一分鐘再試，或改為下載。",
+  human: "真人驗證沒有完成，這筆還沒送出。可以再按一次「送出」，或改為下載。",
+  network: "這個網路今天送出的回報太多了，這筆沒有送出。請換成行動網路再試，或改為下載。",
+  busy: "現在太多人在用，請過一分鐘再送一次，或改為下載。",
+  full: "今天的收件數已滿，這筆沒有送出。請明天再試，或改為下載。",
+  year: "填寫規則已更新，請重新整理後再填一次，或改為下載。",
+  receipt: "這個回報編號已經用過，請重新核對內容後再送一次。",
+  minimum: "這個級分和官方公布的最低級分對不起來，沒有送出。請再核對系組、科目和備註上的數字。",
+  none: "官方結果顯示這個系組今年沒有做超額篩選，沒有送出。請再核對系組。",
+};
+FAILED.turnstile = FAILED.human;
+FAILED.dept = FAILED.step = FAILED.value = FAILED.subjects = FAILED.format = FAILED.year;
+export const failure = code => Object.hasOwn(FAILED, code) ? FAILED[code] :
+  "沒有送出成功，填寫內容還在。可以再送一次，同一筆不會重複計入，也可以改為下載。";
+
+/** 送到收件端，回傳它的答覆。內容放在請求本文，不進網址，也不帶 cookie。讀不懂的答覆一律當作失敗。 */
+export async function post(path, body, token, request = fetch) {
+  try {
+    const response = await request(path, { method: "POST", body, credentials: "omit", cache: "no-store", redirect: "error",
+      headers: { "Content-Type": "application/json", "X-Turnstile-Token": token }, signal: AbortSignal.timeout(body.length > 5000 ? 90000 : 20000) });
+    const reply = await response.json();
+    return response.ok ? { ...reply } : { error: typeof reply.error === "string" ? reply.error : "failed" };
+  } catch {
+    return { error: "failed" };
+  }
+}
+
+/** 送出一筆，成功時回傳空字串，否則回傳錯誤代碼。只有收件端回覆同一個編號才算成功，其他網頁或攔截畫面都不算。 */
+export async function deliver(body, token, request) {
+  const reply = await post("/api/submit", body, token, request);
+  return reply.receipt === JSON.parse(body).receipt ? "" : reply.error || "failed";
+}
+
+let policy, loading;
+/** 本站不准把文字當成程式網址。這裡只開一個例外，而且只會給出上面那個固定網址。 */
+export function loadTurnstile() {
+  policy ??= window.trustedTypes?.createPolicy("at-turnstile", { createScriptURL: () => TURNSTILE });
+  return loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = policy ? policy.createScriptURL("") : TURNSTILE;
+    script.addEventListener("load", () => resolve(window.turnstile));
+    script.addEventListener("error", () => {
+      script.remove();
+      loading = undefined;   // 下次按「送出」時重新載入
+      reject(new Error("turnstile"));
+    });
+    document.head.append(script);
+  });
+}
+
+/** 畫出驗證框，等一次性的權杖。hold 收下驗證框的編號，用完才能移除。 */
+export const askHuman = (turnstile, box, action, hold) => new Promise((resolve, reject) => {
+  hold(turnstile.render(box, { sitekey: box.dataset.sitekey, action, language: "zh-tw", "response-field": false,
+    size: box.clientWidth < 300 ? "compact" : "flexible", theme: document.documentElement.dataset.theme || "auto",
+    retry: "never", "refresh-expired": "never", callback: resolve,
+    "error-callback": () => { reject(new Error("turnstile")); return true; } }));
+});
+
 export function init() {
   const get = suffix => document.getElementById("sub-" + suffix);
   const origin = get("origin"), info = get("info"), form = get("form"), year = get("year");
@@ -46,6 +141,7 @@ export function init() {
   const values = get("values"), step = get("step"), score = get("score"), error = get("error");
   const confirm = get("confirm"), agree = get("agree"), save = get("save"), done = get("done");
   const opens = get("opens").dateTime, state = get("state"), checks = get("subjects");
+  const send = get("send"), human = get("human"), actions = get("actions");   // 前兩個在線上收件時才有
   const open = () => isOpen(Number(year.value), opens);
   const rowFor = key => data?.rows[key] ?? (data?.provisional && /^\d{6}$/.test(key) ?
     { code: key, school: "簡章索引未收錄", name: "校系與分列待查" } : null);
@@ -54,6 +150,7 @@ export function init() {
   // 從校系頁點進來時，網址帶著當年代碼，只用來先填搜尋欄
   let asked = new URLSearchParams(location.search).get("dept");
   let data, rows = [], generation = 0, reviewed = null, receipt;
+  let attempt = 0, widget, busy = false;
   const selected = () => origin.querySelector(":checked")?.value;
   // 填到哪一步，和畫面上目前看得到的欄位一致
   function progress() {
@@ -64,13 +161,32 @@ export function init() {
       else li.removeAttribute("aria-current");
     });
   }
+  function buttons() {
+    const ready = agree.checked && !!reviewed;
+    save.disabled = !ready;
+    if (send) send.disabled = !ready || busy;
+  }
+  function say(bad, ...text) {
+    done.classList.toggle("is-bad", bad);
+    done.replaceChildren(...text);
+  }
+  /** 停掉還沒送出的那一次。內容、同意或做法改變時，先前的驗證就不能再用。 */
+  function cancel() {
+    attempt++;
+    busy = form.inert = origin.inert = false;
+    if (widget !== undefined) window.turnstile.remove(widget);
+    widget = undefined;
+    say(false);
+  }
   function invalidate() {
+    cancel();
     reviewed = null;
     receipt = null;
     confirm.hidden = true;
+    actions.hidden = false;
     agree.checked = false;
-    save.disabled = true;
-    done.textContent = error.textContent = "";
+    buttons();
+    error.textContent = "";
     score.removeAttribute("aria-invalid");
     step.removeAttribute("aria-invalid");
   }
@@ -198,24 +314,72 @@ export function init() {
       (reviewed.step ? "，超篩第 " + reviewed.step + " 項" : "，超篩項次待核") +
       "「" + reviewed.subjects + "」最低 " + reviewed.value + " 級分。";
     confirm.hidden = false;
+    if (send) {
+      // 簡章索引沒有的代碼，收件端無從核對，只留下載
+      const listed = Object.hasOwn(data.rows, reviewed.key);
+      send.hidden = !listed;
+      if (!listed) say(true, "這個代碼不在本站的簡章索引，線上無法核對。請改為下載。");
+    }
     confirm.querySelector("h3").focus();
   });
-  agree.addEventListener("change", () => { save.disabled = !agree.checked || !reviewed; });
-  save.addEventListener("click", () => {
-    if (!agree.checked || !reviewed) return;
+  agree.addEventListener("change", () => {
+    if (!agree.checked && busy) cancel();
+    buttons();
+  });
+  /** 核對過又勾選同意才有內容。下載和送出的是同一份，編號也相同。 */
+  function finished() {
+    if (!agree.checked || !reviewed) return null;
     const record = current();
     if (JSON.stringify(record) !== JSON.stringify(reviewed)) {
       invalidate();
       error.textContent = "內容已變更，請重新核對。";
-      return;
+      return null;
     }
     receipt ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ ...record, receipt, consent: true })], { type: "application/json" }));
-    h("a", { href: url, download: "admittrace-" + record.year + "-over.json" }).click();
+    return JSON.stringify({ ...record, receipt, consent: true });
+  }
+  save.addEventListener("click", () => {
+    const body = finished();
+    if (!body) return;
+    cancel();
+    const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+    h("a", { href: url, download: "admittrace-" + reviewed.year + "-over.json" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    done.textContent = "已要求下載，尚未送出或公開。使用共用裝置時，請移除下載檔。";
+    say(false, "已要求下載，尚未送出或公開。使用共用裝置時，請移除下載檔。");
     agree.checked = false;
-    save.disabled = true;
+    buttons();
+  });
+  // 按下「送出」才載入 Turnstile，選擇下載的人不會連到 Cloudflare 的驗證程式。
+  send?.addEventListener("click", async () => {
+    const body = !busy && finished();
+    if (!body) return;
+    const job = ++attempt;
+    busy = true;
+    buttons();
+    say(false, "正在確認你不是機器人，出現核取方塊時請勾選。");
+    let failed = "human";
+    try {
+      const turnstile = await loadTurnstile();
+      if (job !== attempt) return;
+      const token = await askHuman(turnstile, human, "submit", id => { widget = id; });
+      if (job !== attempt) return;
+      // 送出期間鎖住欄位，結果才會對應到畫面上的內容
+      form.inert = origin.inert = true;
+      say(false, "送出中…");
+      failed = await deliver(body, token);
+    } catch { /* 驗證沒有載入或沒有通過 */ }
+    if (job !== attempt) return;
+    cancel();
+    buttons();
+    if (failed) {
+      if (failed === "receipt") receipt = null;
+      say(true, failure(failed));
+    } else {
+      actions.hidden = true;
+      say(false, "已送出，約一分鐘內會出現在", h("a", { href: "/live/" }, "即時回報"), "。要再填別的系組，直接改上面的選項。回報編號", h("code", { class: "sub-receipt" }, receipt),
+        "想刪除這一筆時需要這個編號，請自行記下。");
+    }
+    done.focus();
   });
   function refresh() {
     const allowed = open();
@@ -223,16 +387,16 @@ export function init() {
       origin.disabled = !allowed;
       changeSource();
     }
-    state.textContent = !year.value ? "目前沒有可填年度" : allowed ? "116 學年度 · 可填寫待審檔" : "116 學年度 · 尚未開放";
+    state.textContent = !year.value ? "目前沒有可填年度" : allowed ? "116 學年度 · " + (send ? "開放填寫" : "可填寫待審檔") : "116 學年度 · 尚未開放";
   }
   refresh();
   window.addEventListener("pageshow", refresh);
   document.addEventListener("visibilitychange", refresh);
   // 欄位各自處理完，再更新進度
   for (const type of ["change", "input", "click"]) origin.parentElement.addEventListener(type, progress);
-  function tick() {
+  // 開著這一頁等到放榜，時間一到整頁換成可以填寫，不必重新整理
+  if (!open() && year.value) startCountdown(opens, () => {
+    document.documentElement.dataset.open = "";
     refresh();
-    if (!open() && year.value) setTimeout(tick, Math.min(86400000, Math.max(1000, Date.parse(opens) - Date.now())));
-  }
-  tick();
+  });
 }

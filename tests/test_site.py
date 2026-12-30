@@ -209,7 +209,7 @@ def visit(browser, server):
     """開新的瀏覽環境。結束時檢查沒有程式錯誤、沒有外部請求，級分也沒有跑進網址。"""
     contexts, problems, requests = [], [], []
 
-    def start(path="/", scores=None, width=1280, height=900):
+    def start(path="/", scores=None, width=1280, height=900, first=False):
         context = browser.new_context(viewport={"width": width, "height": height}, has_touch=width < 700, is_mobile=width < 700)
         contexts.append(context)
         page = context.new_page()
@@ -218,6 +218,8 @@ def visit(browser, server):
         page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
         page.on("request", lambda r: requests.append((r.method, r.url, r.post_data)))
         page.goto(server + "/privacy/")
+        if not first:   # 落點說明只在第一次跳出，其他測試當作已經看過
+            page.evaluate("localStorage.setItem('at.placement-note', '1')")
         if scores:
             page.evaluate("s => localStorage.setItem('at.scores', JSON.stringify(s))", scores)
         page.goto(server + path)
@@ -725,9 +727,43 @@ def test_keyboard_can_open_a_result(visit):
     assert page.evaluate("document.activeElement.matches('.pocket, .pl-panel a')")
 
 
+@pytest.mark.parametrize("width, height", [(1280, 800), (360, 640)])
+def test_first_visit_explains_the_forecast(visit, width, height):
+    page = visit("/placement/", SCORES, width, height, first=True)
+    note, opener = page.locator("#pl-note"), page.locator("[data-pl-note-open]")
+    note.wait_for()
+    stages = json.loads((ROOT / "data/placement/backtest.json").read_text(encoding="utf-8"))["stages"]["全部"]
+    text = note.inner_text()
+    for words in ("預估落點，僅供參考", "116 年實際的簡章、成績和甄選會公告為準", "累計人數", "常見做法", "也有工具同樣使用累計人數",
+                  f"{stages['D']['n']:,} 個關卡", f"{stages['D']['mae']:.2f} 級分", f"{stages['A']['mae']:.2f} 級分"):
+        assert words in text, words
+    # 小螢幕也看得到按鈕，內容在視窗裡捲動，不會超出畫面
+    box, button = note.bounding_box(), page.get_by_role("button", name="我知道了")
+    assert box["y"] >= 0 and box["y"] + box["height"] <= height and box["x"] >= 0 and box["x"] + box["width"] <= width
+    assert button.bounding_box()["y"] + button.bounding_box()["height"] <= height
+    assert note.locator(".how-card").evaluate("e => e.scrollWidth <= e.clientWidth")
+    button.click()
+    assert not note.is_visible() and "僅供參考" in page.locator(".pl-warn").inner_text()
+    # 看過就不再自動跳出，想看時還能打開，Esc 和點外面都能關
+    page.reload()
+    page.wait_for_selector(".pl-result")
+    assert not note.is_visible()
+    opener.click()
+    assert note.is_visible()
+    page.keyboard.press("Escape")
+    assert not note.is_visible() and page.evaluate("document.activeElement.hasAttribute('data-pl-note-open')")
+    opener.click()
+    page.mouse.click(3, 3)
+    assert not note.is_visible()
+    opener.click()
+    note.get_by_role("link", name="結果公開").click()
+    assert not note.is_visible() and page.url.endswith("#method")
+
+
 def test_failed_download_offers_retry(visit, browser, server):
     context = browser.new_context()
     page = context.new_page()
+    page.add_init_script("localStorage.setItem('at.placement-note', '1')")
     page.route("**/placement.json*", lambda route: route.abort())
     page.goto(server + "/placement/")
     retry = page.get_by_role("button", name="重新載入")
@@ -927,7 +963,7 @@ def test_odds_still_work_when_ranks_fail_to_load(browser, server):
     page = context.new_page()
     page.route("**/ceec.json*", lambda route: route.abort())
     page.goto(server + "/privacy/")
-    page.evaluate("s => localStorage.setItem('at.scores', JSON.stringify(s))", SCORES)
+    page.evaluate("s => { localStorage.setItem('at.scores', JSON.stringify(s)); localStorage.setItem('at.placement-note', '1'); }", SCORES)
     page.goto(server + "/placement/?dept=001572")
     page.wait_for_selector(".pl-odds strong")
     assert "名" not in page.locator(".pl-nums").first.inner_text() and not page.locator("[data-pl-combo]").count()

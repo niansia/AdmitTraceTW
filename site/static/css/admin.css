@@ -1,0 +1,70 @@
+/* 管理員後台。版面沿用留言板，另外加上清單、權限和操作紀錄。 */
+.admin { max-width: 760px; margin: 0 auto; }
+.admin:has(.is-reports) { max-width: 1080px; }
+.admin [hidden] { display: none; }
+.admin > section > .sheet { max-width: 520px; margin: 28px auto 0; padding: 24px; }
+.admin h1 { margin-bottom: 8px; font-size: 24px; }
+.admin h1:focus { outline: none; }
+#admin-alert:not(:empty) { margin: 14px auto 0; padding: 10px 14px; border-radius: 8px; background: var(--warn-soft); color: var(--warn-ink); font-size: 15px; font-weight: 650; }
+#admin-alert.is-good:not(:empty) { background: var(--good-soft); color: var(--good-ink); }
+#admin-state { padding: 40px 0; text-align: center; }
+#admin-state:empty { display: none; }
+.admin-field { display: block; margin: 18px 0 0; color: var(--red-ink); font-size: 14px; font-weight: 700; }
+.admin-field input { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 17px; }
+.admin-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
+.admin-code { margin: 14px 0; padding: 14px 0; border-block: 3px double var(--red-line); font: 800 34px/1.2 var(--mono); letter-spacing: .06em; text-align: center; }
+.admin > section > .sheet .btn { margin-top: 20px; }
+.admin .btn:disabled { opacity: .55; cursor: default; }
+
+.admin-head h1 { margin: 0; }
+.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding-top: 18px; }
+.admin-head p { display: flex; align-items: center; gap: 4px 16px; margin: 0; }
+.admin-head .link-btn { min-height: 44px; }
+#admin-tabs { display: flex; gap: 4px; margin: 6px 0 4px; }
+#admin-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--ink-2); font-size: 15px; font-weight: 700; text-decoration: none; }
+#admin-tabs a[aria-current] { background: var(--pencil); color: var(--sheet); }
+.admin .board-seal { padding: 2px 8px; border-radius: 4px; background: var(--red); color: var(--sheet); font-size: 14px; font-weight: 800; }
+.admin .board-seal.is-helper { background: none; color: var(--red-ink); box-shadow: inset 0 0 0 1.6px var(--red-print); }
+
+.admin-row { position: relative; display: grid; gap: 3px; padding: 13px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.admin-row:hover { background: var(--red-soft); }
+.admin-row > .board-stamp { position: absolute; top: 10px; right: 0; font-size: 13px; }
+.admin-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-right: 92px; font-size: 16px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-warn, .board-meta b.admin-warn { color: var(--warn-ink); font-weight: 750; font-size: 14px; }
+.board-meta b.admin-new { padding: 1px 7px; border-radius: 9px; background: var(--pencil); color: var(--sheet); font-size: 12px; }
+.admin .board-post.is-staff .board-tools { display: flex; }
+.admin .is-off .board-body { opacity: .6; text-decoration: line-through; }
+.admin-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 8px 0; }
+.admin-tools:empty { display: none; }
+.admin-tools .btn, .admin-person .btn, .admin-pager .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.admin-write { margin-top: 22px; padding: 18px; }
+#admin-reply { display: block; width: 100%; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.7; resize: vertical; }
+.admin-states { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.admin-states label { position: relative; cursor: pointer; }
+.admin-states input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.admin-states span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--red-print); border-radius: 20px; color: var(--ink-2); font-size: 14px; font-weight: 650; }
+.admin-states input:checked + span { border-color: var(--pencil); background: var(--pencil); color: var(--sheet); }
+.admin-states input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.admin-pair { display: grid; gap: 18px; margin-top: 14px; }
+.admin-pair .sheet { padding: 18px; }
+.admin-pair h2 { font-size: 20px; }
+.admin-claim { margin: 12px 0; padding: 10px 0; border-block: 3px double var(--red-line); font-size: 17px; font-weight: 700; }
+.admin-claim b { font: 800 36px/1.1 var(--mono); }
+.admin dl { margin: 0; }
+.admin dt { color: var(--red-ink); font-size: 13px; font-weight: 700; }
+.admin dd { margin: 0; }
+.admin dl > div { margin-bottom: 10px; }
+.admin-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.admin-shots figure { margin: 0 0 16px; }
+.admin-shots figcaption { margin-bottom: 6px; color: var(--ink-2); font-size: 14px; }
+.admin-shots img { display: block; max-width: 100%; border-radius: 8px; background: #fff; }
+@media (min-width: 900px) { .admin-pair { grid-template-columns: 380px minmax(0, 1fr); align-items: start; } }
+
+.admin-person { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.admin-person p { margin: 0; }
+.admin-person .note { margin-top: 5px; }
+.admin-on { margin-left: 8px; color: var(--good-ink); font-size: 13px; font-weight: 700; }
+.admin-log { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.admin-log li { display: grid; grid-template-columns: 6.6em minmax(5em, auto) minmax(0, 1fr); gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.admin-log li > span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }

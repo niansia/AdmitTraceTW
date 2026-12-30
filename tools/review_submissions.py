@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sqlite3
+from collections import Counter
 from pathlib import Path
 
 from aggregate import build_model
@@ -63,6 +64,16 @@ def enqueue(conn, indices, raw, *, now=None):
             ):
                 raise ValueError("回報編號已使用，資料不一致")
     return "待審" if added else "同一份檔案已匯入，不增加筆數"
+
+
+def records(path):
+    """下載的 .json 是一筆，線上匯出的 .jsonl 一列一筆。過大的內容只讀到上限，由 enqueue 拒收。"""
+    with path.open("rb") as f:
+        if path.suffix != ".jsonl":
+            yield f.read(2049)
+            return
+        while line := f.readline(2050):
+            yield line.rstrip(b"\r\n")
 
 
 def inspect_candidate(conn, candidate, model, indices):
@@ -182,16 +193,19 @@ def main():
     try:
         if args.command == "import":
             for i, path in enumerate(args.files, 1):
+                counts = Counter()
                 try:
-                    with path.open("rb") as f:
-                        print(i, enqueue(db, indices, f.read(2049)))
-                except (ValueError, OSError) as e:
-                    print(
-                        i,
-                        "拒收",
-                        str(e) if isinstance(e, ValueError) else "檔案無法讀取",
-                    )
+                    for n, raw in enumerate(records(path), 1):
+                        try:
+                            counts[enqueue(db, indices, raw)] += 1
+                        except ValueError as e:
+                            print(i, f"第 {n} 筆", "拒收", e)
+                            counts["拒收"] += 1
+                            failed = True
+                except OSError:
+                    print(i, "拒收", "檔案無法讀取")
                     failed = True
+                print(i, "、".join(f"{k} {v} 筆" for k, v in counts.items()) or "沒有資料")
         elif args.command == "list":
             for row in db.execute("SELECT * FROM candidates ORDER BY id"):
                 status, reason = inspect_candidate(db, row, model, indices)

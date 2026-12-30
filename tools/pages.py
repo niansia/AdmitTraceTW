@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import json
 from html import escape
+from pathlib import Path
 
 from common import (
     GROUPS, MIN_N, STAGE_NAMES, STAGE_SHORT, SUBJECT_NAMES, combo_key, combo_label,
 )
 from cumulative import source_links
 from intro.page import load as load_intro
-from submission import OPENS, SCHEDULE, YEAR
+from submission import BOARD_DAYS, HIDDEN_DAYS, IMAGE_DAYS, KEEP_DAYS, OPENS, SCHEDULE, YEAR
 from web_reports import platform, platforms
 
 SITE_NAME = "AdmitTraceTW"
@@ -23,6 +24,7 @@ CONTACT_BUTTON = (f'<a class="btn btn-ink" href="mailto:{CONTACT}?subject=AdmitT
                   '寫信給 Niansia</a>')
 CONTACT_TEXT = f'<p>{CONTACT}</p>'
 REPO = "https://github.com/niansia/AdmitTraceTW"
+BACKTEST = Path(__file__).resolve().parents[1] / "data/placement/backtest.json"
 AUTHOR = {"@type": "Person", "@id": "https://niansia.com/#me", "name": "Niansia", "url": "https://niansia.com/"}
 LICENSE_URL = "https://creativecommons.org/licenses/by-nc/4.0/"
 NUMERALS = "一二三四五六七八九十"
@@ -31,6 +33,7 @@ NUMERALS = "一二三四五六七八九十"
 # 一階放榜，也就是開放填寫的時間。版面上的「放榜前／放榜後」都由這個時間切換。
 OPENS_DAY = f"{OPENS.month} 月 {OPENS.day} 日"
 OPENS_TEXT = f"{OPENS_DAY}上午 {OPENS.hour} 點"
+OPENS_WEEK = "一二三四五六日"[OPENS.weekday()]
 REMINDER = f"/static/download/{YEAR}-over.ics"
 
 
@@ -46,6 +49,7 @@ ICONS = {
     "card": '<rect x="4" y="3" width="16" height="18" rx="2"/><ellipse cx="9" cy="8.5" rx="2" ry="1.4"/><ellipse cx="15" cy="8.5" rx="2" ry="1.4" fill="currentColor"/><ellipse cx="9" cy="13" rx="2" ry="1.4" fill="currentColor"/><ellipse cx="15" cy="13" rx="2" ry="1.4"/><path d="M8 17.5h8"/>',
     "edit": '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     "book": '<path d="M12 6.4C9.8 4.9 6.8 4.4 3 4.7v13.6c3.8-.3 6.8.3 9 1.8 2.2-1.5 5.2-2.1 9-1.8V4.7c-3.8-.3-6.8.2-9 1.7Z"/><path d="M12 6.4v13.7"/>',
+    "auto": '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     "moon": '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -59,6 +63,7 @@ ICONS = {
     "report": '<path d="M12.5 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.5a2 2 0 0 1 2 2v3.5"/><path d="M8 8h5.5M8 12h3"/><path d="m12.8 17.7.5-2.7 5.7-5.7a1.56 1.56 0 0 1 2.2 2.2l-5.7 5.7z"/>',
     "calendar": '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
     "permit": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="M5.5 15.5c.6-1.3 1.7-1.8 3-1.8s2.4.5 3 1.8M14.5 10h3.5M14.5 14h3.5"/>',
+    "board": '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.8h6v3H9z"/><path d="M8 11h8M8 15h5"/>',
     "plus": '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     "pencil": '<path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M5 19h14"/>',
 }
@@ -186,7 +191,11 @@ TABBAR = {"/advice/": "學長姐", "/interviews/": "面試題"}   # 窄螢幕放
 # 建站時會算出雜湊放進安全性標頭，改了內容不必另外登記。
 THEME_SCRIPT = (f'if(Date.now()>={int(OPENS.timestamp() * 1000)})document.documentElement.dataset.open="";'
                 'try{var d=document.documentElement.dataset,g=function(k){return localStorage.getItem("at."+k)||""},t=g("theme");'
-                'if(t)d.theme=t;if(g("scores").length>2)d.scored="";if(/[?&]dept=./.test(location.search))d.single=""}catch(e){}')
+                'if(t=="light"||t=="dark")d.theme=t;if(g("scores").length>2)d.scored="";if(/[?&]dept=./.test(location.search))d.single=""}catch(e){}')
+
+
+# 只有這幾頁需要的樣式
+STYLES = {"submit": ("submit",), "flag": ("submit",), "interviews": ("interviews",), "board": ("board",), "admin": ("board", "admin")}
 
 
 def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=None, full_title=False, index=True):
@@ -209,13 +218,15 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
         demo = ('<div class="demo-banner" role="note"><span class="demo-stamp">示範資料</span>'
                 '<span>目前的門檻與回報都是程式隨機產生的，只用來預覽版面，不是真實篩選結果。</span></div>')
     menu = [row for row in NAV if row[0] != "/placement/" or ctx.get("has_placement")]
+    if ctx.get("sitekey"):
+        menu.append(("/board/", "留言板", "board"))
     if not ctx.get("interviews"):
         menu = [row for row in menu if row[0] != "/interviews/"]
     nav = "".join(
         f'<a href="{href}"{" aria-current=page" if active == href else ""}>{esc(label)}</a>' for href, label, _ in menu)
     tabbar = "".join(
         f'<a href="{href}"{" aria-current=page" if active == href else ""}>{icon(ic)}<span>{esc(TABBAR.get(href, label))}</span></a>'
-        for href, label, ic in menu if href != "/data/")
+        for href, label, ic in menu if href not in ("/data/", "/board/"))
     v = ctx["asset_version"]
     return f"""<!doctype html>
 <html lang="zh-Hant-TW">
@@ -238,8 +249,7 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
 <link rel="icon" href="/static/img/favicon-32.png?v=owl" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=owl">
 <link rel="stylesheet" href="/static/css/style.css?v={v}">
-{'<link rel="stylesheet" href="/static/css/submit.css?v=' + v + '">' if page == "submit" else ""}
-{'<link rel="stylesheet" href="/static/css/interviews.css?v=' + v + '">' if page == "interviews" else ""}
+{"".join(f'<link rel="stylesheet" href="/static/css/{name}.css?v={v}">' for name in STYLES.get(page, ()))}
 <script>{THEME_SCRIPT}</script>
 {ld}
 </head>
@@ -253,7 +263,14 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
     <div class="header-tools">
       <a class="report-btn" href="/submit/"{" aria-current=page" if active == "/submit/" else ""} aria-label="填寫超篩回報">{icon("report", "ic ic-sm")}<span><span class="rb-more">填寫</span>回報</span></a>
       <button class="icon-btn" type="button" data-open-search aria-label="搜尋校系">{icon("search")}</button>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="切換深色／淺色">{icon("moon", "ic ic-moon")}{icon("sun", "ic ic-sun")}</button>
+      <div class="theme-pick">
+        <button class="icon-btn" type="button" data-theme-open aria-expanded="false" aria-controls="theme-menu" aria-label="畫面配色">{icon("auto", "ic ic-auto")}{icon("sun", "ic ic-sun")}{icon("moon", "ic ic-moon")}</button>
+        <div class="theme-menu" id="theme-menu" role="radiogroup" aria-label="畫面配色" hidden>
+          <label><input type="radio" name="theme" value="" checked>{icon("auto", "ic ic-sm")}<span>自動<small>跟著瀏覽器</small></span></label>
+          <label><input type="radio" name="theme" value="light">{icon("sun", "ic ic-sm")}<span>淺色</span></label>
+          <label><input type="radio" name="theme" value="dark">{icon("moon", "ic ic-sm")}<span>深色</span></label>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -276,12 +293,12 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
     <nav class="footer-links" aria-label="頁尾">
       <a href="/submit/">填寫超篩回報</a><a href="/over/">歷年超篩回報</a>
       <a href="/data/">資料來源與方法</a><a href="/privacy/">隱私說明</a>
-      <a href="/report/">聯絡與勘誤</a>
+      {'<a href="/board/">留言板</a>' if ctx.get("sitekey") else ""}<a href="/report/">聯絡與勘誤</a>
     </nav>
     <div class="footer-contact">
       {CONTACT_LINK}
       <a href="https://github.com/niansia" rel="author">GitHub @niansia</a>
-      <span>若這個專案對你有幫助，歡迎到 <a href="{REPO}">AdmitTraceTW 按 ★ Star</a>（目前為私人專案）。</span>
+      <span>若這個專案對你有幫助，歡迎到 <a href="{REPO}">AdmitTraceTW 按 ★ Star</a>。</span>
     </div>
     <p class="footer-note">倍率門檻與學生回報分開標示。歷年資料和落點預測都只供參考，不代表今年的錄取結果。最新規定請查閱<a href="https://www.cac.edu.tw/">大學甄選入學委員會</a>公告。</p>
   </div>
@@ -304,8 +321,9 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
 
 
 # ── 共用元件 ─────────────────────────────────────────────────────
-def report_slip():
+def report_slip(ctx):
     """填寫回報的入口卡，像答案卡撕下來的回條。放榜前後兩種內容都寫在頁面上，由 data-open 切換，不等程式載入。"""
+    live = '<a class="slip-cal" href="/live/">看即時回報</a>' if ctx.get("sitekey") else ""
     return f"""<section class="slip" aria-label="填寫超篩回報">
   <div class="slip-wait">
     <p class="slip-date"><small>開放填寫</small><b>{OPENS.month}/{OPENS.day}</b><small>上午 {OPENS.hour} 點</small></p>
@@ -317,7 +335,7 @@ def report_slip():
     <p class="slip-date">{icon("report")}</p>
     <div class="slip-main"><h2>放榜了，超篩備註寫了什麼？</h2>
       <p>把 {YEAR} 年備註裡的科目和最低級分抄過來就好，不用姓名、成績或截圖。</p>
-      <p class="slip-go"><a class="btn btn-ink" href="/submit/">{icon("report", "ic ic-sm")}填寫回報</a></p></div>
+      <p class="slip-go"><a class="btn btn-ink" href="/submit/">{icon("report", "ic ic-sm")}填寫回報</a>{live}</p></div>
   </div>
 </section>"""
 
@@ -328,6 +346,169 @@ def report_line(code="", what="你也"):
     return (f'<a class="report-line" href="{href}">{icon("report", "ic ic-sm")}'
             f'<span class="slip-wait">{what}有超篩級分？{YEAR} 學年度 {OPENS_DAY}放榜後開放填寫</span>'
             f'<span class="slip-now">{what}有 {YEAR} 年的超篩備註嗎？<b>填寫回報</b></span>{icon("arrow", "ic ic-xs")}</a>')
+
+
+def live_block(ctx, code):
+    """校系頁上的當年即時回報。放榜後才顯示，內容由 live.js 向收件端讀取。"""
+    if not ctx.get("sitekey") or not code:
+        return ""
+    return f"""<section class="live slip-now" data-live="{esc(code)}" aria-labelledby="live-title">
+      <div class="live-head"><h3 id="live-title">{YEAR} 年超篩回報</h3><a class="link-btn" href="/live/">看全部校系</a></div>
+      <div data-live-rows></div>
+      <p class="note" data-live-state role="status">{YEAR} 年回報載入中…</p>
+    </section>"""
+
+
+def live_page(ctx):
+    body = f"""
+<nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><span>即時回報</span></nav>
+<header class="list-head">
+  <h1>{YEAR} 年超篩即時回報</h1>
+  <p class="lede">考生從自己的篩選結果抄下來的超篩最低級分，送出後約一分鐘就會出現。看到不對的，按旁邊的「檢舉」。</p>
+</header>
+{report_line()}
+<section class="slip-wait"><div class="sheet"><p class="empty">{OPENS_DAY}上午 {OPENS.hour} 點放榜後開始收件，屆時這裡會列出最新的回報。先看<a href="/over/">歷年超篩回報</a>。</p></div></section>
+<section class="slip-now" data-live-all aria-label="{YEAR} 年回報清單">
+  <div class="over-filter">
+    <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" data-live-search placeholder="校名、科系或代碼" aria-label="篩選即時回報"></label>
+    <label class="select-field"><select data-live-sort aria-label="排序"><option value="">最新的在前</option><option value="count">筆數多的在前</option></select></label>
+  </div>
+  <p class="note" data-live-state role="status">載入中…</p>
+  <div class="sheet flush"><div class="live-list" data-live-rows></div><p class="empty" data-live-empty hidden></p></div>
+  <button type="button" class="btn btn-ghost btn-block" data-live-more hidden>顯示更多</button>
+  <p class="note">同一個網路一天內對同一系組只算一筆。{YEAR} 年的回報還沒納入劃卡試算。</p>
+  <noscript><p class="note">請啟用 JavaScript 才能載入即時回報。</p></noscript>
+</section>"""
+    return layout(ctx, path="/live/", title=f"{YEAR} 年超篩即時回報", page="live", active="/", body=body,
+                  desc=f"{YEAR} 學年度大學申請入學超額篩選最低級分，由考生依個人篩選結果即時回報，可依校系查詢。")
+
+
+FLAG_REASONS = [("note", "和我自己的結果備註不同"), ("floor", "比官方公布的最低級分還低"),
+                ("subject", "科目或系組不對"), ("fake", "看起來是亂填的")]
+
+
+def flag_page(ctx):
+    reasons = "".join(f'<label><input type="radio" name="reason" value="{k}">{esc(t)}</label>' for k, t in FLAG_REASONS)
+    body = f"""
+<nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><a href="/live/">即時回報</a><span>／</span><span>檢舉</span></nav>
+<div class="sub-wrap flag-wrap">
+  <header class="list-head"><h1>檢舉一項回報</h1>
+    <p class="lede">選出有問題的那一項和原因就能送出，不用留姓名。附上你的結果截圖會更快核對。</p></header>
+  <div class="sheet sub-entry">
+    <p id="flag-state" role="status">{OPENS_DAY}放榜後才開放。</p>
+    <div id="flag-form" hidden>
+      <fieldset><legend>哪一項有問題？</legend><div id="flag-items"></div></fieldset>
+      <fieldset><legend>哪裡不對？</legend>{reasons}</fieldset>
+      <div class="flag-shot" id="flag-shot" role="group" aria-labelledby="flag-shot-title">
+        <strong id="flag-shot-title">附上你的結果截圖（選填）</strong>
+        <p>只要拍到校系和備註那一列。電腦可以直接按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上，或把圖片拖進來。</p>
+        <label class="btn btn-ghost flag-pick">選擇圖片<input id="flag-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <p id="flag-shot-error" role="alert"></p>
+        <div id="flag-edit" hidden>
+          <p><strong>在圖上拖曳，把姓名、應試號碼和個人級分塗黑。</strong></p>
+          <canvas id="flag-canvas" width="1" height="1" role="img" aria-label="你附上的截圖，可以拖曳塗黑"></canvas>
+          <p class="flag-tools"><button type="button" class="link-btn" id="flag-undo" disabled>復原一格</button><button type="button" class="link-btn" id="flag-drop">移除圖片</button></p>
+          <label><input id="flag-agree" type="checkbox">已塗掉個人資料，同意只給站長和獲准的管理員核對，核對後刪除</label>
+        </div>
+      </div>
+      <button class="btn btn-ink btn-block" id="flag-send" type="button" disabled>送出檢舉</button>
+      <div id="flag-human" data-sitekey="{esc(ctx["sitekey"])}"></div>
+    </div>
+    <p id="flag-done" role="status" tabindex="-1"></p>
+    <p class="note">有人檢舉就會標示出來，並排進待審。三個不同網路都檢舉同一項時會先隱藏，由站長或管理員決定保留或移除。同一個網路一天對同一項只算一次。<a href="/privacy/#online">隱私說明</a></p>
+  </div>
+</div>"""
+    return layout(ctx, path="/flag/", title="檢舉一項回報", desc="檢舉一項不正確的超篩即時回報。", body=body, page="flag", active="/", index=False)
+
+
+BOARD_KINDS = [("idea", "建議"), ("bug", "回報問題"), ("talk", "聊聊")]
+BOARD_REASONS = [("private", "露出個人資料"), ("abuse", "罵人或騷擾"), ("spam", "廣告或洗版"), ("other", "其他不適合公開的內容")]
+
+
+def board_page(ctx):
+    """留言板。清單、單則、寫留言同一時間只顯示一個，內容由 board.js 畫上。"""
+    kinds = "".join(f'<label><input type="radio" name="kind" value="{k}"><span>{t}</span></label>' for k, t in BOARD_KINDS)
+    reasons = "".join(f'<label><input type="radio" name="reason" value="{k}">{t}</label>' for k, t in BOARD_REASONS)
+    states = "".join(f'<button type="button" data-state="{k}" aria-pressed="{str(not k).lower()}">{t}</button>'
+                     for k, t in [("", "全部"), ("doing", "處理中"), ("done", "已完成"), ("declined", "已否決")])
+    body = f"""
+<nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><a href="/board/" data-board-home>留言板</a></nav>
+<div class="board">
+  <section id="board-list">
+    <header class="list-head board-head">
+      <div><h1>留言板</h1><p class="lede">想要的功能、哪裡怪怪的、想聊的事都可以寫。站長和管理員會回覆，並標上處理結果。</p></div>
+      <a class="btn btn-ink" href="?new=1" id="board-new">寫留言</a>
+    </header>
+    <div class="board-bar"><div class="board-tabs" role="group" aria-label="處理結果">{states}</div>
+      <label class="quiet-select"><select id="board-sort" aria-label="排序"><option value="">最新的在前</option><option value="likes">最多同感</option></select></label></div>
+    <div id="board-rows"></div>
+    <p class="empty" id="board-state" role="status">載入中…</p>
+    <button type="button" class="btn btn-ghost btn-block" id="board-more" hidden>載入更早的留言</button>
+    <p class="note" id="board-mine" hidden>這台裝置記得你留過的留言，所以你可以自己刪除。<button type="button" class="link-btn" id="board-forget">清除紀錄</button></p>
+  </section>
+  <section id="board-thread" hidden>
+    <h1 class="sr-only" tabindex="-1">一則留言</h1>
+    <div id="board-posts"></div>
+  </section>
+  <section id="board-write" class="sheet" hidden>
+    <h1 id="board-write-title" tabindex="-1">寫留言</h1>
+    <fieldset class="board-kinds" id="board-kinds"><legend>這則是</legend><div>{kinds}</div></fieldset>
+    <label class="board-text" for="board-text">內容</label>
+    <textarea id="board-text" rows="4" maxlength="1200" aria-describedby="board-rule board-count"></textarea>
+    <p class="board-meter"><span id="board-rule">送出後馬上公開。不要寫姓名、准考證號碼，也不能放網址、信箱或電話。</span><span id="board-count" aria-live="off">0／500</span></p>
+    <p id="board-error" role="alert"></p>
+    <button type="button" class="btn btn-ink" id="board-send" disabled>送出</button>
+  </section>
+  <section id="board-flag" class="sheet" hidden>
+    <h2 id="board-flag-title" tabindex="-1">檢舉這則留言</h2>
+    <blockquote id="board-flag-quote"></blockquote>
+    <fieldset><legend>原因</legend>{reasons}</fieldset>
+    <p id="board-flag-error" role="alert"></p>
+    <p class="board-acts"><button type="button" class="btn btn-ink" id="board-flag-send" disabled>送出檢舉</button><button type="button" class="btn btn-ghost" id="board-flag-cancel">取消</button></p>
+  </section>
+  <div id="board-human" data-sitekey="{esc(ctx["sitekey"])}"></div>
+  <p id="board-done" role="status" tabindex="-1"></p>
+  <p class="note board-foot">名字蓋了章、寫著「站長」或「管理」的，才是本站的回覆。看到不適合的留言可以檢舉，累積幾個人檢舉會先隱藏。<a href="/privacy/#board">留言怎麼保存</a></p>
+  <noscript><p class="note">請啟用 JavaScript 才能載入留言。</p></noscript>
+</div>"""
+    return layout(ctx, path="/board/", title="留言板", desc="對 AdmitTraceTW 的建議、問題回報和討論，站長和管理員會回覆並標示處理結果。", body=body, page="board", active="/board/", index=False)
+
+
+def admin_page(ctx):
+    """管理員後台。考生用不到，所以其他頁都不連過來。不放進網站地圖只是避免混淆，安全性不靠別人找不到。"""
+    body = """
+<div class="admin">
+  <p id="admin-state" role="status">載入中…</p>
+  <section id="admin-login" hidden><div class="sheet">
+    <h1>管理員登入</h1>
+    <p>用這台裝置的指紋、臉部或 PIN 登入，沒有密碼。第一次使用請先打開站長給你的邀請連結。</p>
+    <button type="button" class="btn btn-ink btn-block" id="admin-enter">登入</button>
+  </div></section>
+  <section id="admin-join" hidden><div class="sheet">
+    <div id="admin-form">
+      <h1 id="admin-role"></h1>
+      <p id="admin-can"></p>
+      <label class="admin-field" id="admin-name-row">暱稱<input type="text" id="admin-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
+      <p class="admin-preview">考生會看到 <b class="board-seal" id="admin-preview"></b></p>
+      <button type="button" class="btn btn-ink btn-block" id="admin-create" disabled>用這台裝置註冊</button>
+      <p class="note">接著會請你用指紋、臉部或 PIN 建立 passkey。本站只存暱稱、公開金鑰和你在後台的操作紀錄，不需要信箱、電話或密碼。</p>
+    </div>
+    <div id="admin-made" hidden>
+      <h1 tabindex="-1">把確認碼告訴站長</h1>
+      <p class="admin-code" id="admin-code"></p>
+      <p>請用電話或原本聊天的地方傳給站長。站長核對後，你就能登入。</p>
+      <button type="button" class="btn btn-ink btn-block" id="admin-made-enter">站長確認好了，登入</button>
+    </div>
+  </div></section>
+  <section id="admin-desk" hidden>
+    <header class="admin-head"><h1>後台</h1><p><b id="admin-me"></b><button type="button" class="link-btn" id="admin-leave">登出</button><button type="button" class="link-btn" id="admin-leave-all">登出所有裝置</button></p></header>
+    <nav id="admin-tabs" aria-label="後台"></nav>
+    <div id="admin-body"></div>
+  </section>
+  <p id="admin-alert" role="alert"></p>
+  <noscript><p class="note">請啟用 JavaScript。</p></noscript>
+</div>"""
+    return layout(ctx, path="/admin/", title="管理員", desc="AdmitTraceTW 管理員後台。", body=body, page="admin", index=False)
 
 
 def sparkline(d, years, w=96, h=30):
@@ -485,6 +666,7 @@ def over_page(ctx, model):
     years = sorted({year for d in depts for year in d["years"]}, reverse=True)
     options = "".join(f'<option value="{yr}">{yr} 學年度</option>' for yr in years)
     span = year_span(model["years"])
+    live_link = f'<p class="slip-now live-go"><a href="/live/">看 {YEAR} 年即時回報 {icon("arrow", "ic ic-xs")}</a></p>' if ctx.get("sitekey") else ""
     body = f"""
 <nav class="crumbs" aria-label="路徑"><a href="/">首頁</a><span>／</span><span>超篩回報</span></nav>
 <header class="list-head">
@@ -492,7 +674,7 @@ def over_page(ctx, model):
   <p class="lh-meta"><span>{span} 學年度</span><span>共 {len(rows)} 項</span></p>
   <p class="lede">最後一關同分又超過名額時，才會比超篩。甄選會沒有公布超篩級分，這裡整理學生問卷的回報，以及 Dcard 和 Threads 上公開分享的級分。</p>
 </header>
-{report_line()}
+{report_line()}{live_link}
 <section class="over-section" id="over" aria-label="超篩回報清單">
       <div class="over-filter">
         <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" data-over-search placeholder="校名、科系或代碼" aria-label="篩選超篩回報"></label>
@@ -574,6 +756,8 @@ def home_page(ctx, model):
         rows.append(("/advice/", "學長姐怎麼準備", "letter"))
     if new:
         rows.append(("/data/#new-programs", "今年有哪些新系組", "plus"))
+    if ctx.get("sitekey"):
+        rows.append(("/board/", "想說什麼都可以留言", "board"))
     beyond = '<nav class="ask" aria-label="分數以外">' + "".join(
         f'<a href="{href}">{icon(ic, "ic ask-ic")}<span>{title}</span>{icon("arrow", "ic ic-xs")}</a>' for href, title, ic in rows) + "</nav>"
     ahead = ""
@@ -598,7 +782,7 @@ def home_page(ctx, model):
   </section>
   <aside class="home-card">{omr_scorecard(paths=score_paths(ctx, years))}</aside>
   <div class="home-browse">{browse}</div>
-  <div class="home-slip">{report_slip()}</div>
+  <div class="home-slip">{report_slip(ctx)}</div>
   <div class="home-more">{beyond}{explain}</div>
 </div>
 """
@@ -1063,10 +1247,11 @@ def dept_page(ctx, d, model):
     headlines = "".join(headline_field(d, y, default) for y in ys)
     picker = (f'<div class="year-picker"><span class="yp-label">學年度</span>'
               f'<div class="year-tabs" role="tablist" aria-label="學年度">{tabs}</div></div>')
+    this_year = (ctx.get("placement") or {}).get("codes", {}).get(d["code"], "")
     items = [("gates", "各關門檻", 0)]
     sections = [folio_page("gates", f"""<h2 class="sr-only">各關卡門檻</h2>
-  <div class="sheet">{picker}{panels}
-    {report_line((ctx.get("placement") or {}).get("codes", {}).get(d["code"], ""), "你在本系")}
+  <div class="sheet">{live_block(ctx, this_year)}{picker}{panels}
+    {report_line(this_year, "你在本系")}
     <details class="howto"><summary>這些關卡怎麼看？</summary>
       <p>通過檢定後，依序比各關的級分。同一關列出好幾科時，加總這些科目再比。</p>
       <p>最後一關剛好達到最低級分，且同分人數超出預計甄試人數時，才會逐項比超篩。歷年結果只供參考，請另核對檢定及其他資格。</p>
@@ -1248,6 +1433,35 @@ def group_page(ctx, group, slug, depts, model):
 
 
 # ── 落點分析 ────────────────────────────────────────────────────
+def placement_note(data):
+    """落點分析的說明：是預估、怎麼分析、和常見做法哪裡不同。第一次進來會自己打開，之後按頁首的按鈕看。
+    「常見做法」整理自各家公開說明，不點名。回測數字一律讀 backtest.json，不手寫。"""
+    stages = json.loads(BACKTEST.read_text(encoding="utf-8"))["stages"]["全部"]
+    ours, before = stages["D"], stages["A"]
+    years, test = data["history"], data["backtest_years"]
+    rows = (("看什麼", "近年的最低級分，或站上考生的選填與瀏覽", f"{years[0]}–{years[-1]} 年門檻，加上大考中心的全國累計人數"),
+            ("給什麼", "星號、燈號或分區", "達標機率，以及每一關門檻可能的範圍"),
+            ("準不準", "公開說明多半沒提", f'用過去年度驗證，<a href="#method" data-pl-note-more>結果公開</a>'))
+    table = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in rows)
+    return f"""<dialog class="how" id="pl-note" aria-labelledby="pl-note-title">
+  <div class="how-card">
+    <h2 id="pl-note-title" tabindex="-1" autofocus>這裡的落點怎麼來的？</h2>
+    <p class="how-warn">{icon("info", "ic ic-sm")}<span><b>這是預估落點，僅供參考。</b>請以 {data["year"]} 年實際的簡章、成績和甄選會公告為準。這裡只估第一階段的學測倍率，不含超篩、英聽、術科、APCS 和第二階段，也不保證錄取。</span></p>
+    <h3>怎麼分析</h3>
+    <ol>
+      <li><b>先換成全國位置。</b>每年題目難易不同，所以用累計人數，把歷年門檻換成全國大約第幾名，再拿來比較。</li>
+      <li><b>再看多年走勢。</b>近年的比重較高，並由統計模型依今年的名額、倍率變動和過去的起伏修正。</li>
+      <li><b>最後給範圍和機率。</b>逐關估出門檻可能落在哪裡，再合併成每一關都達標的機率。</li>
+    </ol>
+    <h3>和常見的落點工具哪裡不同</h3>
+    <table><thead><tr><td></td><th scope="col">常見做法</th><th scope="col">這裡</th></tr></thead><tbody>{table}</tbody></table>
+    <p class="note">{test[0]}–{test[-1]} 年共 {ours["n"]:,} 個關卡，預測和實際門檻平均差 {ours["mae"]:.2f} 級分，直接照抄前一年是 {before["mae"]:.2f} 級分。標示「歷史資料少」的系組誤差更大。</p>
+    <p class="note">各家做法不同，也有工具同樣使用累計人數。整理自各家公開說明，2026 年 12 月。</p>
+  </div>
+  <div class="how-go"><button class="btn btn-ink" type="button" data-pl-note-close>我知道了</button></div>
+</dialog>"""
+
+
 def placement_page(ctx, data):
     year, scale = data["year"], data["table_year"]
     title = f"{year} 學年度落點分析"
@@ -1301,6 +1515,7 @@ def placement_page(ctx, data):
   <h1>{title}</h1>
   {mode_switch(ctx, "placement")}
   <p class="lh-meta">估算第一階段達標機率，不是錄取機率。<b>目前以 {scale} 年級分表示。</b><a class="nowrap" href="#method">機率怎麼看</a></p>
+  <p class="pl-warn">{icon("info", "ic ic-sm")}<span>預估落點僅供參考，<span class="nowrap">請以 {year} 年實際情況為準。</span></span><button type="button" class="link-btn" data-pl-note-open aria-haspopup="dialog">怎麼算的？和別家哪裡不同</button></p>
 </header>
 <div class="check-layout pl-layout is-loading">
   <div class="pl-focus" data-pl-focus role="group" aria-label="目前只看一個系組" hidden></div>
@@ -1332,7 +1547,8 @@ def placement_page(ctx, data):
     {switch}
   </div>
   <p class="note pl-source">{data["setting_year"]} 年名額與倍率由 <a href="https://university-tw.ldkrsi.men/caac/">University TW</a> 整理，另有 {n_previous} 個系組沿用前一年設定。級分分布來自<a href="https://www.ceec.edu.tw/">大考中心</a>。歷年資料可能有缺漏，請以正式招生簡章為準。<a href="/data/">歷年回報核對方式</a></p>
-</section>"""
+</section>
+{placement_note(data)}"""
     return layout(ctx, path="/placement/", title=title,
                   desc=f"{title}，以 {scale} 年級分估算申請入學第一階段學測倍率達標機率，查閱各關預測範圍與歷年超篩回報。",
                   body=body, page="placement", active="/placement/")
@@ -1512,26 +1728,68 @@ def data_page(ctx, model):
                   body=body, active="/data/")
 
 
+REPORT_OFFLINE = """  <p>本站沒有廣告，不販售個人資料。<a href="/submit/">超篩回報</a>僅在瀏覽器核對與下載，不會自動送出。檔案包含學年度、系組代碼、比序、科目、超篩門檻、來源聲明、同意狀態、格式版本與單次隨機回報編號。編號只供辨識同一份檔案，與帳號或裝置無關。使用共用裝置時請刪除下載的檔案。</p>"""
+
+
+BOARD_KEPT = """    <div><dt>留言紀錄</dt><dd>記住哪幾則留言是你寫的、你對哪幾則按過同感，這樣才能自己刪除，也不會重複按。</dd><dd><b>清除</b>到<a href="/board/">留言板</a>清單底部按「清除紀錄」。清除後就不能自己刪除之前的留言。</dd></div>
+"""
+
+
+def online_privacy():
+    """線上收件的說明。收件端 worker/ 的實際做法有變動時，這裡要一起改。"""
+    return f"""
+<section>{q_head(2, "線上送出的回報")}<div class="sheet" id="online">
+  <p>在<a href="/submit/">填寫頁</a>按下「送出」後，只有你核對過的那一筆會傳給本站，約一分鐘內公開在<a href="/live/">即時回報</a>，不經人工審核。其他人可以檢舉，再由站長或管理員決定保留或移除。</p>
+  <dl class="keep-list">
+    <div><dt>收了什麼</dt><dd>學年度、系組代碼、比序、科目、超篩最低級分、收件日期，以及一組隨機的回報編號。檢舉只記錄對象、選的原因和日期。</dd><dd><b>不存</b>姓名、准考證號碼、你的級分、IP 位址或任何自由填寫的文字。</dd></div>
+    <div><dt>保存多久</dt><dd>線上的回報與檢舉最多保留 {KEEP_DAYS} 天，到期自動刪除。資料庫服務的還原備份最多再留 30 天。</dd><dd><b>整理</b>回報會下載到站長的電腦，核對後併入歷年資料，內容和你送出的相同。</dd></div>
+    <div><dt>檢舉附的截圖</dt><dd>選填。你可以先塗黑個人資料，圖片在你的裝置上縮小並重新編碼，拍攝時間、地點和塗黑前的內容都不會傳出來。</dd><dd><b>用途</b>只有站長和獲准處理檢舉的管理員看得到，不會公開。決定保留或移除後就刪除，還沒處理的最多留 {IMAGE_DAYS} 天。</dd></div>
+    <div><dt>怎麼刪除</dt><dd>寄信到 <a href="mailto:{CONTACT}">{CONTACT}</a>，附上送出後顯示的回報編號。</dd><dd><b>注意</b>沒有編號就無法分辨哪一筆是你的。</dd></div>
+    <div><dt>防止灌票</dt><dd>同一個網路短時間送出太多次會暫停。判斷用的代號由 IP 單向換算，無法還原，每小時更換，不寫進資料庫。</dd><dd><b>每天上限</b>同一個網路最多 200 筆回報、30 次檢舉，一個人才不會用完大家的額度。</dd><dd><b>重複</b>同一個網路一天內對同一系組只算一筆，對同一項也只算一次檢舉。計算次數和判斷重複的代號同樣無法還原，和回報分開存放，隔天清晨刪除。</dd><dd><b>驗證</b>按下「送出」後會載入 Cloudflare Turnstile，確認送出的是真人。</dd></div>
+  </dl>
+  <p>Turnstile 由 Cloudflare 提供，會讀取瀏覽器與連線資訊來分辨機器人，做法見 <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Turnstile 隱私說明</a>。只有在填寫頁、檢舉頁或留言板按下「送出」時才會載入，選擇下載就不會。</p>
+  <p>公開的只有校系、科目、級分、筆數和有沒有人檢舉，不列回報編號與日期。改用下載時，檔案內容和送出的相同，請自行保管，使用共用裝置時請刪除。</p>
+</div></section>"""
+
+
+def board_privacy():
+    """留言板的說明。worker/src/board.js 與 migrations/0003_board.sql 有變動時一起改。"""
+    return f"""
+<section>{q_head(3, "留言板")}<div class="sheet" id="board">
+  <p>在<a href="/board/">留言板</a>寫的內容送出後馬上公開，任何人都看得到，不必登入，也不會顯示是誰寫的。請不要寫出自己或別人的姓名、准考證號碼和聯絡方式。</p>
+  <dl class="keep-list">
+    <div><dt>收了什麼</dt><dd>留言內容、分類、日期、同感人數、檢舉原因和處理結果，以及一組刪除金鑰的雜湊。</dd><dd><b>不存</b>姓名、暱稱、IP 位址和幾點幾分。網址、信箱、電話和像證號的長數字會直接退回。</dd></div>
+    <div><dt>保存多久</dt><dd>整串 {BOARD_DAYS} 天沒有新的回覆或處理，就自動刪除。被隱藏的留言 {HIDDEN_DAYS} 天後刪除。</dd></div>
+    <div><dt>怎麼刪除</dt><dd>用留言的那台裝置打開那一則，按「刪除」。底下已經有回覆時，你的內容會清空，別人的回覆會留著。</dd><dd><b>換了裝置</b>寄信到 <a href="mailto:{CONTACT}">{CONTACT}</a>，附上留言頁的網址。</dd></div>
+    <div><dt>檢舉</dt><dd>兩個不同網路檢舉露出個資，或三個不同網路檢舉其他原因，就先隱藏，再由站長或管理員決定。</dd></div>
+    <div><dt>管理員</dt><dd>站長邀請的管理員可以回覆和隱藏留言，每則回覆都會標出暱稱和身分，考生不必註冊。每個動作都有紀錄，保存一年。</dd><dd><b>登入</b>只有管理員登入後台時會用到一個必要的 cookie，最多 12 小時。考生的瀏覽器不會有。</dd></div>
+    <div><dt>防止洗版</dt><dd>同一個網路一天最多 30 則留言、20 次檢舉，對同一則留言只算一次同感和一次檢舉。判斷用的代號由 IP 單向換算，無法還原，和留言分開存放，隔天清晨刪除。</dd></div>
+  </dl>
+</div></section>"""
+
+
 def privacy_page(ctx):
+    online = bool(ctx.get("sitekey"))
     body = f"""
 {doc_head("隱私", "隱私說明", "本站公開校系彙整資料與匿名留言。你在答案卡劃記的級分只留在自己的瀏覽器。")}
 <div class="prose">
 <section>{q_head(1, "歷年回報")}<div class="sheet">
   <p>歷年問卷的級分與篩選結果以校系為單位彙整，不公開個別考生的成績紀錄。通過與未通過的分布各須至少 {MIN_N} 筆才會顯示。</p>
   <p><a href="/advice/">學長姐的話</a>保留去識別後的原句或節錄，移除姓名、聯絡資訊與個人級分。留言可依學年度及校系查閱，不會連結到填寫者的分數或原始問卷列號。</p>
-  <p>本站沒有廣告，不販售個人資料。<a href="/submit/">超篩回報</a>僅在瀏覽器核對與下載，不會自動送出。檔案包含學年度、系組代碼、比序、科目、超篩門檻、來源聲明、同意狀態、格式版本與單次隨機回報編號。編號只供辨識同一份檔案，與帳號或裝置無關。使用共用裝置時請刪除下載的檔案。</p>
-</div></section>
-<section>{q_head(2, "留在這台裝置的內容")}<div class="sheet">
+{"  <p>本站沒有廣告，不販售個人資料。</p>" if online else REPORT_OFFLINE}
+</div></section>{online_privacy() + board_privacy() if online else ""}
+<section>{q_head(4 if online else 2, "留在這台裝置的內容")}<div class="sheet">
   <p>劃卡試算與落點分析共用同一份級分，計算都在你的瀏覽器裡完成。級分不會上傳，也不會出現在網址裡，分享網址時對方看不到你的級分。</p>
   <dl class="keep-list">
     <div><dt>學測級分</dt><dd>各頁共用，不必重填。</dd><dd><b>清除</b>到<a href="/check/">劃卡試算</a>或任何一張答案卡按「清除」。</dd></div>
     <div><dt>口袋名單</dt><dd>記住你在校系頁和落點分析收藏的系組。</dd><dd><b>清除</b>打開<a href="/placement/?list=pocket">口袋名單</a>，按「清空名單」。留在當頁可復原，重新整理後即無法復原。</dd></div>
     <div><dt>最近看過的校系</dt><dd>搜尋時快速回到看過的系。</dd><dd><b>清除</b>點開搜尋框，按「清除紀錄」。</dd></div>
-    <div><dt>深淺色</dt><dd>記住你選的畫面顏色。</dd><dd><b>清除</b>清除瀏覽器的網站資料。</dd></div>
+{BOARD_KEPT if online else ""}    <div><dt>深淺色</dt><dd>記住你選的淺色或深色。</dd><dd><b>清除</b>右上角的配色改回「自動」。</dd></div>
+    <div><dt>看過落點說明</dt><dd>記住你看過落點分析的說明，下次不再自動跳出。</dd><dd><b>清除</b>清除瀏覽器的網站資料。</dd></div>
     <div><dt>篩選條件與捲動位置</dt><dd>按上一頁時回到原來的地方。</dd><dd><b>清除</b>關閉分頁就會消失。</dd></div>
   </dl>
   <p>學校、學群、排序等篩選條件會寫在網址上，方便重新整理與分享。輸入的搜尋文字不會。校系頁的「分享」只給頁面網址和學年度，放榜提醒的行事曆檔只有公開的日期。使用共用裝置時，請記得離開前清除級分與名單。</p>
-  <p>本站沒有廣告或第三方追蹤工具，也不載入其他網站的內容。</p>
+  <p>本站沒有廣告或第三方追蹤工具，{"除了填寫頁、檢舉頁和留言板的真人驗證，" if online else "也"}不載入其他網站的內容。</p>
   <h3 id="visits">造訪次數怎麼算？</h3>
   <p>頁尾從計數啟用當天起累計造訪次數。臺灣時間每天零點換日。同一分頁在 30 分鐘內換頁或重新整理合計一次，開新分頁或換日可能另計。這是造訪次數，無法用來判斷有多少位不同考生。</p>
   <p>分頁暫存計數和時間，關閉分頁即可清除。本站的計數資料庫只存日期、今日次數和累計次數，不記錄 IP、個別瀏覽紀錄或訪客識別碼。計數請求不帶級分、搜尋內容或收藏。Cloudflare 會處理連線所需的網路資訊。</p>
@@ -1554,8 +1812,36 @@ def soon_page(ctx, *, path, title, kind, heading, lede, items, active=None):
     return layout(ctx, path=path, title=title, desc=lede, body=body, active=active, index=False)
 
 
+def countdown():
+    """還沒放榜時打開填寫頁會跳出的倒數。時間一到，同一個視窗換成可以填寫。"""
+    units = "".join(f'<div><p data-count="{key}"><i>0</i><i>0</i></p><small>{label}</small></div>'
+                    for key, label in (("day", "天"), ("hour", "時"), ("minute", "分"), ("second", "秒")))
+    return f"""<dialog class="until" id="sub-count" aria-labelledby="sub-count-title" aria-describedby="sub-count-text">
+  <div class="until-card">
+    <p class="until-tag">{YEAR} 學年度申請入學</p>
+    <h2 id="sub-count-title" tabindex="-1" autofocus><span class="slip-wait">距離第一階段放榜還有</span><span class="slip-now">放榜了，可以填寫了</span></h2>
+    <div class="until-cells slip-wait" role="timer" aria-live="off">{units}</div>
+    <p id="sub-count-text"><span class="slip-wait"><b>{OPENS.year} 年 {OPENS_DAY}（{OPENS_WEEK}）上午 {OPENS.hour} 點</b><br>現在還不能填寫，放榜後再回到這一頁。</span><span class="slip-now">請先準備好你的第一階段篩選結果，再照備註填寫。</span></p>
+    <div class="until-go">
+      <button class="btn btn-ink" type="button" data-count-close><span class="slip-wait">知道了，先看怎麼填</span><span class="slip-now">開始填寫</span></button>
+      <a class="slip-cal slip-wait" href="{REMINDER}" download>{icon("calendar", "ic ic-sm")}加到行事曆</a>
+    </div>
+  </div>
+</dialog>"""
+
+
 def submit_page(ctx):
     enabled = YEAR in ctx.get("submit_years", [])
+    sitekey = ctx.get("sitekey", "") if enabled else ""
+    intro, paper = "填完會在你的裝置產生待審檔，尚未開放線上收件。", "檔案"
+    after, consent = "只會留待人工審核", "同意經人工審核後匿名彙整"
+    human, actions = "", '<button class="btn btn-ink btn-block" id="sub-save" type="button" disabled>下載回報檔</button>'
+    if sitekey:
+        intro, paper = '核對後按「送出」，約一分鐘內會出現在<a href="/live/">即時回報</a>。送不出去時可以改為下載。', "回報"
+        after, consent = "只比對官方公布的最低級分，有人檢舉時再由站長或管理員核對", "同意匿名公開在即時回報"
+        actions = """<button class="btn btn-ink btn-block" id="sub-send" type="button" disabled>送出回報</button>
+              <button class="btn btn-ghost btn-block" id="sub-save" type="button" disabled>改為下載</button>"""
+        human = f'<div id="sub-human" data-sitekey="{esc(sitekey)}"></div>'
     options = "".join(f'<option disabled value="{y}">{y} 學年度 · 已截止</option>' for y in range(115,110,-1))
     subjects = "".join(f'<label><input type="checkbox" value="{s}">{s}</label>' for s in ("國","英","數A","數B","自","社"))
     title = "填寫超篩回報"
@@ -1569,6 +1855,7 @@ def submit_page(ctx):
     <div>
       <strong id="sub-state" role="status">{YEAR} 學年度 · 尚未開放</strong>
       <p class="slip-wait">依<a href="{SCHEDULE}" target="_blank" rel="noopener noreferrer">一階放榜時程</a>，<time id="sub-opens" datetime="{OPENS.isoformat()}">{OPENS.year} 年 {OPENS_TEXT}（臺灣時間）</time>開放。111～115 學年度已截止。</p>
+      <p class="slip-wait sub-left" hidden>距離放榜還有 <b data-count-line></b></p>
       <p class="slip-now">已經找到備註，可以<a href="#sub-start">直接填寫</a>。111～115 學年度已截止。</p>
       <p class="slip-wait"><a class="slip-cal" href="{REMINDER}" download>{icon("calendar", "ic ic-sm")}把開放時間加到行事曆</a></p>
     </div>
@@ -1609,7 +1896,7 @@ def submit_page(ctx):
         <ol class="sub-steps" id="sub-steps" aria-label="填寫進度">
           <li aria-current="step"><i>1</i>看備註</li><li><i>2</i>選系組</li><li><i>3</i>填級分</li><li><i>4</i>核對</li>
         </ol>
-        <p class="note top">填完會在你的裝置產生待審檔，尚未開放線上收件。</p>
+        <p class="note top">{intro}</p>
         <fieldset id="sub-origin" disabled>
           <legend>你在個人篩選結果看到什麼？</legend>
           <label><input type="radio" name="source" value="over">一般名額未通過超篩，備註有該項科目與最低級分</label>
@@ -1620,7 +1907,7 @@ def submit_page(ctx):
         <div id="sub-info" role="status"></div>
         <div id="sub-form" hidden>
           <label>申請學年度<select id="sub-year" disabled><option value="{YEAR if enabled else ''}" selected>{YEAR} 學年度</option>{options}</select></label>
-          <p class="note">請以當年個人結果為準。正式官表與分則核對完成前，檔案只會留待人工審核。</p>
+          <p class="note">請以當年個人結果為準。正式官表與分則核對完成前，{paper}{after}。</p>
           <div id="sub-find" hidden>
             <label>搜尋校系<input id="sub-query" type="search" autocomplete="off" maxlength="80" placeholder="校名、系名或當年六碼代碼"></label>
             <label>確認學校與系組<select id="sub-dept"></select></label>
@@ -1636,9 +1923,11 @@ def submit_page(ctx):
           <div id="sub-confirm" hidden>
             <h3 tabindex="-1">請再核對一次</h3>
             <div id="sub-summary"></div>
-            <label><input id="sub-agree" type="checkbox">我已核對本人一般名額的結果備註，同意經人工審核後匿名彙整。</label>
-            <button class="btn btn-ink btn-block" id="sub-save" type="button" disabled>下載回報檔</button>
-            <p id="sub-done" role="status"></p>
+            <div id="sub-actions">
+              <label><input id="sub-agree" type="checkbox">我已核對本人一般名額的結果備註，{consent}。</label>
+              {actions}
+            </div>
+            <p id="sub-done" role="status" tabindex="-1"></p>{human}
           </div>
         </div>
         <noscript>請啟用 JavaScript 才能核對級分。</noscript>
@@ -1646,7 +1935,8 @@ def submit_page(ctx):
       </div>
     </section>
   </div>
-</div>"""
+</div>
+{countdown() if enabled else ""}"""
     return layout(ctx, path="/submit/", title=title, desc=lede, body=body, page="submit", active="/submit/")
 
 
@@ -1655,14 +1945,15 @@ def report_page(ctx):
 {doc_head("聯絡", "聯絡與勘誤", "發現校系資料有誤，或想提出網站建議，歡迎寫信給 Niansia。")}
 <div class="prose">
 <section>{q_head(1, "回報資料問題")}<div class="sheet">
+{'  <p>想要新功能，或有想公開討論的事，可以寫在<a href="/board/">留言板</a>，不必留信箱。</p>' if ctx.get("sitekey") else ""}
   <p>請附上頁面連結、學年度、校名與系組、需要更正的項目。若有公開的校系分則或公告，也請附上連結。</p>
   <p>{CONTACT_BUTTON}</p>
   {CONTACT_TEXT}
   <p class="note">寄信時對方會看見寄件地址。請勿寄送身分證字號、准考證號碼、登入資料或未遮蔽個資的截圖。超篩填寫請先看<a href="/submit/">備註範例與開放時間</a>。</p>
 </div></section>
 <section>{q_head(2, "參與專案")}<div class="sheet">
-  <p><a href="{REPO}">AdmitTraceTW</a> 目前是私人專案，有存取權的夥伴可<a href="{REPO}/issues/new/choose">提出 Issue</a> 或<a href="{REPO}/pulls">提交 Pull Request</a>。所有變更由 Niansia 最後確認。</p>
-  <p>若這個專案對你有幫助，歡迎到 GitHub 按一顆 ★ Star。無法開啟專案時，可以先透過信箱聯絡我。</p>
+  <p>網站的程式和公開資料放在 GitHub 的 <a href="{REPO}">AdmitTraceTW</a>，歡迎<a href="{REPO}/issues/new/choose">提出 Issue</a> 或<a href="{REPO}/pulls">提交 Pull Request</a>。所有變更由 Niansia 最後確認。</p>
+  <p>若這個專案對你有幫助，歡迎到 GitHub 按一顆 ★ Star。沒有 GitHub 帳號也沒關係，直接寫信給我就好。</p>
 </div></section></div>"""
     return layout(ctx, path="/report/", title="聯絡與勘誤", desc="聯絡站長、更正校系資料與參與開發。", body=body, index=False)
 

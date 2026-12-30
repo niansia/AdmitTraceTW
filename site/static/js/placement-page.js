@@ -576,7 +576,20 @@ function bind(data) {
   keepScroll();
 }
 
+/** 落點說明：第一次進來自己打開，看過就記在這台裝置，之後從頁首的按鈕看。讀不到紀錄時不打擾，警示一直都在頁首。 */
+function initNote() {
+  const dialog = document.getElementById("pl-note"), KEY = "at.placement-note";
+  const seen = () => { try { return localStorage.getItem(KEY) !== null; } catch { return true; } };
+  dialog.addEventListener("close", () => { try { localStorage.setItem(KEY, "1"); } catch { /* 無法儲存就算了 */ } });
+  document.querySelector("[data-pl-note-open]").addEventListener("click", () => dialog.showModal());
+  // 看回測結果時先關掉視窗，再捲到下面的說明。點視窗外面也能關。
+  for (const button of dialog.querySelectorAll("[data-pl-note-close], [data-pl-note-more]")) button.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  if (!seen()) dialog.showModal();
+}
+
 export async function init() {
+  initNote();
   initScoreCard(document.querySelector(".omr-score"));
   const status = document.querySelector("[data-pl-status]");
   async function load() {

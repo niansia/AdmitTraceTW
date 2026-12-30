@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import "./check_submit.mjs";
+import "./check_worker.mjs";
 import "./check_cumulative.mjs";
 
 const script = name => readFile(new URL("../site/static/js/" + name, import.meta.url), "utf8");

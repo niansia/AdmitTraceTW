@@ -7,7 +7,7 @@
 
 **AdmitTraceTW** 整理大學申請入學第一階段的歷年篩選結果：每個校系各關倍率要幾級分，最後一關同分時，超額篩選（超篩）又比到幾級分。給準備申請入學的高中生，也給一起看資料的家長與老師。免費，永遠沒有廣告。
 
-網站使用 [admittracetw.com](https://admittracetw.com/)，目前程式碼倉庫仍為私人專案。
+網站：**[admittracetw.com](https://admittracetw.com/)**
 
 <table>
   <tr>
@@ -127,7 +127,7 @@ node tests/check_frontend.mjs
 <details>
 <summary><b>部署</b></summary>
 
-綁定網域或開放 GitHub 前，請依[上線檢查清單](docs/go-live.md)核對發布歷史、分支保護、預覽權限與正式站設定。這個版本只產生靜態網站，回報檔由使用者自行下載。
+綁定網域或開放 GitHub 前，請依[上線檢查清單](docs/go-live.md)核對發布歷史、分支保護、預覽權限與正式站設定。只上線靜態網站時，請將 `SUBMIT_SITEKEY` 留空。
 
 只需要部署 `dist/`，裡面的 `_headers` 是 Cloudflare Pages 的安全性與快取標頭。先設定環境變數 `SITE_URL`（正式站為 `https://admittracetw.com`）再建置，才會產生 canonical、分享圖網址與 sitemap，並檢查歷年公開核對檔是否齊備。
 

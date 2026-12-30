@@ -24,6 +24,23 @@
 .sub-mode .slip-date { min-width: 104px; border-right: 2px dashed var(--red-line); }
 .sub-mode > div > p:last-of-type { margin-bottom: 0; }
 /* 進度：四格，走到哪一步就劃到哪一格 */
+.sub-left b { font-variant-numeric: tabular-nums; font-weight: 750; color: var(--ink); white-space: nowrap; }
+/* 放榜倒數：數字放在准考證號碼那種方格裡 */
+.until { width: min(440px, calc(100vw - 24px)); max-width: none; padding: 0; border: 1.5px solid var(--red-print); border-radius: 14px; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lg); }
+.until::backdrop { background: rgb(26 17 25 / .55); }
+.until-card { padding: 22px 24px 18px; text-align: center; }
+.until-tag { width: fit-content; margin: 0 auto 8px; padding: 1px 10px; border: 1px solid var(--red-print); border-radius: 4px; color: var(--red-ink); font-size: 13px; font-weight: 750; letter-spacing: .06em; }
+.until h2 { margin: 0; font-size: 21px; outline: none; }
+.until-cells { display: flex; justify-content: center; gap: 12px; margin: 16px 0 14px; padding: 14px 0 10px; border-block: 1px solid var(--red-line); }
+.until-cells p { display: flex; margin: 0 0 4px; }
+.until-cells i { display: grid; place-items: center; width: 36px; height: 50px; border: 1.5px solid var(--red-print); font: 800 30px/1 var(--mono); color: var(--pencil); }
+.until-cells i + i { border-left: 0; }
+.until-cells small { font-size: 13px; font-weight: 700; color: var(--red-ink); }
+.until-card > p:not(.until-tag) { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+:root[data-open] .until-card > p:not(.until-tag) { margin-top: 10px; }
+.until p b { color: var(--ink); }
+.until-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; margin-top: 14px; }
+@media (max-width: 420px) { .until-card { padding: 18px 14px 12px; } .until-cells { gap: 8px; } .until-cells i { width: 31px; height: 44px; font-size: 25px; } .until h2 { font-size: 19px; } }
 .sub-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 14px; padding: 0 0 12px; list-style: none; border-bottom: 1px solid var(--red-line); }
 .sub-steps li { display: grid; justify-items: center; gap: 4px; font-size: 13px; font-weight: 650; color: var(--muted); }
 .sub-steps i { display: grid; place-items: center; width: 34px; height: 23px; border: 1.4px solid var(--red-print); border-radius: 50%; font: 700 13px var(--mono); color: var(--red-ink); }
@@ -47,6 +64,9 @@
 #sub-detail p, #sub-summary, #sub-done { margin: 6px 0; font-size: 14px; }
 #sub-summary { font-size: 16px; color: var(--pencil); }
 #sub-done { color: var(--good-ink); }
+#sub-done.is-bad { color: var(--warn-ink); }
+#sub-human:not(:empty) { margin-top: 10px; }
+.sub-receipt { display: block; width: fit-content; max-width: 100%; margin: 6px 0; padding: 6px 10px; border: 1px dashed var(--line-2); border-radius: 6px; font: 600 14px var(--mono); color: var(--pencil); overflow-wrap: anywhere; user-select: all; }
 @media (min-width: 880px) {
   .sub-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
 }
@@ -60,3 +80,27 @@
 @media (max-width: 459px) {
   .sub-shot img { aspect-ratio: 354 / 157; }
 }
+/* 檢舉頁沿用填寫頁的表單 */
+.flag-wrap { max-width: 620px; }
+#flag-state { margin: 0; font-size: 16px; font-weight: 700; }
+#flag-form fieldset { margin-top: 18px; }
+#flag-done { margin: 12px 0 0; font-size: 14px; color: var(--good-ink); }
+#flag-done.is-bad { color: var(--warn-ink); }
+#flag-done a { display: inline-flex; align-items: center; min-height: 40px; margin-left: 8px; font-weight: 650; }
+#flag-human:not(:empty) { margin-top: 10px; }
+.flag-shot { margin-top: 18px; padding: 12px 14px 14px; border: 1.5px dashed var(--red-print); border-radius: 9px; }
+.flag-shot.is-over { border-style: solid; background: var(--red-soft); }
+.flag-shot p { margin: 4px 0 10px; font-size: 14px; color: var(--ink-2); }
+.flag-shot kbd { padding: 1px 5px; border: 1px solid var(--line-2); border-radius: 4px; font: 600 12px var(--mono); }
+.sub-entry .flag-pick { position: relative; display: inline-flex; margin: 0; color: var(--ink); }
+.flag-pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.flag-pick:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
+#flag-shot-error { margin: 8px 0 0; color: var(--warn-ink); }
+#flag-shot-error:empty { display: none; }
+#flag-edit { margin-top: 14px; }
+/* 圖片上要能拖曳塗黑，所以高度留一點空間給手指捲動頁面 */
+#flag-canvas { display: block; max-width: 100%; max-height: 50vh; margin: 0 auto; border: 1px solid var(--line-2); border-radius: 5px; background: #fff; cursor: crosshair; touch-action: none; }
+.sub-entry .flag-tools { display: flex; justify-content: center; gap: 6px 22px; margin: 6px 0; }
+.flag-tools .link-btn { min-height: 40px; }
+.flag-tools .link-btn:disabled { color: var(--muted); }
+.sub-entry #flag-edit label { display: flex; align-items: baseline; gap: 8px; min-height: 44px; margin: 0; padding: 10px 0; font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; }

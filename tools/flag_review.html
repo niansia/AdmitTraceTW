@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回報檢舉</title>
+<style nonce="NONCE">
+:root { color-scheme: light dark; --ink: light-dark(#2f2533, #f3ecf3); --soft: light-dark(#6d5f70, #b8a9ba); --paper: light-dark(#fff6f8, #171218); --sheet: light-dark(#fff, #221c25); --line: light-dark(#d9a9b8, #6b4656); --red: light-dark(#a3244e, #ff9dbb); --warn: light-dark(#8a4b00, #ffc561); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px 18px 18px; background: var(--paper); color: var(--ink); font: 16px/1.6 "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+nav { display: flex; gap: 6px; max-width: 1500px; margin: 0 auto 14px; border-bottom: 3px double var(--line); }
+nav a { padding: 10px 14px; color: var(--soft); font-weight: 700; text-decoration: none; }
+nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -4px var(--ink); }
+main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; max-width: 1500px; margin: auto; align-items: start; }
+.sheet { padding: 18px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); }
+#facts { position: sticky; top: 18px; }
+h1 { margin: 0; font-size: 21px; line-height: 1.4; }
+small, .soft { color: var(--soft); font-size: 14px; }
+.claim { margin: 14px 0; padding: 12px 0; border-block: 3px double var(--line); font-size: 18px; font-weight: 700; }
+.claim b { font: 800 40px/1.1 ui-monospace, Consolas, monospace; margin-right: 6px; }
+dl { margin: 0; } dt { color: var(--red); font-size: 13px; font-weight: 700; } dd { margin: 0 0 10px; }
+.bad { color: var(--warn); font-weight: 700; }
+.act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+button { min-height: 46px; border: 1.5px solid var(--ink); border-radius: 8px; background: none; color: inherit; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+#remove { background: var(--ink); color: var(--sheet); }
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.nav button { min-height: 40px; border: 0; padding: 0 8px; text-decoration: underline; font-size: 14px; }
+kbd { font: 600 12px ui-monospace, Consolas, monospace; opacity: .7; }
+figure { margin: 0 0 18px; } figure img { display: block; max-width: 100%; border-radius: 6px; background: #fff; }
+figcaption { margin-bottom: 6px; font-size: 14px; color: var(--soft); }
+#error:not(:empty) { margin-top: 12px; color: var(--warn); font-weight: 700; white-space: pre-wrap; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } #facts { position: static; } }
+</style>
+</head>
+<body>
+<nav aria-label="後台"><a href="/" aria-current="page">回報檢舉</a><a href="/board">留言板</a><a href="/admins">管理員</a></nav>
+<main>
+  <section class="sheet" id="facts">
+    <div id="detail" aria-live="polite"><p>讀取中…</p></div>
+    <div class="act"><button id="keep" disabled>保留 <kbd>K</kbd></button><button id="remove" disabled>移除 <kbd>R</kbd></button></div>
+    <div class="nav"><button id="back" disabled>← 上一項</button><span class="soft" id="count"></span><button id="next" disabled>先跳過 →</button></div>
+    <div id="error" role="alert"></div>
+  </section>
+  <section class="sheet" id="pictures"></section>
+</main>
+<script nonce="NONCE">
+const $ = id => document.getElementById(id);
+function h(tag, text, name) { const el = document.createElement(tag); if (text != null) el.textContent = text; if (name) el.className = name; return el; }
+const plus = subjects => subjects.replaceAll("+", "＋"), STATE = { keep: "已保留", remove: "已移除" };
+let items = [], at = 0;
+const shots = new Map();
+async function ask(path, body) {
+  const response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const reply = await response.json();
+  if (!response.ok) throw new Error(reply.error);
+  return reply;
+}
+/** 先把下一項的截圖拿好，按完就能直接看 */
+function load(item) {
+  if (!item) return Promise.resolve([]);
+  if (!shots.has(item.id)) shots.set(item.id, item.images ? ask("/pictures/" + item.id).catch(e => { shots.delete(item.id); throw e; }) : Promise.resolve([]));
+  return shots.get(item.id);
+}
+async function show() {
+  const item = items[at], detail = $("detail"), box = $("pictures");
+  $("error").textContent = "";
+  $("back").disabled = at === 0;
+  $("next").disabled = $("keep").disabled = $("remove").disabled = !item;
+  $("count").textContent = item ? `${at + 1} / ${items.length}` : "";
+  if (!item) {
+    detail.replaceChildren(h("h1", items.length ? "都看完了" : "沒有等你決定的檢舉"), h("p", "重新整理會再讀一次最新的檢舉。", "soft"));
+    box.replaceChildren(h("p", "", "soft"));
+    return;
+  }
+  const claim = h("p", null, "claim"), list = h("dl");
+  claim.append(h("b", item.value), "級分　" + plus(item.subjects));
+  const add = (term, ...rows) => list.append(h("dt", term), ...rows.map(([text, bad]) => h("dd", text, bad ? "bad" : "")));
+  if (item.state) add("你的決定", [STATE[item.state] + "，可以改"]);
+  add("檢舉原因", ...item.reasons.map(([text, n]) => [`${text}　${n} 人`]));
+  add("官方最低級分", [item.official ? item.official + (item.possible ? "" : "　→ 這個級分不可能出現") : "還沒填", item.official && !item.possible]);
+  add("同系其他回報", ...(item.others.length ? item.others.map(([subjects, value, n, state]) => [`${plus(subjects)} ${value} 級分　${n} 筆${state ? "　" + STATE[state] : ""}`]) : [["沒有"]]));
+  detail.replaceChildren(h("small", `${item.school}　${item.dept}`), h("h1", item.name || "查不到系名"), claim, h("p", `有 ${item.n} 筆這樣回報`, "soft"), list);
+  box.replaceChildren(h("p", item.images ? "讀取截圖…" : "檢舉的人沒有附截圖。", "soft"));
+  try {
+    const found = await load(item);
+    if (items[at] !== item) return;
+    if (item.images) box.replaceChildren(...(found.length ? found.map(([reason, data], i) => {
+      const figure = h("figure"), img = h("img");
+      img.alt = `第 ${i + 1} 張截圖`;
+      img.src = "data:image/jpeg;base64," + data;
+      figure.append(h("figcaption", `截圖 ${i + 1}　${reason}`), img);
+      return figure;
+    }) : [h("p", "截圖讀不出來或已過期。", "soft")]));
+    load(items[at + 1]).catch(() => {});
+  } catch (error) { $("error").textContent = error.message; }
+}
+let saving = Promise.resolve();
+function decide(state) {
+  const item = items[at];
+  if (!item) return;
+  const before = item.state;
+  item.state = state;
+  item.saving = true;
+  at++;
+  show();
+  // 依序存檔，不必等上一項存完才看下一項
+  saving = saving.then(() => ask("/decide", { id: item.id, state })).catch(error => {
+    item.state = before;
+    $("error").textContent = `${item.name} 沒有存成功，請按「上一項」再試。\n${error.message}`;
+  }).finally(() => { item.saving = false; });
+}
+$("keep").addEventListener("click", () => decide("keep"));
+$("remove").addEventListener("click", () => decide("remove"));
+$("back").addEventListener("click", () => { at--; show(); });
+$("next").addEventListener("click", () => { at++; show(); });
+document.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  ({ k: $("keep"), r: $("remove"), ArrowLeft: $("back"), ArrowRight: $("next") })[event.key.length === 1 ? event.key.toLowerCase() : event.key]?.click();
+});
+addEventListener("beforeunload", event => { if (items.some(i => i.saving)) event.preventDefault(); });
+ask("/items").then(found => { items = found; show(); }, error => { $("detail").replaceChildren(h("p", "讀不到檢舉。")); $("error").textContent = error.message; });
+</script>
+</body>
+</html>

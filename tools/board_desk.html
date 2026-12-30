@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留言板後台</title>
+<style nonce="NONCE">
+:root { color-scheme: light dark; --ink: light-dark(#2f2533, #f3ecf3); --soft: light-dark(#6d5f70, #b8a9ba); --paper: light-dark(#fff6f8, #171218); --sheet: light-dark(#fff, #221c25); --line: light-dark(#e6cbd4, #4d3743); --red: light-dark(#a3244e, #ff9dbb); --tint: light-dark(#fce9ef, #37222d); --warn: light-dark(#8a4b00, #ffc561); --good: light-dark(#17604d, #74d6b0); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px 18px 40px; background: var(--paper); color: var(--ink); font: 16px/1.6 "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+nav, main { max-width: 1300px; margin: 0 auto; }
+nav { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 3px double var(--line); }
+nav a { padding: 10px 14px; color: var(--soft); font-weight: 700; text-decoration: none; }
+nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -4px var(--ink); }
+main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 22px; align-items: start; }
+.sheet { padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); }
+button, textarea { font: inherit; color: inherit; }
+button { min-height: 40px; padding: 4px 14px; border: 1.5px solid var(--line); border-radius: 8px; background: none; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"], .main { border-color: var(--ink); background: var(--ink); color: var(--sheet); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.soft { color: var(--soft); font-size: 14px; }
+.bad { color: var(--warn); font-weight: 700; }
+#list { max-height: calc(100vh - 150px); margin-top: 12px; overflow: auto; }
+#list button { display: block; width: 100%; padding: 10px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-weight: 500; text-align: left; }
+#list button[aria-current] { background: var(--tint); }
+#list span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#list small { color: var(--soft); word-break: keep-all; }
+article { padding: 12px 0; border-bottom: 1px solid var(--line); }
+article p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+article.staff { margin: 10px 0; padding: 12px 14px; border: 0; border-radius: 10px; background: var(--tint); }
+article.first p.text { font-size: 19px; }
+article.off p.text { text-decoration: line-through; opacity: .6; }
+.seal { padding: 2px 6px; border-radius: 4px; background: var(--red); color: var(--sheet); font-size: 13px; font-weight: 800; }
+textarea { display: block; width: 100%; min-height: 110px; margin: 14px 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); resize: vertical; }
+kbd { font: 600 12px ui-monospace, Consolas, monospace; opacity: .75; }
+#error:not(:empty) { margin-bottom: 12px; padding: 10px 14px; border: 1.5px solid var(--warn); border-radius: 8px; color: var(--warn); font-weight: 700; white-space: pre-wrap; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } #list { max-height: 40vh; } }
+</style>
+</head>
+<body>
+<nav aria-label="後台"><a href="/">回報檢舉</a><a href="/board" aria-current="page">留言板</a><a href="/admins">管理員</a></nav>
+<main>
+  <section class="sheet"><div class="row" id="tabs"></div><div id="list"></div></section>
+  <section><div id="error" role="alert"></div><div class="sheet" id="detail"><p>讀取中…</p></div></section>
+</main>
+<script nonce="NONCE">
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (v != null && v !== false) el.setAttribute(k, v === true ? "" : v);
+  el.append(...children.flat().filter(c => c != null && c !== false));
+  return el;
+}
+const STATES = { "": "不標示", doing: "處理中", done: "已完成", declined: "已否決" }, KINDS = { idea: "建議", bug: "回報問題", talk: "聊聊" };
+const everyPost = t => [t, ...t.replies];
+const flagged = t => everyPost(t).some(p => p.flags.length && !p.cleared && !p.hidden && !p.gone);
+const fresh = t => everyPost(t).some(p => p.id > t.handled && !p.staff && !p.gone && !p.hidden);
+const FILTERS = [["待處理", t => fresh(t) || flagged(t)], ["被檢舉", flagged], ["全部", () => true]];
+let threads = [], filter = 0, open = null, saving = 0, queue = Promise.resolve();
+const drafts = new Map();
+async function ask(path, body) {
+  const response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const reply = await response.json();
+  if (!response.ok) throw new Error(reply.error);
+  return reply;
+}
+/** 畫面先改，存檔在背景依序進行。失敗時還原，並說清楚是哪一則。 */
+function save(thread, order, undo, after) {
+  saving++;
+  queue = queue.then(() => ask("/board/act", order)).then(after, error => {
+    undo();
+    $("error").textContent = `#${thread.id}「${thread.text.slice(0, 20)}」沒有存成功：${error.message}`;
+  }).finally(() => { saving--; draw(); });
+  draw();
+}
+const last = t => Math.max(...everyPost(t).map(p => p.id));
+function next() {
+  const waiting = threads.filter(t => FILTERS[0][1](t) && t !== open);
+  open = filter < 2 ? waiting.find(FILTERS[filter][1]) ?? null : open;
+}
+function answer(state, text) {
+  const t = open, before = { handled: t.handled, state: t.state }, draft = drafts.get(t.id);
+  t.handled = last(t);
+  t.state = state;
+  let mine;
+  if (text) t.replies.push(mine = { id: -Date.now(), text, day: "剛剛", staff: true, flags: [] });
+  drafts.delete(t.id);
+  const order = { act: "answer", id: t.id, text, state, upto: t.handled };
+  next();
+  save(t, order, () => {
+    Object.assign(t, before);
+    t.replies = t.replies.filter(p => p !== mine);
+    if (draft) drafts.set(t.id, draft);
+  }, reply => { if (mine) Object.assign(mine, { id: reply.id, day: reply.day, text: reply.text }); });
+}
+function seen() {
+  const t = open, before = t.handled;
+  t.handled = last(t);
+  const order = { act: "seen", id: t.id, upto: t.handled };
+  next();
+  save(t, order, () => { t.handled = before; }, () => {});
+}
+function change(p, act, to) {
+  const t = open, before = { ...p };
+  Object.assign(p, to);
+  save(t, { act, id: p.id }, () => Object.assign(p, before), () => {});
+}
+function post(p, first) {
+  if (p.gone) return h("article", {}, h("p", { class: "soft" }, "留言者已刪除。"));
+  const act = (label, onclick) => h("button", { type: "button", onclick }, label);
+  return h("article", { class: `${first ? "first " : ""}${p.staff ? "staff " : ""}${p.hidden || p.held ? "off" : ""}` },
+    h("p", { class: "soft" }, p.staff ? h("span", { class: "seal" }, p.by || "站長") : first ? KINDS[p.kind] : p.author ? "原留言者" : "考生", `　${p.day}　#${p.id > 0 ? p.id : "儲存中"}`),
+    h("p", { class: "text" }, p.text),
+    p.flags.length > 0 && h("p", { class: p.cleared || p.hidden ? "soft" : "bad" }, "檢舉：" + p.flags.map(([name, n]) => `${name} ${n}`).join("、") + (p.held ? "（已自動隱藏，等你決定）" : p.cleared ? "（你已決定留下）" : "")),
+    h("div", { class: "row" },
+      p.hidden ? [h("span", { class: "soft" }, "你已隱藏，14 天後刪除"), act("恢復", () => change(p, "show", { hidden: false, held: false, cleared: true }))]
+        : p.staff ? p.id > 0 && act("收回這則回覆", () => { const t = open; t.replies = t.replies.filter(x => x !== p); save(t, { act: "withdraw", id: p.id }, () => { t.replies.push(p); t.replies.sort((a, b) => a.id - b.id); }, () => {}); })
+        : [p.flags.length > 0 && !p.cleared && act("沒問題，留下", () => change(p, "show", { held: false, cleared: true })), act("隱藏", () => change(p, "hide", { hidden: true, held: false }))]));
+}
+function draw() {
+  $("tabs").replaceChildren(...FILTERS.map(([name, test], i) => h("button", { type: "button", "aria-pressed": String(i === filter), onclick: () => { filter = i; draw(); } }, `${name} ${threads.filter(test).length}`)),
+    h("span", { class: "soft", role: "status" }, saving ? "儲存中…" : ""));
+  const shown = threads.filter(FILTERS[filter][1]);
+  open ??= shown[0] ?? null;
+  $("list").replaceChildren(...(shown.length ? shown.map(t => h("button", { type: "button", "aria-current": t === open, onclick: () => { open = t; draw(); } },
+    h("span", {}, t.text || "（已刪除）"), h("small", {}, [KINDS[t.kind], t.day, STATES[t.state] !== STATES[""] && STATES[t.state], t.replies.length + " 則回覆", t.likes + " 同感", flagged(t) && "有檢舉"].filter(Boolean).join(" · ")))) : [h("p", { class: "soft" }, "這裡沒有留言。")]));
+  const typing = document.activeElement?.id === "reply" ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+  if (!open) return $("detail").replaceChildren(h("p", {}, threads.length ? "都處理完了。" : "還沒有人留言。"));
+  const t = open;
+  if (t.gone) return $("detail").replaceChildren(...everyPost(t).map((p, i) => post(p, !i)));
+  const draft = drafts.get(t.id) ?? { text: "", state: t.state };
+  const box = h("textarea", { id: "reply", maxlength: 1000, placeholder: "以站長身分回覆，可以留白只改處理結果", "aria-label": "回覆", oninput: () => { drafts.set(t.id, draft); draft.text = box.value; refresh(); } });
+  box.value = draft.text;
+  const states = Object.entries(STATES).map(([key, name]) => h("button", { type: "button", "aria-pressed": String(draft.state === key), onclick: event => {
+    drafts.set(t.id, draft);
+    draft.state = key;
+    states.forEach(b => b.setAttribute("aria-pressed", String(b === event.currentTarget)));
+    refresh();
+  } }, name));
+  const send = h("button", { type: "button", class: "main", id: "send", onclick: () => answer(draft.state, box.value.trim()) }, "送出 ", h("kbd", {}, "Ctrl+Enter"));
+  const skip = h("button", { type: "button", onclick: seen }, "看過了，不用回");
+  const refresh = () => { send.disabled = !box.value.trim() && draft.state === t.state; };
+  $("detail").replaceChildren(...everyPost(t).map((p, i) => post(p, !i)), box, h("div", { class: "row" }, h("span", { class: "soft" }, "處理結果"), states), h("p", {}, ""), h("div", { class: "row" }, send, fresh(t) && skip));
+  refresh();
+  if (typing) { box.focus(); box.setSelectionRange(...typing); }
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.repeat) $("send")?.click();
+});
+addEventListener("beforeunload", event => { if (saving || [...drafts.values()].some(d => d.text.trim())) event.preventDefault(); });
+ask("/board/threads").then(found => { threads = found; draw(); }, error => { $("detail").replaceChildren(h("p", {}, "讀不到留言。")); $("error").textContent = error.message; });
+</script>
+</body>
+</html>

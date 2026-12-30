@@ -2,6 +2,7 @@
 
     python tools/build.py                 # 優先使用 data/reports/published
     SITE_URL=https://example.tw python tools/build.py   # 設定網域後才會產生 canonical 與 sitemap
+    SUBMIT_SITEKEY=<Turnstile 網站金鑰>                  # 設定後填寫頁才會出現「送出」，沒設定時只能下載
 
 輸出：
     dist/index.html、d/<代碼>/、s/<學校代碼>/、g/<學群>/、check/、placement/、interviews/、data/、privacy/、submit/、report/、404.html
@@ -87,17 +88,27 @@ def copy_static(assets=None):
     return version
 
 
-def headers():
-    """Cloudflare Pages 讀取的回應標頭。瀏覽器只執行本站的程式，資料每次向伺服器確認新舊，更新後不會看到舊的。"""
+def content_policy(turnstile=False):
     theme = base64.b64encode(hashlib.sha256(pages.THEME_SCRIPT.encode()).digest()).decode()
-    policy = "; ".join([
+    # 填寫頁和檢舉頁開放線上送出時，只多准許 Turnstile 的程式與框架，以及載入它的那一個具名規則。
+    host, rule = (" https://challenges.cloudflare.com", "at-turnstile") if turnstile else ("", "'none'")
+    return "; ".join([
         # 沒有列出的一律不准。就算資料裡混進程式碼，也不會執行，也連不到別的網站。
-        "default-src 'none'", f"script-src 'self' 'sha256-{theme}'", "style-src 'self'", "img-src 'self' data:",
-        "connect-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+        "default-src 'none'", f"script-src 'self' 'sha256-{theme}'{host}", "style-src 'self'", "img-src 'self' data:",
+        "connect-src 'self'", *([f"frame-src{host}"] if host else []), "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
         # 禁止把文字當成 HTML 或程式碼塞進頁面。前端一律用 h() 建立元素。
-        "require-trusted-types-for 'script'", "trusted-types 'none'"])
+        "require-trusted-types-for 'script'", f"trusted-types {rule}"])
+
+
+def headers(online=False):
+    """Cloudflare Pages 讀取的回應標頭。瀏覽器只執行本站的程式，資料每次向伺服器確認新舊，更新後不會看到舊的。"""
+    # 同名標頭會合併成兩份政策一起生效，所以這幾頁要先用「!」移除全站那一份。
+    submit = "".join(f"""{path}
+  ! Content-Security-Policy
+  Content-Security-Policy: {content_policy(turnstile=True)}
+""" for path in ("/submit/*", "/flag/*", "/board/*")) if online else ""
     return f"""/*
-  Content-Security-Policy: {policy}
+  Content-Security-Policy: {content_policy()}
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: same-origin
@@ -111,7 +122,7 @@ def headers():
   Cache-Control: no-cache
 /static/img/*
   Cache-Control: public, max-age=604800
-"""
+{submit}"""
 
 
 def reminder(site_url):
@@ -259,6 +270,18 @@ def placement_links(placement, submit=None):
             "schools": schools, "groups": groups, "majors": majors, "codes": codes}
 
 
+def submit_key(site_url=""):
+    """Turnstile 的網站金鑰，會公開在網頁上。有設定才開放線上送出，寫錯就停止建置。"""
+    key = os.environ.get("SUBMIT_SITEKEY", "").strip()
+    if key and not re.fullmatch(r"[0-9A-Za-z_-]{10,29}", key):
+        raise ValueError("SUBMIT_SITEKEY 格式不對。請填 Turnstile 的公開網站金鑰")
+    if key and key == os.environ.get("TURNSTILE_SECRET", "").strip():
+        raise ValueError("SUBMIT_SITEKEY 只能填公開網站金鑰。密鑰須留在收件端")
+    if site_url and re.fullmatch(r"[123]x0{20}(?:AA|AB|BB|FF)", key):
+        raise ValueError("正式網站不可使用測試用 SUBMIT_SITEKEY")
+    return key
+
+
 def main():
     t0 = time.time()
     site_url = safety.site_origin(os.environ.get("SITE_URL", ""))
@@ -269,12 +292,13 @@ def main():
         merge_web(model)   # 公開文章講到的超篩級分，核對後才補上
     placement = build_placement(model) if not model["demo"] and model.get("audit") else None
     bank = interviews.prepare(model["depts"]) if not model["demo"] else None
+    ready = bool(model.get("audit")) and not model["demo"]
+    submit = active_index(model) if ready else None
+    sitekey = submit_key(site_url) if submit else ""
     assets = safety.public_assets(SITE / "static")
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    ready = bool(model.get("audit")) and not model["demo"]
-    submit = active_index(model) if ready else None
     ctx = {
         "demo": model["demo"],
         "site_url": site_url,
@@ -284,6 +308,7 @@ def main():
         "placement": placement_links(placement, submit) if placement else None,
         "years": model["years"],
         "submit_years": [YEAR] if submit else [],
+        "sitekey": sitekey,
     }
 
     dump_json(DIST / "static/data/search.json", search_index(model))
@@ -292,6 +317,9 @@ def main():
     if submit:
         for row in submit["rows"].values():
             row["short"] = pages.short_name(row)
+        # 即時回報要連回校系頁。只連名稱對得上的，和填寫頁帶出代碼用同一份對照。
+        for page, code in (ctx["placement"] or {}).get("codes", {}).items():
+            submit["rows"][code].setdefault("page", page)
         dump_json(DIST / f"static/data/submit/{YEAR}.json", submit)
     write(DIST / "static/download/thresholds.csv", thresholds_csv(model))
     (DIST / f"static/download/{YEAR}-over.ics").write_bytes(reminder(ctx["site_url"]).encode())
@@ -300,7 +328,7 @@ def main():
     dump_json(DIST / "_routes.json", {"version": 1, "include": ["/api/visits"], "exclude": []})
     shutil.copy(SITE / "static/img/favicon.ico", DIST / "favicon.ico")
 
-    write(DIST / "_headers", headers())
+    write(DIST / "_headers", headers(online=bool(sitekey)))
 
     # 尚未開放的頁面標了 noindex，不列入 sitemap
     urls = ["/", "/check/", "/over/", "/data/", "/advice/", "/privacy/", "/submit/"]
@@ -319,6 +347,12 @@ def main():
     write(DIST / "privacy/index.html", pages.privacy_page(ctx))
     write(DIST / "submit/index.html", pages.submit_page(ctx))
     write(DIST / "report/index.html", pages.report_page(ctx))
+    if sitekey:
+        write(DIST / "live/index.html", pages.live_page(ctx))
+        write(DIST / "flag/index.html", pages.flag_page(ctx))
+        write(DIST / "board/index.html", pages.board_page(ctx))
+        write(DIST / "admin/index.html", pages.admin_page(ctx))
+        urls.append("/live/")
     write(DIST / "404.html", pages.not_found_page(ctx))
 
     for d in model["depts"].values():
@@ -350,6 +384,8 @@ def main():
         write(DIST / "robots.txt", "User-agent: *\nAllow: /\n")
 
     kind = "示範資料" if model["demo"] else "真實資料"
+    if sitekey:
+        print("填寫頁已開放線上送出，請確認收件端已經部署")
     print(f"建置完成（{kind}）：{len(urls)} 頁、{len(model['depts'])} 個校系、{model['n_reports']} 筆回報，"
           f"{time.time() - t0:.1f} 秒 → {DIST}")
     if model["skipped"]:

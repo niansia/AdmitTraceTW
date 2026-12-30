@@ -1,0 +1,43 @@
+{
+  "note": "合成案例。tools/submission.py 與 worker/src/submit.js 都要得到相同結果，避免兩邊規則不一致。",
+  "base": { "format": "admittrace.over.v2", "year": 116, "key": "001012", "step": 1, "subjects": "國+英+社", "value": 38, "source": "own_over_note", "consent": true, "receipt": "abcdef0123456789abcdef0123456789" },
+  "official": {
+    "001012": [[1, "國+英+社", [35, 36, 37, 38, 39, 40]], [3, "英", [10, 11, 12]]],
+    "001082-女": [[2, "國", [11, 12]]],
+    "099112": []
+  },
+  "accept": {
+    "official": [{}, { "value": 35 }, { "step": 3, "subjects": "英", "value": 12 }, { "key": "001082-女", "step": 2, "subjects": "國", "value": 11 }, { "step": 0 }, { "step": 0, "key": "001082" }, { "step": 0, "subjects": "數A", "value": 0 }],
+    "provisional": [{ "step": 0 }, { "step": 0, "key": "001082" }, { "step": 0, "subjects": "國+英+數A+數B+自+社", "value": 90 }, { "step": 0, "subjects": "社", "value": 15 }]
+  },
+  "reject": {
+    "official": [
+      { "value": 34 }, { "value": 41 }, { "value": 38.5 }, { "value": "38" }, { "value": true }, { "value": null }, { "value": -1 },
+      { "step": 2 }, { "step": 4 }, { "step": -1 }, { "step": 21 }, { "step": "1" }, { "step": true }, { "step": 3 }, { "step": 3, "subjects": "英" },
+      { "key": "001082" }, { "key": "001082-男" }, { "key": "099112" }, { "key": "999999" }, { "key": "constructor" }, { "key": "__proto__" }, { "key": "" }, { "key": 1012 }, { "key": ["001012"] },
+      { "key": "001012' OR '1'='1" }, { "key": "001012\n" }, { "key": "001012'); DROP TABLE pending_submissions;--" }, { "key": "００１０１２" },
+      { "subjects": "英+國+社" }, { "subjects": "國+英+英" }, { "subjects": "國+英" }, { "subjects": "" }, { "subjects": "數學" }, { "subjects": "國+英+社+" }, { "subjects": null },
+      { "year": 115 }, { "year": 117 }, { "year": "116" }, { "format": "admittrace.over.v1" }, { "format": null },
+      { "source": "personal_score" }, { "consent": false }, { "consent": 1 }, { "consent": "true" },
+      { "receipt": "" }, { "receipt": null }, { "receipt": "abcdef0123456789abcdef012345678" }, { "receipt": "ABCDEF0123456789ABCDEF0123456789" }, { "receipt": "abcdef0123456789abcdef0123456789\n" }, { "receipt": "' OR 1=1 --' OR 1=1 --' OR 1=1 -" },
+      { "email": "a@example.test" }, { "status": "checked" }, { "note": "=1+1" }, { "__proto__x": 1 },
+      { "step": 0, "key": "001082-女" }, { "step": 0, "key": "abc" }, { "step": 0, "value": 46 }, { "step": 0, "value": -1 }, { "step": 0, "subjects": "國+國" }
+    ],
+    "provisional": [{}, { "step": 1 }, { "step": 0, "key": "001012 " }, { "step": 0, "key": "001082-女" }, { "step": 0, "subjects": "社", "value": 16 }, { "step": 0, "subjects": "數A/B" }]
+  },
+  "raw": [
+    "", "null", "[]", "1", "\"x\"", "{}", "{", "NaN",
+    "{\"value\":13,\"format\":\"admittrace.over.v2\",\"year\":116,\"key\":\"001012\",\"step\":1,\"subjects\":\"國+英+社\",\"value\":38,\"source\":\"own_over_note\",\"consent\":true,\"receipt\":\"abcdef0123456789abcdef0123456789\"}",
+    "{\"format\":\"admittrace.over.v2\",\"year\":116,\"key\":\"001012\",\"step\":1,\"subjects\":\"國+英+社\",\"value\":38,\"source\":\"own_over_note\",\"consent\":false,\"consent\":true,\"receipt\":\"abcdef0123456789abcdef0123456789\"}",
+    "{\"format\":\"admittrace.over.v2\",\"year\":116,\"key\":\"001012\",\"step\":1,\"subjects\":\"國+英+社\",\"value\":38.0,\"source\":\"own_over_note\",\"consent\":true,\"receipt\":\"abcdef0123456789abcdef0123456789\"}",
+    "\ufeff{\"format\":\"admittrace.over.v2\",\"year\":116,\"key\":\"001012\",\"step\":1,\"subjects\":\"國+英+社\",\"value\":38,\"source\":\"own_over_note\",\"consent\":true,\"receipt\":\"abcdef0123456789abcdef0123456789\"}"
+  ],
+  "minimums": [
+    { "steps": [["社", 10], ["英", 10], ["國", 15]], "tie": 1,
+      "fit": [["國+英+社", 35], ["國+英+社", 45], ["英", 10], ["數A", 0], ["國", 15]], "not": [["國+英+社", 34], ["英", 9], ["國", 14], ["國+英", 24]] },
+    { "steps": [["英", 12], ["英+數A", 25]], "tie": 1,
+      "fit": [["數A", 10], ["數A", 13], ["英", 15], ["國+英+數A", 25], ["國+英+數A", 40]], "not": [["數A", 9], ["數A", 14], ["英+數A", 24], ["英+數A", 26], ["國+英+數A", 24], ["國+英+數A", 41]] },
+    { "steps": [["英", 12], ["英+數A", 25]], "tie": 0,
+      "fit": [["英+數A", 30], ["數A", 15], ["數A", 10]], "not": [["英+數A", 24], ["數A", 9], ["英", 11]] }
+  ]
+}

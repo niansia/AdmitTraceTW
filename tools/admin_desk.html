@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理員名單</title>
+<style nonce="NONCE">
+:root { color-scheme: light dark; --ink: light-dark(#2f2533, #f3ecf3); --soft: light-dark(#6d5f70, #b8a9ba); --paper: light-dark(#fff6f8, #171218); --sheet: light-dark(#fff, #221c25); --line: light-dark(#e6cbd4, #4d3743); --red: light-dark(#a3244e, #ff9dbb); --tint: light-dark(#fce9ef, #37222d); --warn: light-dark(#8a4b00, #ffc561); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px 18px 40px; background: var(--paper); color: var(--ink); font: 16px/1.6 "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+nav, main { max-width: 860px; margin: 0 auto; }
+nav { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 3px double var(--line); }
+nav a { padding: 10px 14px; color: var(--soft); font-weight: 700; text-decoration: none; }
+nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -4px var(--ink); }
+.sheet { margin-bottom: 18px; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); }
+h1, h2 { margin: 0 0 8px; font-size: 19px; line-height: 1.4; }
+p { margin: 0 0 8px; }
+button { min-height: 40px; padding: 4px 14px; border: 1.5px solid var(--line); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.main { border-color: var(--ink); background: var(--ink); color: var(--sheet); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.soft { color: var(--soft); font-size: 14px; }
+label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+input[type=checkbox] { width: 18px; height: 18px; }
+.new { border-color: var(--red); background: var(--tint); }
+.code { margin: 6px 0; font: 800 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .06em; }
+.link { padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; font: 14px/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.person { padding: 12px 0; border-top: 1px solid var(--line); }
+.person b { font-size: 17px; }
+.log { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.log li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#error:not(:empty) { margin-bottom: 12px; padding: 10px 14px; border: 1.5px solid var(--warn); border-radius: 8px; color: var(--warn); font-weight: 700; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<nav aria-label="後台"><a href="/">回報檢舉</a><a href="/board">留言板</a><a href="/admins" aria-current="page">管理員</a></nav>
+<main><div id="error" role="alert"></div><div id="view"><p>讀取中…</p></div></main>
+<script nonce="NONCE">
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (v != null && v !== false) el.setAttribute(k, v === true ? "" : v);
+  el.append(...children.flat().filter(c => c != null && c !== false));
+  return el;
+}
+const ACTS = { login: "登入", register: "註冊裝置", answer: "回覆留言", seen: "看過留言", hide: "隱藏留言", show: "留下留言", withdraw: "收回回覆", images: "看截圖", keep: "保留回報", remove: "移除回報",
+  "remove-admin": "移除管理員", invite: "產生邀請", confirm: "確認裝置", reject: "撤銷裝置", "reports-on": "開放檢舉權限", "reports-off": "收回檢舉權限" };
+const STATES = { doing: "處理中", done: "已完成", declined: "已否決" };
+let data = null, link = null, busy = false;
+async function ask(path, body) {
+  const response = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const reply = await response.json();
+  if (!response.ok) throw new Error(reply.error);
+  return reply;
+}
+/** 做完一個動作就重讀名單。線上每次約要四秒，期間先鎖住按鈕。 */
+async function act(order) {
+  if (busy) return;
+  busy = true;
+  $("error").textContent = "";
+  document.querySelectorAll("button").forEach(b => { b.disabled = true; });
+  try {
+    const reply = order && await ask("/admins/act", order);
+    if (reply) link = reply.link ? reply : null;
+    data = await ask("/admins/list");
+  } catch (error) { $("error").textContent = error.message; }
+  busy = false;
+  if (data) draw();
+}
+const button = (label, order, name) => h("button", { type: "button", class: name, onclick: () => act(order()) }, label);
+/** 不能復原的動作按兩次才算 */
+const twice = (label, sure, order) => h("button", { type: "button", onclick: ({ currentTarget: b }) => {
+  if (b.dataset.sure) return act(order());
+  b.dataset.sure = "1";
+  b.textContent = sure;
+  setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 6000);
+} }, label);
+function draw() {
+  const chief = data.people.some(p => p.role === "chief"), waiting = data.people.flatMap(p => p.devices.filter(d => !d.ready).map(d => [p, d]));
+  const reports = h("input", { type: "checkbox" });
+  $("view").replaceChildren(
+    link ? h("section", { class: "sheet new" }, h("h2", {}, "邀請連結"), h("p", {}, `傳給本人，${link.hours} 小時內有效，只能用一次。這裡只顯示這一次。`), h("p", { class: "link", id: "link" }, link.link),
+      h("div", { class: "row" }, h("button", { type: "button", class: "main", onclick: async event => { await navigator.clipboard.writeText(link.link); event.target.textContent = "已複製"; } }, "複製"), button("對方註冊好了，重新讀取", () => null))) : "",
+    ...waiting.map(([p, d]) => h("section", { class: "sheet new" }, h("h2", {}, `${p.label} 等你確認`), h("p", {}, "請對方唸出畫面上的確認碼，一模一樣才按確認。對方說連結不能用，卻有人出現在這裡，就按拒絕。"),
+      h("p", { class: "code" }, d.code), h("div", { class: "row" }, button("確認碼相同，確認", () => ({ act: "confirm", passkey: d.id }), "main"), button("拒絕", () => ({ act: "reject", passkey: d.id }))))),
+    !chief ? h("section", { class: "sheet" }, h("h1", {}, "先註冊你自己"), h("p", {}, "產生連結後，在你平常用的裝置打開，取一個暱稱。之後你的回覆會顯示成「暱稱-站長」。"),
+      button("產生站長的註冊連結", () => ({ act: "invite", role: "chief", reports: true, id: 0 }), "main"))
+      : h("section", { class: "sheet" }, h("h1", {}, "邀請管理員"), h("p", {}, "對方可以回覆、標示結果和隱藏留言，回覆會顯示成「暱稱-管理」。"),
+        h("label", {}, reports, "也能處理回報檢舉，包含看考生附的截圖"), button("產生邀請連結", () => ({ act: "invite", role: "helper", reports: reports.checked, id: 0 }), "main")),
+    data.invites.length ? h("section", { class: "sheet row" }, `${data.invites.length} 個邀請還沒用`, button("全部作廢", () => ({ act: "cancel" }))) : "",
+    h("section", { class: "sheet" }, h("h2", {}, `名單　${data.people.length} 位`), ...data.people.map(p => h("div", { class: "person" }, h("p", {}, h("b", {}, p.label), h("span", { class: "soft" }, `　${p.role === "chief" ? "全部權限" : p.reports ? "留言與檢舉" : "只有留言"}`)),
+      ...p.devices.filter(d => d.ready).map(d => h("div", { class: "row" }, h("span", { class: "soft" }, `裝置 ${d.code}　${d.used_on ? "上次登入 " + d.used_on : "還沒登入過"}`), twice("撤銷", "確定撤銷？", () => ({ act: "reject", passkey: d.id })))),
+      h("div", { class: "row" }, button("加一台裝置", () => ({ act: "invite", role: p.role, reports: false, id: p.id })), p.role === "helper" && button(p.reports ? "收回檢舉權限" : "開放檢舉權限", () => ({ act: "reports", id: p.id, on: !p.reports })),
+        twice("移除", "確定移除？再按一次", () => ({ act: "remove", id: p.id }))))), !data.people.length && h("p", { class: "soft" }, "還沒有人。")),
+    h("section", { class: "sheet" }, h("h2", {}, "操作紀錄"), h("ol", { class: "log" }, ...data.log.map(l => h("li", {}, `${new Date(l.at).toLocaleString("zh-TW", { hourCycle: "h23" })}　`, h("b", {}, l.who), `　${ACTS[l.act] ?? l.act}　${l.target.replace(/^(\d{1,15})(?: ([a-z]+))?$/, (all, id, key) => `#${id} ${STATES[key] ?? ""}`)}`)))));
+}
+act(null);
+</script>
+</body>
+</html>

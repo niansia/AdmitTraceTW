@@ -14,6 +14,11 @@ from standards import limits, possible, report_key, rules
 FORMAT = "admittrace.over.v2"
 YEAR = 116
 OPENS = datetime(2027, 3, 30, 9, tzinfo=timezone(timedelta(hours=8)))
+# 線上待審資料的保存天數。收件端照這個數字刪除，隱私說明也寫同一個數字。
+KEEP_DAYS = 90
+BOARD_DAYS = 365  # 留言板一整串多久沒有動靜就刪除
+HIDDEN_DAYS = 14  # 站長隱藏的留言，幾天內可以恢復
+IMAGE_DAYS = 14  # 檢舉附的截圖，站長沒處理時最多留幾天
 SCHEDULE = "https://rd.asia.edu.tw/var/file/2/1002/img/907494675.pdf#page=1"
 REASONS = {
     "unknown": "本站尚未核對這個系組當年的超篩順序，暫不收件。",

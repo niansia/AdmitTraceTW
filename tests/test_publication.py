@@ -48,6 +48,28 @@ def test_only_https_domain_is_used_for_publication(value):
         safety.site_origin(value)
 
 
+@pytest.mark.parametrize("suffix", ["1AA", "2AB", "1BB", "2BB", "3FF"])
+def test_turnstile_test_keys_are_local_only(monkeypatch, suffix):
+    key = suffix[0] + "x" + "0" * 20 + suffix[1:]
+    monkeypatch.setenv("SUBMIT_SITEKEY", key)
+    assert build.submit_key() == key
+    with pytest.raises(ValueError, match="SUBMIT_SITEKEY"):
+        build.submit_key("https://example.tw")
+
+
+def test_public_key_and_worker_setting_are_separate(monkeypatch):
+    sample = "public-widget-example-01"
+    monkeypatch.setenv("SUBMIT_SITEKEY", sample)
+    assert build.submit_key("https://example.tw") == sample
+    monkeypatch.setenv("TURNSTILE_SECRET", sample)
+    with pytest.raises(ValueError, match="SUBMIT_SITEKEY") as err:
+        build.submit_key("https://example.tw")
+    assert sample not in str(err.value)
+    monkeypatch.setenv("SUBMIT_SITEKEY", "x" * 35)
+    with pytest.raises(ValueError, match="SUBMIT_SITEKEY"):
+        build.submit_key()
+
+
 @pytest.mark.parametrize("extra", ["img/notes.xlsx", "js/.backup.js", "css/draft.txt", "private.csv"])
 def test_only_approved_asset_types_are_copied(tmp_path, monkeypatch, extra):
     src = tmp_path / "site/static"

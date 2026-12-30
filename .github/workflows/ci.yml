@@ -47,3 +47,9 @@ jobs:
       - name: Run frontend and submission tests
         # check_frontend.mjs 也會載入 check_submit.mjs。
         run: node tests/check_frontend.mjs
+      - name: Run receiver tests
+        run: |
+          node tests/check_worker.mjs
+          node tests/check_board.mjs
+          node tests/check_admin.mjs
+          node tests/check_flood.mjs

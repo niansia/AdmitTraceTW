@@ -205,6 +205,90 @@ def test_entry_changes_when_results_come_out(browser, server):
     assert "填寫回報" in now and "加到行事曆" not in now
 
 
+def test_countdown_runs_until_results_come_out(browser, server):
+    context = browser.new_context(viewport={"width": 360, "height": 740})
+    page, problems = context.new_page(), []
+    page.set_default_timeout(8000)
+    page.on("pageerror", lambda e: problems.append(str(e)))
+    page.clock.install(time="2027-03-28T07:58:57+08:00")
+    page.goto(server + "/submit/")
+    dialog, line = page.locator("#sub-count"), page.locator("[data-count-line]")
+    cells = lambda: [page.locator(f'[data-count="{name}"]').text_content() for name in ("day", "hour", "minute", "second")]  # noqa: E731
+    until(page, "document.getElementById('sub-count').open")
+    day, hour, minute, second = map(int, cells())
+    assert (day, hour, minute) == (2, 1, 1) and second <= 3
+    page.clock.run_for(5000)
+    assert cells() == ["02", "01", "00", f"{(second - 5) % 60:02d}"]
+    assert "3 月 30 日（二）上午 9 點" in dialog.inner_text() and "可以填寫了" not in dialog.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # 關掉後頁首還看得到倒數，表單仍然鎖著
+    page.keyboard.press("Escape")
+    assert not dialog.is_visible() and line.is_visible() and line.text_content().startswith("2 天 01 時 00 分")
+    assert page.evaluate("document.getElementById('sub-origin').disabled")
+    # 每次打開這一頁都會提醒，點視窗外面也能關
+    page.reload()
+    until(page, "document.getElementById('sub-count').open")
+    page.mouse.click(4, 4)
+    assert not dialog.is_visible()
+    # 開著等到放榜，不必重新整理就能填
+    page.reload()
+    until(page, "document.getElementById('sub-count').open")
+    page.clock.fast_forward("49:00:00")
+    page.clock.run_for(65000)
+    until(page, "'open' in document.documentElement.dataset")
+    assert "可以填寫了" in dialog.inner_text() and "加到行事曆" not in dialog.inner_text()
+    page.get_by_role("button", name="開始填寫").click()
+    assert not dialog.is_visible() and not line.is_visible() and not page.evaluate("document.getElementById('sub-origin').disabled")
+    page.reload()
+    until(page, "!document.getElementById('sub-origin').disabled")
+    assert not dialog.is_visible()
+    assert problems == []
+    context.close()
+
+
+def test_theme_follows_the_browser_until_chosen(browser, server):
+    context = browser.new_context(viewport={"width": 360, "height": 740}, color_scheme="light")
+    page = context.new_page()
+    page.set_default_timeout(8000)
+    page.goto(server + "/")
+    state = lambda: page.evaluate("""() => { const dark = getComputedStyle(document.documentElement).colorScheme,
+        metas = [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.content);
+        return [dark, localStorage.getItem('at.theme'), metas[0] === metas[1]]; }""")  # noqa: E731
+    button, menu = page.locator("[data-theme-open]"), page.locator("#theme-menu")
+    choose = lambda value: (button.click(), menu.locator(f'label:has([value="{value}"])').click(), menu.wait_for(state="hidden"))  # noqa: E731
+    assert state() == ["light", None, False] and button.get_attribute("aria-label") == "畫面配色：自動"
+    page.emulate_media(color_scheme="dark")
+    assert state() == ["dark", None, False]
+    # 選了淺色就不跟瀏覽器，換頁也記得
+    choose("light")
+    assert state() == ["light", "light", True]
+    page.goto(server + "/privacy/")
+    assert state() == ["light", "light", True] and button.get_attribute("aria-label") == "畫面配色：淺色"
+    # 改回自動就不留紀錄，瀏覽器切換時立刻跟上
+    choose("")
+    assert state() == ["dark", None, False]
+    page.emulate_media(color_scheme="light")
+    assert state() == ["light", None, False]
+    # 只用鍵盤也能選，Esc 收起後焦點回到按鈕
+    button.focus()
+    page.keyboard.press("Enter")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    assert menu.is_visible() and state() == ["dark", "dark", True]
+    page.keyboard.press("Escape")
+    assert not menu.is_visible() and page.evaluate("document.activeElement.hasAttribute('data-theme-open')")
+    # 另一個分頁改了，這邊跟著變。內容被改壞時當作自動
+    other = context.new_page()
+    other.goto(server + "/")
+    other.evaluate("localStorage.setItem('at.theme', 'light')")
+    until(page, "document.documentElement.dataset.theme === 'light'")
+    other.evaluate("localStorage.setItem('at.theme', 'constructor')")
+    until(page, "!document.documentElement.dataset.theme")
+    page.reload()
+    assert state()[0] == "light" and button.get_attribute("aria-label") == "畫面配色：自動"
+    context.close()
+
+
 def test_department_carries_into_the_form(browser, server):
     context = browser.new_context(viewport={"width": 390, "height": 844})
     page = context.new_page()

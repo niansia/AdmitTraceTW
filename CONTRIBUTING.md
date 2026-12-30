@@ -1,6 +1,6 @@
 # 參與 AdmitTraceTW
 
-目前 `niansia/AdmitTraceTW` 是私人儲存庫，只有 @niansia 有寫入權限。對外開放後，其他人才能在 GitHub 提交 Issue 或從自己的 fork 提出 Pull Request。以下說明公開後的投稿方式與目前採用的審查流程。
+只有 @niansia 有 `niansia/AdmitTraceTW` 的寫入權限。其他人可以在 GitHub 提交 Issue，或從自己的 fork 提出 Pull Request。以下說明投稿方式與審查流程。
 
 ## 回報問題
 
@@ -26,10 +26,14 @@ python -m playwright install chromium
 python tools/build.py
 python -m pytest -p no:cacheprovider -q -rs tests
 node tests/check_frontend.mjs
+node tests/check_worker.mjs
+node tests/check_board.mjs
+node tests/check_admin.mjs
+node tests/check_flood.mjs
 python tools/check_public.py
 ```
 
-`check_frontend.mjs` 也會執行回報表單測試。若只驗證該表單，可執行 `node tests/check_submit.mjs`。沒有原圖時，原圖比對測試會跳過。缺少 Playwright 或 Chromium 時，瀏覽器操作測試也會跳過。請在 PR 描述中列出實測範圍、跳過的檢查與原因。
+`check_frontend.mjs` 也會執行回報表單與收件端測試。若只驗證該表單，可執行 `node tests/check_submit.mjs`。沒有原圖時，原圖比對測試會跳過。缺少 Playwright 或 Chromium 時，瀏覽器操作測試也會跳過。請在 PR 描述中列出實測範圍、跳過的檢查與原因。
 
 ### 審查與合併
 
