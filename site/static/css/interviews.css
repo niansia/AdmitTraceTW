@@ -1,5 +1,8 @@
 .iv-index, .iv-book { max-width: 920px; margin: 0 auto; }
 .iv-book { max-width: 760px; }
+.iv-related { margin-block: 12px; border-block: 1px dashed var(--red-line); }
+.iv-related .next-links { margin: 0 0 6px; }
+.iv-related .next-links a { overflow-wrap: anywhere; }
 .iv-title { margin: 8px 0 18px; }
 .iv-title h1 { font-size: clamp(24px, 3vw, 30px); }
 .iv-title p { font-size: 14px; color: var(--muted); margin: 5px 0 0; }

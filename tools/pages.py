@@ -65,10 +65,8 @@ def icon(name, cls="ic"):
             f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</svg>')
 
 
-# 標誌：信封裡的錄取卡，卡上三個劃記格（兩個空心、一個塗黑）。原圖在 output/branding/，
-# 去背裁切後的各尺寸在 site/static/img/（logo-64/96/128、favicon、apple-touch-icon）。
-LOGO = ('<img class="logo" src="/static/img/logo-64.png" '
-        'srcset="/static/img/logo-64.png 2x, /static/img/logo-96.png 3x" width="32" height="32" alt="">')
+# 捧著答案卡的貓頭鷹。分頁小圖示另有簡化的點陣版本。
+LOGO = '<img class="logo" src="/static/img/logo.svg" width="36" height="36" alt="">'
 
 LABELS = {"official": "甄選會", "reference": "機讀待核", "confirmed": "多筆一致",
           "single": "單筆參考", "double": "兩筆一致", "web": "網路分享",
@@ -231,9 +229,10 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
 {og}
 <meta name="theme-color" content="#fff6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171218" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/static/img/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=owl" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/static/img/favicon-16.png?v=owl" type="image/png" sizes="16x16">
+<link rel="icon" href="/static/img/favicon-32.png?v=owl" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=owl">
 <link rel="stylesheet" href="/static/css/style.css?v={v}">
 {'<link rel="stylesheet" href="/static/css/submit.css?v=' + v + '">' if page == "submit" else ""}
 {'<link rel="stylesheet" href="/static/css/interviews.css?v=' + v + '">' if page == "interviews" else ""}
@@ -1384,7 +1383,7 @@ def advice_page(ctx, model):
     <h1>學長姐的話</h1>
     <p class="lede">從選填志願到準備面試，看看當時的考生怎麼想。</p>
   </div>
-  <img src="/static/img/logo-128.png" width="96" height="96" alt="">
+  <img src="/static/img/logo.svg" width="96" height="96" alt="">
 </header>
 <section class="letters" aria-label="查詢歷年留言">
   <div class="letters-filters">

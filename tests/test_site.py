@@ -28,6 +28,8 @@ SCORES = {"國": 13, "英": 13, "數A": 12, "自": 13, "社": 11}
 
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
+    # test_security 共用這個 fixture，每個測試模組的索引只收本次建置。
+    PAGES.clear()
     out = tmp_path_factory.mktemp("site") / "dist"
     write = build.write
 
@@ -558,6 +560,9 @@ def test_interview_scope_and_separation(site):
             assert f'href="/d/{path.parent.name}/"' in body
         elif "本系共用題庫" in text:
             assert "紀錄未標明組別" in body
+        elif "本系歷屆題目" in text:
+            assert "歷屆題本" in body
+            assert f'href="/d/{path.parent.name}/"' in body
         else:
             assert "自編練習" in body
         exact[path.parent.name] = links[0]
@@ -566,6 +571,45 @@ def test_interview_scope_and_separation(site):
     assert "國際企業學系" in html(site, exact["001542"])
     assert "本系筆試題目" in html(site, "/d/003012/")
     assert "筆試" in html(site, exact["003012"])
+
+
+def test_reviewed_interview_links_are_bidirectional(site):
+    import hashlib
+
+    data = json.loads((ROOT / "data/interviews/history.json").read_text(encoding="utf-8"))
+    catalog = json.loads((site / "static/data/search.json").read_text(encoding="utf-8"))
+    codes = {(catalog["schools"][s], name): code for code, s, name, *_ in catalog["depts"]}
+    wanted = {}
+    for school, name, target, names in data:
+        slug = hashlib.sha256(f"{school}\n{name}".encode()).hexdigest()[:12]
+        url = f"/interviews/{slug}/"
+        book = html(site, url)
+        assert "歷屆題本" in book and "尚未對應" not in book
+        destinations = {codes[target, n] for n in names}
+        assert set(re.findall(r'href="/d/([^/]+)/"', book)) == destinations
+        for code in destinations:
+            wanted.setdefault(code, set()).add(url)
+    for code in codes.values():
+        page = html(site, f"/d/{code}/")
+        assert all(page.count(f'href="{u}"') == 1 for u in wanted.get(code, ()))
+        if "本系歷屆題目" in page:
+            assert re.search(r'class="interview-link" href="([^"]+)"', page)[1] in wanted[code]
+
+
+def test_search_old_interview_by_successor_and_return(visit):
+    page = visit("/interviews/", width=390, height=844)
+    page.wait_for_selector(".iv-list a")
+    page.select_option("select[data-school]", "國立陽明交通大學")
+    page.fill("[data-find]", "人文社會學系")
+    page.locator(".iv-list a").filter(has_text="國立交通大學").first.click()
+    page.locator(".iv-related a").first.click()
+    assert page.locator("h1").inner_text() == "人文社會學系"
+    assert "國立交通大學" in page.locator(".interview-link").inner_text()
+    page.goto(page.url.split("/d/")[0] + "/d/047072/")
+    page.locator(".interview-more summary").click()
+    page.locator(".interview-more a").filter(has_text="口語傳播學系").click()
+    assert "歷屆題目" in page.locator("[data-label]").inner_text()
+    assert page.locator(".iv-related a").inner_text() == "口語傳播暨社群媒體學系"
 
 
 def test_interviews_separate_mock_and_historical_questions(visit):

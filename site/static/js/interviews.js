@@ -27,7 +27,9 @@ function directory(source) {
   const rows = JSON.parse(source.textContent);
   for (const b of rows) {
     const short = b.abbr || b.s.replace(/^國立/, "").replace(/大學$/, "");
-    b.search = normalizeText([b.s, b.d, b.short, b.g, short + b.d, b.s + b.d, short, ...b.aliases.map(a => short + a),
+    const current = b.related;
+    const names = current ? current.names.flatMap(n => [n, current.school + n, current.short + n, current.short + n.replace(/學系$/, "系")]) : [];
+    b.search = normalizeText([b.s, b.d, b.short, b.g, short + b.d, b.s + b.d, short, ...names, ...b.aliases.map(a => short + a),
       ...b.aliases.map(a => b.s + a), ...b.aliases.map(a => short + a + "系"),
       b.d.replace(/學系$/, "系"), b.scope === "mock" ? "模擬題" : b.tag].join("|"));
   }
@@ -51,7 +53,8 @@ function directory(source) {
   function draw() {
     const terms = search.value.trim().split(/\s+/).map(normalizeText);
     const found = rows.filter(b => practice(b) === isPractice &&
-      (!group.value || b.g === group.value) && (!school.value || b.s === school.value) &&
+      (!group.value || b.g === group.value || b.related?.groups.includes(group.value)) &&
+      (!school.value || b.s === school.value || b.related?.school === school.value) &&
       (!kind.value || b.counts[kind.value]) && terms.every(t => b.search.includes(t)));
     if (kind.value) found.sort((a, b) => b.counts[kind.value] - a.counts[kind.value]);
     if (order.value === "recent") found.sort((a, b) => b.year - a.year);
