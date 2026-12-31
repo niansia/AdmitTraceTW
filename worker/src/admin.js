@@ -1,11 +1,12 @@
 // 管理員後台。朋友可以一起回覆留言，獲准的人也能處理回報檢舉。
 // 程式碼是公開的，所以安全不靠保密：
-//   沒有密碼。登入用 passkey，資料庫只有公開金鑰和雜湊，整份外流也登不進來。
-//   這裡不能新增管理員，也不能提高權限。邀請和確認只能由站長在自己的電腦上做（tools/admin_desk.py）。
+//   站長只用 passkey，管理員可設定個人密碼。兩種方式都使用相同的登入期限和權限檢查。
+//   初次設定站長仍須本機工具。之後可在網頁重新驗證站長的 passkey 發出邀請。
 //   每個動作都在這裡重查身分與權限，網頁上有沒有按鈕不算數。做了什麼都有紀錄，網頁改不掉。
 import { CHANGED, RENEW, SIGNED, forget, tidy } from "./board.js";
 import { challenge, checkAsked, checkLogin, checkNew, same } from "./passkey.js";
 import { DAY, HEADERS, batch, dayOf, digest, encode, fromSite, hash, hex, parse, read, refuse, sourceKey } from "./shared.js";
+import { JOIN_FIELDS, PENDING, TEAM_FIELDS, activate, addDevice, joining, manage, passwordLogin, passwordSalt } from "./team.js";
 
 export const ADMIN_FORMAT = "admittrace.admin.v1";
 const HOUR = 3600000;
@@ -16,10 +17,10 @@ const STATES = ["", "doing", "done", "declined"];
 // 不能取看起來像職稱的暱稱。職稱由系統加在後面。
 const RESERVED = /站長|站长|管理|官方|客服|甄選|甄选|委員|系統|admin|owner|official|staff|\bmod\b/i;
 
-const OPEN = { start: [], login: ["id", "client", "auth", "signature", "user"], invited: ["invite"], register: ["invite", "name", "id", "alg", "key", "client"] };
+const OPEN = { ...JOIN_FIELDS, start: [], login: ["id", "client", "auth", "signature", "user"], invited: ["invite"], register: ["invite", "name", "id", "alg", "key", "client"] };
 const STAFF = { me: [], logout: ["all"], threads: [], thread: ["id"], answer: ["id", "text", "state", "upto"], seen: ["id", "upto"], hide: ["id"], show: ["id"], withdraw: ["id"] };
 const REPORTS = { reports: [], images: ["dept", "subjects", "value"], decide: ["dept", "subjects", "value", "state"] };
-const CHIEF = { team: [], remove: ["id"] };
+const CHIEF = { ...TEAM_FIELDS, team: [], remove: ["id"] };
 const FIELDS = { ...OPEN, ...STAFF, ...REPORTS, ...CHIEF };
 
 // 接在動作後面。前一句真的改到東西才記，沒做成的不會留下假紀錄。
@@ -57,13 +58,23 @@ async function whoami(request, env, now) {
   const id = await digest(token);
   const [, found] = await batch(env.DB, [
     ["UPDATE admin_sessions SET seen = ?2 WHERE token = ?1 AND made > ?3 AND seen > ?4", id, now, now - SESSION, now - IDLE],
-    [`SELECT s.token, a.id, a.name, a.role, (a.role = 'chief' OR a.reports = 1) AS reports FROM admin_sessions s
-      JOIN admins a ON a.id = s.admin AND a.state = 'active' JOIN passkeys k ON k.id = s.passkey AND k.admin = a.id AND k.ready = 1
-      WHERE s.token = ?1 AND s.seen = ?2`, id, now],
+    [`SELECT s.token, s.passkey, a.id, a.name, a.role, (a.role = 'chief' OR a.reports = 1) AS reports FROM admin_sessions s
+      JOIN admins a ON a.id = s.admin AND a.state = 'active'
+      WHERE s.token = ?1 AND s.seen = ?2 AND s.made > ?3 AND (
+        EXISTS (SELECT 1 FROM passkeys k WHERE k.id = s.passkey AND k.admin = a.id AND k.ready = 1)
+        OR (s.passkey = '' AND a.role = 'helper' AND EXISTS (SELECT 1 FROM admin_passwords p WHERE p.admin = a.id)))`,
+      id, now, now - SESSION],
   ]);
   return found.results[0] ?? refuse(401, "login");
 }
-const profile = ({ name, role, reports }) => ({ name, role, reports });
+const profile = ({ id, name, role, reports }) => ({ account: id, name, role, reports });
+async function newSession() {
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
+  return { token, session: await digest(token) };
+}
+async function loggedIn(account, token, env) {
+  return [profile(account), cookie(env, token + await sign(env, token), SESSION / 1000)];
+}
 
 async function login({ id, client, auth, signature, user }, env, now) {
   if (typeof id !== "string" || id.length > 1400 || typeof user !== "string") refuse(400, "format");
@@ -75,7 +86,7 @@ async function login({ id, client, auth, signature, user }, env, now) {
   if (user && user !== saved.handle) refuse(403, "passkey");
   // 簽章正確才說，別人拿著編號問不出來
   if (!saved.ready) refuse(403, "waiting");
-  const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer), session = await digest(token);
+  const { token, session } = await newSession();
   const results = await batch(env.DB, [
     // 同一份簽章只能換一次憑證
     ["INSERT INTO admin_challenges(id, until, session) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO NOTHING", nonce, until, session],
@@ -84,7 +95,7 @@ async function login({ id, client, auth, signature, user }, env, now) {
     [LOG, now, saved.admin, "login", ""],
   ]);
   if (!results[2].results.length) refuse(403, "passkey");
-  return [profile(saved), cookie(env, token + await sign(env, token), SESSION / 1000)];
+  return loggedIn({ ...saved, id: saved.admin }, token, env);
 }
 
 // ── 邀請與註冊 ──
@@ -218,15 +229,18 @@ const reportActs = {
 // ── 站長才有的 ──
 const chiefActs = {
   async team(record, me, env, now) {
-    const [people, log] = await batch(env.DB, [
+    const [people, log, pending] = await batch(env.DB, [
       [`SELECT a.id, a.name, a.role, (a.role = 'chief' OR a.reports = 1) AS reports, a.day, (SELECT COUNT(*) FROM passkeys k WHERE k.admin = a.id AND k.ready = 1) AS devices,
-          (SELECT COALESCE(MAX(k.used_on), '') FROM passkeys k WHERE k.admin = a.id) AS used,
+          EXISTS(SELECT 1 FROM admin_passwords p WHERE p.admin = a.id) AS password,
+          MAX((SELECT COALESCE(MAX(k.used_on), '') FROM passkeys k WHERE k.admin = a.id),
+              COALESCE((SELECT used_on FROM admin_passwords p WHERE p.admin = a.id), '')) AS used,
           (SELECT COUNT(*) FROM admin_sessions s WHERE s.admin = a.id AND s.made > ?1 AND s.seen > ?2) AS sessions
         FROM admins a WHERE a.state = 'active' ORDER BY a.role, a.id`, now - SESSION, now - IDLE],
       // admin 是 0 代表站長的電腦。有編號卻沒有名字，是註冊後被拒絕的人。
       ["SELECT l.at, l.admin, l.act, l.target, a.name, a.role FROM admin_log l LEFT JOIN admins a ON a.id = l.admin ORDER BY l.id DESC LIMIT 100"],
+      [PENDING, me.id, now],
     ]);
-    return { people: people.results, log: log.results };
+    return { people: people.results, log: log.results, invites: pending.results };
   },
   /** 只能移除管理員，不能從網頁移除站長。移除後那個人的裝置與登入立刻失效，要重新邀請才能回來。 */
   async remove({ id }, me, env, now) {
@@ -248,7 +262,7 @@ function checkOrder(text) {
   const record = parse(text, ["format", "act", ...FIELDS[act]]);
   if (record.format !== ADMIN_FORMAT || record.act !== act) refuse(400, "format");
   // 登入前的 id 是 passkey 的編號，由 passkey.js 檢查；登入後的是留言或管理員編號
-  if (!Object.hasOwn(OPEN, act) && ["id", "upto"].some(name => name in record && !(Number.isSafeInteger(record[name]) && record[name] > 0))) refuse(400, "format");
+  if (!Object.hasOwn(OPEN, act) && !["authorize", "issue"].includes(act) && ["id", "upto"].some(name => name in record && !(Number.isSafeInteger(record[name]) && record[name] > 0))) refuse(400, "format");
   if ("dept" in record && (typeof record.dept !== "string" || !/^\d{6}(-[^\s<>"'\\]{1,33})?$/.test(record.dept) ||
     typeof record.subjects !== "string" || !/^[國英數自社AB+]{1,13}$/.test(record.subjects) || !Number.isInteger(record.value))) refuse(400, "format");
   return record;
@@ -270,10 +284,23 @@ export async function admin(request, env, rules, now, cache) {
     if (!(await env.RATE.limit({ key: source })).success) refuse(429, "rate");
     if (act === "start") return send({ challenge: await challenge(env, "login", now) });
     if (act === "login") return send(...await login(record, env, now));
+    if (act === "joining") return send(await joining(record, env, now));
+    if (act === "device") return send(await addDevice(record, env, now));
+    if (act === "salt") return send(await passwordSalt(checkName(record.name), env));
+    if (act === "activate" || act === "password") {
+      const { token, session } = await newSession();
+      const account = act === "activate" ? await activate(record, env, now, session, checkName)
+        : await passwordLogin(checkName(record.name), record.secret, env, now, session);
+      return send(...await loggedIn(account, token, env));
+    }
     return send(await (act === "invited" ? invited : register)(record, env, now));
   }
   const me = await whoami(request, env, now);
+  // 另一個分頁登入了別人時，禁止把原帳號的草稿用新身分送出。
+  const expected = request.headers.get("X-Admin-Account");
+  if (expected !== null && expected !== String(me.id)) refuse(401, "login");
   if (Object.hasOwn(REPORTS, act) && !me.reports || Object.hasOwn(CHIEF, act) && me.role !== "chief") refuse(403, "denied");
+  if (Object.hasOwn(TEAM_FIELDS, act)) return send(await manage(record, me, env, now));
   if (act === "me") return send(profile(me));
   if (act === "logout") {
     if (typeof record.all !== "boolean") refuse(400, "format");
@@ -288,12 +315,16 @@ export async function admin(request, env, rules, now, cache) {
 
 /** 每天執行一次。過期的邀請、憑證和沒有確認的裝置都不留，操作紀錄留一年。 */
 export const purgeAdmin = (db, now) => [
+  db.prepare("DELETE FROM team_invites WHERE until <= ?1 OR attempts >= 5").bind(now),
   db.prepare("DELETE FROM admin_invites WHERE until <= ?1").bind(now),
   db.prepare("DELETE FROM admin_challenges WHERE until <= ?1").bind(now),
   db.prepare("DELETE FROM admin_sessions WHERE made <= ?1 OR seen <= ?2").bind(now - SESSION, now - IDLE),
   db.prepare("DELETE FROM passkeys WHERE ready = 0 AND day <= ?1").bind(dayOf(now - 7 * DAY)),
   // 註冊了但從來沒有確認過的人
-  db.prepare("DELETE FROM admins WHERE state = 'active' AND NOT EXISTS (SELECT 1 FROM passkeys k WHERE k.admin = admins.id) AND NOT EXISTS (SELECT 1 FROM admin_log l WHERE l.admin = admins.id AND l.act = 'login')"),
+  db.prepare(`DELETE FROM admins WHERE state = 'active'
+    AND NOT EXISTS (SELECT 1 FROM passkeys k WHERE k.admin = admins.id)
+    AND NOT EXISTS (SELECT 1 FROM admin_passwords p WHERE p.admin = admins.id)
+    AND NOT EXISTS (SELECT 1 FROM admin_log l WHERE l.admin = admins.id AND l.act = 'login')`),
   db.prepare(`DELETE FROM admin_log WHERE at <= ?1 AND at <= (strftime('%s', 'now') - ${LOG_DAYS * 86400}) * 1000`).bind(now),
   // 已移除的管理員，回覆和紀錄都沒有了才刪
   db.prepare("DELETE FROM admins WHERE state = 'off' AND NOT EXISTS (SELECT 1 FROM posts WHERE posts.admin = admins.id) AND NOT EXISTS (SELECT 1 FROM admin_log l WHERE l.admin = admins.id)"),

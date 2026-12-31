@@ -88,7 +88,7 @@ for (const kind of ["ec", "rsa"]) test(`邀請、註冊、確認、登入（${ki
   const reply = await login(made.device);
   assert.deepEqual([reply.status, reply.name, reply.role, reply.reports], [200, "小 明", "helper", 1]);
   assert.match(reply.cookie, /^__Host-at-admin=[0-9a-f]{96}; Path=\/; Max-Age=43200; HttpOnly; SameSite=Strict; Secure$/);
-  assert.deepEqual(await call("me", {}, { cookie: cookieOf(reply) }), { status: 200, cookie: null, name: "小 明", role: "helper", reports: 1 });
+  assert.deepEqual(await call("me", {}, { cookie: cookieOf(reply) }), { status: 200, cookie: null, account: 1, name: "小 明", role: "helper", reports: 1 });
   assert.deepEqual(sql("SELECT act FROM admin_log ORDER BY id").map(r => r.act), ["register", "login"]);
 });
 
@@ -287,7 +287,7 @@ test("沒登入什麼都不能做，權限不夠也不行，而且完全不動�
   refused(await trusted("reports"), 403, "denied");
 });
 
-test("網頁後台沒有任何新增管理員或提高權限的路", async () => {
+test("舊管理功能不會發邀請、核准裝置、升權或新增第二位站長", async () => {
   const source = readFileSync(new URL("../worker/src/admin.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /INSERT INTO admin_invites|SET ready|SET role|SET reports|role = excluded|UPDATE admin_log|DROP |UPDATE admins SET (?!state = 'off' WHERE id = \?1 AND role = 'helper')/);
   assert.equal(source.match(/INSERT INTO admins/g).length, 1);
@@ -428,4 +428,124 @@ test("操作紀錄改不掉也刪不掉，滿一年才清", async () => {
   assert.equal(sql("SELECT * FROM admin_sessions").length, 0);
   await purge(env.DB, RULES, NOW + 400 * DAY);   // 時鐘不準也不會誤刪或讓整批清理失敗
   assert.equal(sql("SELECT * FROM admin_log").length, 2);
+});
+
+// 網頁邀請使用獨立的測試資料庫，沿用上面的虛擬通行金鑰。
+async function issue(chief, kind = "helper", id = 0, reports = false) {
+  const options = { kind, id, reports };
+  const ready = await chief("authorize", options);
+  assert.equal(ready.status, 200, ready.error);
+  const proof = chief.device.get(ready.challenge);
+  const made = await chief("issue", { ...options, proof });
+  assert.equal(made.status, 200, made.error);
+  assert.match(made.code, /^\d{8}$/);
+  assert.equal(made.until, NOW + DAY);
+  const invite = new URL(made.link).hash.slice("#join=".length);
+  assert.equal(made.link, SITE + "/admin/?openExternalBrowser=1#join=" + invite);
+  return { id: made.id, invite, code: made.code, proof };
+}
+const secretValue = () => b64(randomBytes(32));
+const fields = ({ invite, code }, name = "小喬", secret = secretValue()) => ({ invite, code, name, secret });
+
+test("網頁邀請綁定同一次站長登入和指定權限，確認只生效一次", async () => {
+  const { member, call, sql, login, cookieOf } = setup();
+  const chief = await member("年", "chief"), helper = await member("小喬", "helper", 1);
+  const options = { kind: "helper", id: 0, reports: false };
+  for (const [act, args] of [["authorize", options], ["issue", { ...options, proof: {} }], ["cancel", { id: 1 }]]) {
+    refused(await call(act, args), 401, "login");
+    refused(await helper(act, args), 403, "denied");
+  }
+  const fresh = await chief("authorize", options), proof = chief.device.get(fresh.challenge);
+  const again = cookieOf(await login(chief.device));
+  refused(await call("issue", { ...options, proof }, { cookie: again }), 403, "passkey");
+  refused(await chief("issue", { ...options, reports: true, proof }), 403, "passkey");
+  assert.equal(sql("SELECT COUNT(*) AS n FROM team_invites")[0].n, 0);
+  const invitation = await issue(chief);
+  refused(await chief("issue", { ...options, proof: invitation.proof }), 403, "denied");
+  assert.equal((await chief("team")).invites.length, 1);
+  refused(await chief("authorize", { kind: "reset", id: chief.id, reports: false }), 400, "format");
+  const post = await chief("threads", {}, { headers: { "X-Admin-Account": String(helper.id) } });
+  refused(post, 401, "login");
+});
+
+test("新舊邀請獨立，網頁邀請單次、到期與個別取消，啟用碼錯五次須重發", async () => {
+  const { member, call, sql, env } = setup(), chief = await member("年", "chief");
+  const first = await issue(chief), second = await issue(chief), last = await issue(chief, "helper", 0, true);
+  refused(await call("invited", { invite: first.invite }), 403, "invite");
+  refused(await call("joining", { invite: first.invite }, { now: NOW + DAY }), 403, "invite");
+  assert.equal((await chief("cancel", { id: first.id })).status, 200);
+  refused(await call("activate", fields(first)), 403, "invite");
+  const wrong = second.code === "00000000" ? "00000001" : "00000000";
+  for (let n = 0; n < 5; n++) refused(await call("activate", { ...fields(second), code: wrong }), 403, "activation");
+  refused(await call("activate", fields(second)), 403, "invite");
+  assert.deepEqual((await chief("team")).invites.map(i => i.id), [last.id]);
+  refused(await call("activate", fields(last, "年")), 422, "taken");
+  const result = await Promise.all([call("activate", fields(last)), call("activate", fields(last, "惠君"))]);
+  assert.deepEqual(result.map(x => x.status).sort(), [200, 403]);
+  const one = result.find(x => x.status === 200);
+  assert.equal(one.reports, 1);
+  assert.equal(one.role, "helper");
+  assert.equal(sql("SELECT COUNT(*) AS n FROM admins")[0].n, 2);
+  await purge(env.DB, RULES, NOW + 2 * DAY);
+  assert.deepEqual(sql("SELECT id FROM team_invites"), []);
+  assert.equal(sql("SELECT COUNT(*) AS n FROM admin_passwords")[0].n, 1);
+});
+
+test("只儲存驗證值，登入憑證有期限，密碼錯誤暫停 15 分鐘，移除同步收回權限", async () => {
+  const { member, call, sql, cookieOf } = setup(), chief = await member("年", "chief");
+  const invite = await issue(chief), record = fields(invite);
+  const opened = await call("joining", { invite: invite.invite });
+  const checkPrivacy = data => {
+    for (const part of [record.invite, record.secret]) assert.ok(!JSON.stringify(data).includes(part));
+    assert.ok(!JSON.stringify(data).includes(JSON.stringify(record.code)));
+  };
+  checkPrivacy(opened);
+  checkPrivacy((await chief("team")).invites);
+  checkPrivacy(sql("SELECT * FROM team_invites"));
+  const joined = await call("activate", record), cookie = cookieOf(joined);
+  assert.equal(joined.status, 200);
+  assert.equal(joined.reports, 0);
+  assert.equal((await call("me", {}, { cookie })).account, joined.account);
+  const state = sql("SELECT * FROM admin_passwords");
+  checkPrivacy(state);
+  checkPrivacy(await chief("team"));
+  checkPrivacy(sql("SELECT * FROM admin_log"));
+  checkPrivacy(sql("SELECT * FROM admin_sessions"));
+  assert.equal(state[0].verifier.length, 64);
+  assert.equal(state[0].salt, opened.salt);
+  assert.notEqual(state[0].verifier, Buffer.from(record.secret, "base64url").toString("hex"));
+  assert.equal((await call("salt", { name: record.name })).salt, opened.salt);
+  const valid = { name: record.name, secret: record.secret };
+  refused(await call("password", { ...valid, name: "年" }), 403, "credentials");
+  refused(await call("team", {}, { cookie }), 403, "denied");
+  refused(await call("me", {}, { cookie, now: NOW + IDLE }), 401, "login");
+  for (let i = 0; i < 5; i++) refused(await call("password", { ...valid, secret: secretValue() }), 403, "credentials");
+  refused(await call("password", valid, { now: NOW + 899999 }), 403, "credentials");
+  const next = await call("password", valid, { now: NOW + 900000 });
+  assert.equal(next.status, 200);
+  const reset = await issue(chief, "reset", joined.account);
+  assert.equal((await chief("remove", { id: joined.account })).status, 200);
+  refused(await call("joining", { invite: reset.invite }), 403, "invite");
+  refused(await call("me", {}, { cookie: cookieOf(next), now: NOW + 900001 }), 401, "login");
+  refused(await call("password", valid), 403, "credentials");
+  assert.deepEqual(sql("SELECT * FROM admin_passwords"), []);
+});
+
+test("重設新連結取代舊連結，完成後只中止密碼登入，保留通行金鑰", async () => {
+  const { member, call, cookieOf, sql } = setup();
+  const chief = await member("年", "chief"), old = await member("惠君", "helper", 1);
+  const first = await issue(chief, "reset", old.id), args = fields(first, "惠君");
+  const account = await call("activate", args);
+  assert.equal(account.account, old.id);
+  const pending = await issue(chief, "reset", old.id), current = await issue(chief, "reset", old.id);
+  refused(await call("joining", { invite: pending.invite }), 403, "invite");
+  refused(await call("activate", fields(current, "新名字")), 403, "invite");
+  assert.equal((await call("me", {}, { cookie: cookieOf(account) })).status, 200);
+  const changed = await call("activate", fields(current, "惠君"));
+  assert.equal(changed.reports, 1);
+  refused(await call("me", {}, { cookie: cookieOf(account) }), 401, "login");
+  refused(await call("password", { name: "惠君", secret: args.secret }), 403, "credentials");
+  assert.equal((await old("me")).status, 200);
+  assert.equal((await chief("me")).status, 200);
+  assert.equal(sql("SELECT COUNT(*) AS n FROM passkeys")[0].n, 2);
 });

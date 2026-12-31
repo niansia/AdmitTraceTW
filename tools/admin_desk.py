@@ -2,7 +2,7 @@
 
     python tools/online_submissions.py admins      http://127.0.0.1:8792/admins
 
-給予權限只有這裡做得到，用的是你自己的 Cloudflare 登入。網頁後台沒有這些功能，被攻破也生不出新的管理員。
+初次註冊站長和更改既有權限用本機工具。日常邀請可用網頁後台的「管理員」。
 邀請碼只在產生的當下顯示一次，資料庫和指令裡都只有它的雜湊。
 """
 
@@ -20,7 +20,7 @@ HOURS = 24
 ROLES = {"chief": "站長", "helper": "管理"}
 WRANGLER = Path(__file__).resolve().parents[1] / "worker/wrangler.toml"
 ORDERS = {"invite": {"act", "role", "reports", "id"}, "cancel": {"act"}, "confirm": {"act", "passkey"}, "reject": {"act", "passkey"}, "reports": {"act", "id", "on"}, "remove": {"act", "id"}}
-# 確認過的裝置全部撤銷、從來沒登入過的人，不留在名單上
+# 只清理未完成裝置註冊的帳號。相容尚未套用 0005 的資料庫。
 TIDY = ("DELETE FROM admins WHERE state = 'active' AND NOT EXISTS (SELECT 1 FROM passkeys k WHERE k.admin = admins.id) "
         "AND NOT EXISTS (SELECT 1 FROM admin_log l WHERE l.admin = admins.id AND l.act = 'login')")
 RENEW = ("UPDATE changes SET n = n + 1 WHERE id = 2", "UPDATE snapshot SET made = 0 WHERE id = 2")
@@ -95,10 +95,11 @@ def act(run, order, origin):
         return {"ok": True}
     if kind in ("confirm", "reject"):
         step = f"UPDATE passkeys SET ready = 1 WHERE id = '{key}' AND ready = 0" if kind == "confirm" else f"DELETE FROM passkeys WHERE id = '{key}'"
-        found = run(f"SELECT code FROM passkeys WHERE id = '{key}'")
+        found = run(f"SELECT code, EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'admin_passwords') AS upgraded FROM passkeys WHERE id = '{key}'")
         if not found or not re.fullmatch(r"[0-9A-F]{4}-[0-9A-F]{4}", found[0]["code"]):
             raise ValueError("這台裝置已經不在名單上")
-        run(step, log(kind, f"'{found[0]['code']}'"), "DELETE FROM admin_sessions WHERE passkey NOT IN (SELECT id FROM passkeys WHERE ready = 1)", TIDY)
+        tidy = TIDY + (" AND NOT EXISTS (SELECT 1 FROM admin_passwords p WHERE p.admin = admins.id)" if found[0]["upgraded"] else "")
+        run(step, log(kind, f"'{found[0]['code']}'"), "DELETE FROM admin_sessions WHERE passkey <> '' AND passkey NOT IN (SELECT id FROM passkeys WHERE ready = 1)", tidy)
         return {"ok": True}
     if not run(f"SELECT id FROM admins WHERE id = {target} AND state = 'active'"):
         raise ValueError("這位管理員已經不在名單上")

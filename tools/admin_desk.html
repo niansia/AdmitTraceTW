@@ -45,7 +45,8 @@ function h(tag, attrs, ...children) {
   return el;
 }
 const ACTS = { login: "登入", register: "註冊裝置", answer: "回覆留言", seen: "看過留言", hide: "隱藏留言", show: "留下留言", withdraw: "收回回覆", images: "看截圖", keep: "保留回報", remove: "移除回報",
-  "remove-admin": "移除管理員", invite: "產生邀請", confirm: "確認裝置", reject: "撤銷裝置", "reports-on": "開放檢舉權限", "reports-off": "收回檢舉權限" };
+  "remove-admin": "移除管理員", invite: "產生邀請", confirm: "確認裝置", reject: "撤銷裝置", "reports-on": "開放檢舉權限", "reports-off": "收回檢舉權限",
+  cancel: "作廢邀請", device: "新增站長裝置", activate: "啟用管理員", reset: "設定管理員密碼" };
 const STATES = { doing: "處理中", done: "已完成", declined: "已否決" };
 let data = null, link = null, busy = false;
 async function ask(path, body) {
@@ -62,7 +63,7 @@ async function act(order) {
   document.querySelectorAll("button").forEach(b => { b.disabled = true; });
   try {
     const reply = order && await ask("/admins/act", order);
-    if (reply) link = reply.link ? reply : null;
+    link = reply?.link ? reply : null;
     data = await ask("/admins/list");
   } catch (error) { $("error").textContent = error.message; }
   busy = false;
@@ -76,19 +77,46 @@ const twice = (label, sure, order) => h("button", { type: "button", onclick: ({ 
   b.textContent = sure;
   setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 6000);
 } }, label);
+function invitationBox() {
+  const box = h("p", { class: "link", id: "link", hidden: true });
+  const show = h("button", { type: "button", "aria-controls": "link", "aria-expanded": "false", onclick: () => toggle(box.hidden) }, "顯示連結");
+  function toggle(visible) {
+    box.hidden = !visible;
+    box.textContent = visible ? link.link : "";
+    show.setAttribute("aria-expanded", String(visible));
+    show.textContent = visible ? "隱藏連結" : "顯示連結";
+  }
+  const copy = h("button", { type: "button", class: "main", onclick: async () => {
+    toggle(false);
+    try {
+      await navigator.clipboard.writeText(link.link);
+      copy.textContent = "已複製";
+    } catch {
+      if (copy.isConnected && link) {
+        toggle(true);
+        $("error").textContent = "請手動複製連結，只傳給本人。";
+      }
+    }
+  } }, "複製連結");
+  return h("section", { class: "sheet new" }, h("h2", {}, "通行金鑰邀請"),
+    h("p", {}, "連結只限本人使用一次，" + link.hours + " 小時內有效。先複製連結，註冊完成後再回來確認這台裝置。"),
+    box, h("div", { class: "row" }, copy, show, button("對方註冊好了，重新讀取", () => null)));
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) document.querySelector('[aria-controls="link"][aria-expanded="true"]')?.click();
+});
 function draw() {
   const chief = data.people.some(p => p.role === "chief"), waiting = data.people.flatMap(p => p.devices.filter(d => !d.ready).map(d => [p, d]));
   const reports = h("input", { type: "checkbox" });
   $("view").replaceChildren(
-    link ? h("section", { class: "sheet new" }, h("h2", {}, "邀請連結"), h("p", {}, `傳給本人，${link.hours} 小時內有效，只能用一次。這裡只顯示這一次。`), h("p", { class: "link", id: "link" }, link.link),
-      h("div", { class: "row" }, h("button", { type: "button", class: "main", onclick: async event => { await navigator.clipboard.writeText(link.link); event.target.textContent = "已複製"; } }, "複製"), button("對方註冊好了，重新讀取", () => null))) : "",
+    link ? invitationBox() : "",
     ...waiting.map(([p, d]) => h("section", { class: "sheet new" }, h("h2", {}, `${p.label} 等你確認`), h("p", {}, "請對方唸出畫面上的確認碼，一模一樣才按確認。對方說連結不能用，卻有人出現在這裡，就按拒絕。"),
       h("p", { class: "code" }, d.code), h("div", { class: "row" }, button("確認碼相同，確認", () => ({ act: "confirm", passkey: d.id }), "main"), button("拒絕", () => ({ act: "reject", passkey: d.id }))))),
     !chief ? h("section", { class: "sheet" }, h("h1", {}, "先註冊你自己"), h("p", {}, "產生連結後，在你平常用的裝置打開，取一個暱稱。之後你的回覆會顯示成「暱稱-站長」。"),
       button("產生站長的註冊連結", () => ({ act: "invite", role: "chief", reports: true, id: 0 }), "main"))
-      : h("section", { class: "sheet" }, h("h1", {}, "邀請管理員"), h("p", {}, "對方可以回覆、標示結果和隱藏留言，回覆會顯示成「暱稱-管理」。"),
+      : h("section", { class: "sheet" }, h("h1", {}, "邀請管理員"), h("p", {}, "這裡產生通行金鑰邀請，需回來核對裝置。要讓對方設定密碼，請改用網站後台的「管理員」。"),
         h("label", {}, reports, "也能處理回報檢舉，包含看考生附的截圖"), button("產生邀請連結", () => ({ act: "invite", role: "helper", reports: reports.checked, id: 0 }), "main")),
-    data.invites.length ? h("section", { class: "sheet row" }, `${data.invites.length} 個邀請還沒用`, button("全部作廢", () => ({ act: "cancel" }))) : "",
+    data.invites.length ? h("section", { class: "sheet row" }, `${data.invites.length} 個本機邀請還沒用`, button("本機邀請全部作廢", () => ({ act: "cancel" }))) : "",
     h("section", { class: "sheet" }, h("h2", {}, `名單　${data.people.length} 位`), ...data.people.map(p => h("div", { class: "person" }, h("p", {}, h("b", {}, p.label), h("span", { class: "soft" }, `　${p.role === "chief" ? "全部權限" : p.reports ? "留言與檢舉" : "只有留言"}`)),
       ...p.devices.filter(d => d.ready).map(d => h("div", { class: "row" }, h("span", { class: "soft" }, `裝置 ${d.code}　${d.used_on ? "上次登入 " + d.used_on : "還沒登入過"}`), twice("撤銷", "確定撤銷？", () => ({ act: "reject", passkey: d.id })))),
       h("div", { class: "row" }, button("加一台裝置", () => ({ act: "invite", role: p.role, reports: false, id: p.id })), p.role === "helper" && button(p.reports ? "收回檢舉權限" : "開放檢舉權限", () => ({ act: "reports", id: p.id, on: !p.reports })),

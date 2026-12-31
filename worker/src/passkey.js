@@ -1,4 +1,4 @@
-// passkey（WebAuthn）的驗證。私鑰只在管理員自己的裝置上，伺服器只有公開金鑰，沒有密碼可猜，也沒有密碼會外流。
+// passkey（WebAuthn）的驗證。網站只保存通行金鑰的公開部分。管理員密碼另由 team.js 處理。
 // 只驗兩種演算法、不採信裝置自稱的廠牌。步驟照 W3C WebAuthn 第三級的 7.1 與 7.2 節。
 import { encode, hash, refuse } from "./shared.js";
 
@@ -83,11 +83,11 @@ function plainSignature(der) {
 }
 
 /** 登入前先看題目和網址對不對，這一步不需要資料庫 */
-export const checkAsked = (client, env, now) => readClient(client, "webauthn.get", "login", env, now);
+export const checkAsked = (client, env, now, purpose = "login") => readClient(client, "webauthn.get", purpose, env, now);
 
 /** 登入：題目、網址、本人驗證（指紋、臉部或 PIN）和簽章全部正確才算。saved 是資料庫裡的公開金鑰，沒有這把時傳 null。 */
-export async function checkLogin({ client, auth, signature }, saved, env, now) {
-  const asked = await checkAsked(client, env, now);
+export async function checkLogin({ client, auth, signature }, saved, env, now, purpose = "login") {
+  const asked = await checkAsked(client, env, now, purpose);
   const data = bytes(auth, 1000), given = bytes(signature, 1000);
   if (!saved) refuse(403, "passkey");
   const site = new Uint8Array(await crypto.subtle.digest("SHA-256", encode(new URL(env.ORIGIN).hostname)));
