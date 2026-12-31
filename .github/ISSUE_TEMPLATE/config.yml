@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 資安或個資問題請私下回報
+  - name: 資安或個資問題
     url: https://github.com/niansia/AdmitTraceTW/security/policy
-    about: 請先看私下聯絡方式。公開討論區請勿附上成績單、截圖、金鑰或個人資料。
+    about: 漏洞、外洩的個資或金鑰，請私下回報，不要開公開的 Issue。
+  - name: 回報自己的超篩級分
+    url: https://admittracetw.com/submit/
+    about: 請到網站填寫，不要貼在這裡。放榜後開放，不必登入。
+  - name: 不想公開提問
+    url: https://admittracetw.com/report/
+    about: 可以直接寫信給站長。

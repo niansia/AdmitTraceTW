@@ -1,0 +1,37 @@
+name: PR review
+run-name: "PR #${{ github.event.pull_request.number }} 自動審核"
+
+# 讀 PR 的說明和差異，由 github-actions 留一則留言。
+# 用 pull_request_target 才能在別人從 fork 開的 PR 上留言，所以這份流程有留言權限。
+# 只取出 main 上的程式來執行。絕對不要改成取出或執行 PR 的內容，也不要在這裡放金鑰。
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Automatic review
+    if: github.repository == 'niansia/AdmitTraceTW'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: tools
+      - name: Review the diff and comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PYTHONUTF8: "1"
+        run: python3 tools/pr_review.py

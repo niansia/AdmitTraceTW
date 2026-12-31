@@ -1,31 +1,74 @@
 name: 公開資料勘誤
-description: 比對公開的校系資料、倍率最低級分或超篩比序
+description: 級分、檢定、超篩比序、日期、費用或校系名稱和公開來源不一樣
 title: "[資料] "
+labels: ["data"]
 body:
   - type: markdown
     attributes:
       value: |
-        發現個人資料外洩，請走[私下回報管道](https://github.com/niansia/AdmitTraceTW/security/policy)，不要在這裡轉貼。
-        這裡只處理能用公開來源查證的差異。請勿貼學生原始回報、成績單、私人試算表或回報檔。
-        甄選會一覽表的星號表示執行過超篩，無法由星號推得超篩級分。
-  - type: input
-    id: department
+        **這裡寫的內容所有人都看得到。** 只處理能用公開來源查證的差異，請不要貼成績單、查詢結果截圖或別人的回報。
+        發現個資外洩，請[私下回報](https://github.com/niansia/AdmitTraceTW/security/policy)。
+  - type: dropdown
+    id: kind
     attributes:
-      label: 學年度、當年六碼、校名與完整系組
-      description: 同碼分列時請註明組別、主修或性別限制。
+      label: 哪一種資料有錯？
+      description: 可以複選。
+      multiple: true
+      options:
+        - 檢定標準
+        - 各關倍率的最低級分
+        - 超篩比序的順序
+        - 超篩級分的回報
+        - 116 學年度的名額、倍率、日期或費用
+        - 校系名稱或代碼
+        - 校系介紹或學長姐的話
+        - 面試題目
+    validations:
+      required: true
+  - type: dropdown
+    id: year
+    attributes:
+      label: 哪一個學年度？
+      options:
+        - "116"
+        - "115"
+        - "114"
+        - "113"
+        - "112"
+        - "111"
+        - 和年度無關
     validations:
       required: true
   - type: input
-    id: source
+    id: department
     attributes:
-      label: 同年度公開來源與頁碼
-      description: 請提供甄選會、大考中心或校方公告的公開網址及頁碼或欄位。
+      label: 哪一個校系？
+      description: 請寫學校和完整系組。有分組、主修或性別限制的也要寫，知道六碼代碼更好。
+      placeholder: 國立臺灣大學 中國文學系（001012）
     validations:
       required: true
   - type: textarea
     id: difference
     attributes:
-      label: 網站目前顯示什麼，與來源有何差異
-      description: 請附站內頁面路徑，並指出受影響的檢定科目、倍率關卡、超篩順位或其他欄位。
+      label: 網站寫什麼，應該是什麼？
+      placeholder: |
+        網站：第一關 國文 12 級分
+        應該是：第一關 國文 13 級分
     validations:
       required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 正確資料的公開來源
+      description: 甄選會、大考中心或學校公告的網址，並寫出第幾頁或哪一欄。甄選會的星號只代表有做超篩，看不出超篩級分。
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: 送出前確認
+      options:
+        - label: 來源是公開的，而且和上面選的是同一個學年度
+          required: true
+        - label: 沒有附上個資、成績單或查詢結果截圖
+          required: true

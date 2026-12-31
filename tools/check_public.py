@@ -39,7 +39,7 @@ KINDS = {
 }
 PATTERNS = {kind: re.compile(pattern) for kind, pattern in KINDS.items()}
 # 對外的聯絡信箱、GitHub 代發的信箱，以及測試用的保留網域
-MAIL = re.compile(rb"^(niansia930202@gmail\.com|noreply@(github|anthropic)\.com|.+@users\.noreply\.github\.com|.+@([a-z0-9-]+\.)*example(\.(com|org|net|tw|test))?|.+\.(test|invalid|example))$", re.I)
+MAIL = re.compile(rb"^(niansia930202@gmail\.com|noreply@(github|anthropic)\.com|support@github\.com|.+@users\.noreply\.github\.com|.+@([a-z0-9-]+\.)*example(\.(com|org|net|tw|test))?|.+\.(test|invalid|example))$", re.I)
 # 測試裡一看就知道是假的號碼
 FAKE = {b"A123456789", b"0912345678", b"0912-345-678"}
 IMAGES = (".jpg", ".jpeg", ".png", ".webp", ".heic")

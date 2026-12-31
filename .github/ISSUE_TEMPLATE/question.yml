@@ -1,0 +1,30 @@
+name: 使用問題
+description: 看不懂某個數字、名詞，或不知道怎麼操作
+title: "[問題] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **這裡寫的內容所有人都看得到。** 請不要貼自己的成績單、准考證號或查詢結果截圖。
+        和資安或個資有關的，請[私下回報](https://github.com/niansia/AdmitTraceTW/security/policy)。
+        名詞和資料來源可以先看[資料說明](https://admittracetw.com/data/)。這裡沒辦法幫忙判斷個人的落點或選填志願。
+  - type: textarea
+    id: question
+    attributes:
+      label: 想問什麼？
+      placeholder: 校系頁寫的「同分」是什麼意思？
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 在哪一頁看到的？
+      placeholder: https://admittracetw.com/d/001012/
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: 送出前確認
+      options:
+        - label: 沒有附上個資、成績單或查詢結果截圖
+          required: true
