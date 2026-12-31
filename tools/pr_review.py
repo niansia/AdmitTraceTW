@@ -3,7 +3,7 @@
     python tools/pr_review.py --pr 4 --dry-run    只印出留言，不送出
 
 只透過 GitHub 的 API 讀文字，不取出、不執行 PR 裡的任何程式。留言只寫檔名、行號和種類，不重複可能是個資或金鑰的內容。
-由 .github/workflows/pr-review.yml 以 main 上的版本執行。
+由 .github/workflows/pr-review.yml 以 main 上的版本執行。流程只給提交的識別碼，再由這裡找出是哪個 PR。
 """
 
 from __future__ import annotations
@@ -153,7 +153,7 @@ def review(pr, files):
     if careful:
         out += ["", "<details>", f"<summary>站長合併前要逐行看的檔案（{len(careful)}）</summary>", "", *listing(careful), "", "</details>"]
     sha = str((pr.get("head") or {}).get("sha") or "")
-    out += ["", f"<sub>檢查的版本 {code(sha[:7])}，有新提交或修改說明時會更新這則留言。這是依固定規則比對的結果，不是核准，也不能取代測試。</sub>"]
+    out += ["", f"<sub>檢查的版本 {code(sha[:7])}，有新提交或測試跑完時會更新這則留言。這是依固定規則比對的結果，不是核准，也不能取代測試。</sub>"]
     return "\n".join(out), bool(stop)
 
 
@@ -174,11 +174,18 @@ class GitHub:
     def pages(self, path, most=30):
         rows = []
         for page in range(1, most + 1):
-            part = self.call(f"{path}?per_page=100&page={page}")
+            part = self.call(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
             rows += part
             if len(part) < 100:
                 break
         return rows
+
+
+def waiting(github, sha):
+    """最新版本是這個提交、還沒關閉的 PR。已有更新的提交時找不到，留給新的那次處理。"""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("提交的識別碼格式不對")
+    return [pr["number"] for pr in github.pages("/pulls?state=open") if pr["head"]["sha"] == sha][:5]
 
 
 def publish(github, number, text):
@@ -193,20 +200,25 @@ def publish(github, number, text):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="PR 自動審核")
-    parser.add_argument("--pr", type=int, default=int(os.environ.get("PR_NUMBER") or 0))
+    parser.add_argument("--pr", type=int, help="PR 的編號")
+    parser.add_argument("--sha", default=os.environ.get("HEAD_SHA", ""), help="改用最新提交的識別碼找 PR")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or "niansia/AdmitTraceTW")
     parser.add_argument("--dry-run", action="store_true", help="只印出留言")
     args = parser.parse_args(argv)
-    if args.pr < 1:
+    if not args.pr and not args.sha:
         parser.error("請用 --pr 指定編號")
     github = GitHub(args.repo, os.environ.get("GITHUB_TOKEN", ""))
-    text, stop = review(github.call(f"/pulls/{args.pr}"), github.pages(f"/pulls/{args.pr}/files"))
-    if args.dry_run:
-        print(text)
-        return 0
-    publish(github, args.pr, text)
-    print("已更新留言" + ("，有內容要先處理" if stop else ""))
-    return 1 if stop else 0
+    numbers = [args.pr] if args.pr else waiting(github, args.sha)
+    for number in numbers:
+        text, stop = review(github.call(f"/pulls/{number}"), github.pages(f"/pulls/{number}/files"))
+        if args.dry_run:
+            print(text)
+            continue
+        publish(github, number, text)
+        print(f"PR {number} 的留言已更新" + ("，有內容要先處理" if stop else ""))
+    if not numbers:
+        print("這個版本沒有開著的 PR，不必留言")
+    return 0
 
 
 if __name__ == "__main__":

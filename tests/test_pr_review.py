@@ -133,6 +133,7 @@ class Fake:
         self.comments, self.sent = comments, []
 
     def pages(self, path):
+        self.asked = path
         return self.comments
 
     def call(self, path, method="GET", data=None):
@@ -153,6 +154,23 @@ def test_one_comment_per_pull_request():
     assert same.sent == []
 
 
+def test_pull_request_is_found_by_its_latest_commit():
+    rows = [{"number": n, "head": {"sha": s * 40}} for n, s in ((3, "a"), (4, "b"), (5, "b"))]
+    fake = Fake(rows)
+    assert bot.waiting(fake, "b" * 40) == [4, 5] and fake.asked == "/pulls?state=open"
+    assert bot.waiting(fake, "c" * 40) == []
+    for bad in ("", "main", "../" + "a" * 37, "a" * 40 + "\n", "A" * 40):
+        with pytest.raises(ValueError):
+            bot.waiting(fake, bad)
+
+
+def test_paging_keeps_the_query(monkeypatch):
+    github, asked = bot.GitHub("a/b"), []
+    monkeypatch.setattr(github, "call", lambda path: asked.append(path) or ([0] * 100 if len(asked) == 1 else [1]))
+    assert len(github.pages("/pulls?state=open")) == 101
+    assert asked == ["/pulls?state=open&per_page=100&page=1", "/pulls?state=open&per_page=100&page=2"]
+
+
 @pytest.mark.parametrize("repo", ["", "a/b/c", "a/b?x=1", "../x y"])
 def test_repository_name_is_checked(repo):
     with pytest.raises(ValueError):
@@ -163,7 +181,12 @@ def test_workflow_never_touches_the_submitted_code():
     code = "\n".join(line for line in WORKFLOW.split("\n") if not line.lstrip().startswith("#"))
     assert re.findall(r"uses: (\S+)", code) == ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"]
     assert "ref: ${{ github.event.repository.default_branch }}" in code and "persist-credentials: false" in code
-    assert not re.search(r"head\.(sha|ref|repo)|head_ref|refs/pull|merge_commit|secrets\.|id-token|allow-unsafe", code)
+    assert not re.search(r"head\.(sha|ref|repo)|head_ref|head_branch|refs/pull|merge_commit|secrets\.|id-token|allow-unsafe|artifact", code)
+    # GitHub 預設在公開倉庫擋下 pull_request_target，用了就完全不會跑
+    assert "pull_request_target" not in code
+    ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    watched = re.search(r"workflow_run:\n    workflows: \[(.+)\]\n    types: \[requested, completed\]", code)
+    assert watched and ci.startswith(f"name: {watched[1]}\n") and "workflow_run.event == 'pull_request'" in code
     assert re.findall(r"^\s*run: (.+)$", code, re.M) == ["python3 tools/pr_review.py"]
     # 只能讀程式、留言。沒有 contents: write 就不能推送或合併
     assert "\npermissions: {}\n" in code
@@ -171,7 +194,7 @@ def test_workflow_never_touches_the_submitted_code():
     assert code.count("write") == 1
     # 標題、說明、分支名稱都由對方決定，不能放進流程檔
     used = set(re.findall(r"\$\{\{\s*(.+?)\s*\}\}", code))
-    assert used == {"github.event.pull_request.number", "github.event.repository.default_branch", "github.token"}
+    assert used == {"github.event.workflow_run.head_sha", "github.event.repository.default_branch", "github.token"}
 
 
 def test_issue_forms_follow_the_github_schema():
