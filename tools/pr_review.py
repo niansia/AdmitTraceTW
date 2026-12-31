@@ -23,7 +23,8 @@ BOT = "github-actions[bot]"
 MOST = 15  # 每一類最多列幾處
 LONG = 2000  # 一行只比對前面這麼多字，免得有人用超長的一行拖垮檢查
 AREAS = (
-    ("自動化與權限", r"^\.github/|^AGENTS\.md$"),
+    ("自動化與權限", r"^\.github/(workflows/|dependabot|CODEOWNERS)|^AGENTS\.md$"),
+    ("GitHub 表單", r"^\.github/"),
     ("說明文件", r"\.(md|txt)$|^docs/"),
     ("收件端與資料庫", r"^(functions|worker|migrations)/"),
     ("資料", r"^data/"),
@@ -33,7 +34,7 @@ AREAS = (
 )
 # 改錯會影響安全、上線或已核對的資料，合併前要逐行看
 CAREFUL = (
-    (r"^\.github/|^AGENTS\.md$", "會影響自動檢查或權限"),
+    (r"^\.github/(workflows/|dependabot|CODEOWNERS)|^AGENTS\.md$", "會影響自動檢查或權限"),
     (r"^(functions|worker|migrations)/.+(?<!\.md)$", "會處理網路上送來的資料"),
     (r"^tools/(safety|submission|check_\w+|pr_review|build)\.py$", "負責建站或安全檢查"),
     (r"^data/(official|ceec|placement|reports|mappings)/", "已核對過的資料"),

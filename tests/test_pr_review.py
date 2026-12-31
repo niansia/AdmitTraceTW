@@ -43,6 +43,14 @@ def test_private_content_is_located_but_never_repeated():
     assert phone not in text and mail not in text
 
 
+def test_files_that_need_a_close_look():
+    names = [".github/workflows/ci.yml", ".github/CODEOWNERS", "functions/api/visits.js", "tools/safety.py", "data/official/a.json"]
+    calm = [".github/ISSUE_TEMPLATE/bug.yml", "worker/README.md", "docs/a.md", "site/static/css/a.css"]
+    text = bot.review(pull(), [change(name, "x") for name in names + calm])[0]
+    listed = text.split("逐行看的檔案（5）")[1]
+    assert all(f"`{name}`" in listed for name in names) and not any(f"`{name}`" in listed for name in calm)
+
+
 def test_only_added_lines_count():
     patch = "@@ -5,3 +5,2 @@\n 保留\n-" + "09" + "87654321\n+新的一行\n\\ No newline at end of file"
     assert bot.added(patch) == [(6, "新的一行")]
