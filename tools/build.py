@@ -5,7 +5,7 @@
     SUBMIT_SITEKEY=<Turnstile 網站金鑰>                  # 設定後填寫頁才會出現「送出」，沒設定時只能下載
 
 輸出：
-    dist/index.html、d/<代碼>/、s/<學校代碼>/、g/<學群>/、check/、placement/、interviews/、data/、privacy/、submit/、report/、404.html
+    dist/index.html、d/<代碼>/、s/<學校代碼>/、g/<學群>/、check/、placement/、interviews/、data/、letter/、privacy/、submit/、report/、404.html
     dist/static/data/search.json   首頁與搜尋用的精簡索引
     dist/static/data/check.json    級分試算用的各關卡門檻
     dist/static/data/placement.json    僅供落點頁使用的預測、檢定、回測與超篩回報
@@ -332,7 +332,7 @@ def main():
     write(DIST / "_headers", headers(online=bool(sitekey)))
 
     # 尚未開放的頁面標了 noindex，不列入 sitemap
-    urls = ["/", "/check/", "/over/", "/data/", "/advice/", "/privacy/", "/submit/"]
+    urls = ["/", "/check/", "/over/", "/data/", "/advice/", "/letter/", "/privacy/", "/submit/"]
     if bank:
         urls += interviews.build(ctx, bank, write, DIST)
     if placement:
@@ -346,6 +346,7 @@ def main():
     write(DIST / "check/index.html", pages.check_page(ctx, model))
     write(DIST / "over/index.html", pages.over_page(ctx, model))
     write(DIST / "data/index.html", pages.data_page(ctx, model))
+    write(DIST / "letter/index.html", pages.letter_page(ctx))
     write(DIST / "privacy/index.html", pages.privacy_page(ctx))
     write(DIST / "submit/index.html", pages.submit_page(ctx))
     write(DIST / "report/index.html", pages.report_page(ctx))

@@ -25,6 +25,7 @@ CONTACT_BUTTON = (f'<a class="btn btn-ink" href="mailto:{CONTACT}?subject=AdmitT
 CONTACT_TEXT = f'<p>{CONTACT}</p>'
 REPO = "https://github.com/niansia/AdmitTraceTW"
 BACKTEST = Path(__file__).resolve().parents[1] / "data/placement/backtest.json"
+LETTER = Path(__file__).resolve().parents[1] / "site/letter.txt"  # 站長的話，空一行就是換段，第一段是問候，最後一段是署名
 AUTHOR = {"@type": "Person", "@id": "https://niansia.com/#me", "name": "Niansia", "url": "https://niansia.com/"}
 LICENSE_URL = "https://creativecommons.org/licenses/by-nc/4.0/"
 NUMERALS = "一二三四五六七八九十"
@@ -293,7 +294,7 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
     </a>
     <nav class="footer-links" aria-label="頁尾">
       <a href="/submit/">填寫超篩回報</a><a href="/over/">歷年超篩回報</a>
-      <a href="/data/">資料來源與方法</a><a href="/privacy/">隱私說明</a>
+      <a href="/data/">資料來源與方法</a><a href="/letter/">站長的話</a><a href="/privacy/">隱私說明</a>
       {'<a href="/board/">留言板</a>' if ctx.get("sitekey") else ""}<a href="/report/">聯絡與勘誤</a>
     </nav>
     <div class="footer-contact">
@@ -785,6 +786,7 @@ def home_page(ctx, model):
   <div class="home-browse">{browse}</div>
   <div class="home-slip">{report_slip(ctx)}</div>
   <div class="home-more">{beyond}{explain}</div>
+  {letter_line()}
 </div>
 """
     jsonld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME,
@@ -1644,6 +1646,34 @@ def advice_page(ctx, model):
     return layout(ctx, path="/advice/", title="學長姐的話", page="advice", active="/advice/",
                   desc="依學年度、校系和關鍵字查詢歷屆考生的匿名留言，了解選填志願、超篩與準備面試的經驗。",
                   body=body)
+
+
+# ── 站長的話 ────────────────────────────────────────────────────
+def letter():
+    return [" ".join(part.split()) for part in LETTER.read_text(encoding="utf-8").split("\n\n") if part.strip()]
+
+
+def letter_line():
+    """首頁最下面的一行入口，全文放在自己的頁面。"""
+    return (f'<a class="home-letter" href="/letter/"><img src="/static/img/logo.svg" width="40" height="40" alt="">'
+            f'<span><b>站長寫給考生的話</b><small>{esc(letter()[0])}</small></span>{icon("arrow", "ic ic-sm")}</a>')
+
+
+def letter_page(ctx):
+    hello, *parts, sign = letter()
+    text = "".join(f"<p>{esc(part)}</p>" for part in parts)
+    body = f"""
+<article class="note-paper">
+  <header>
+    <div><span class="lh-kind">給考生</span><h1>站長寫給考生的話</h1></div>
+    <img src="/static/img/logo.svg" width="60" height="60" alt="">
+  </header>
+  <div class="note-lines"><p class="note-hello">{esc(hello)}</p>{text}<p class="note-sign">{esc(sign)}</p></div>
+</article>
+<nav class="note-next" aria-label="接著看"><a href="/advice/">學長姐的話</a><a href="/intro/#majors">各系在學什麼</a></nav>
+"""
+    return layout(ctx, path="/letter/", title="站長寫給考生的話", page="letter", body=body,
+                  desc="第一屆新課綱考生、AdmitTraceTW 站長寫給準備申請入學的學弟妹。")
 
 
 # ── 靜態說明頁 ──────────────────────────────────────────────────
