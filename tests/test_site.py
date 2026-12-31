@@ -104,6 +104,18 @@ def test_home_keeps_history_and_forecast_apart(site):
         assert "placement.json" not in html(site, page)
 
 
+def test_owner_letter_has_its_own_page_and_is_linked_from_home(site):
+    import pages
+    hello, *parts, sign = pages.letter()
+    text, home = html(site, "/letter/"), html(site, "/")
+    assert hello.startswith("各位") and sign == "站長 Niansia" and len(parts) >= 3
+    for part in (hello, *parts, sign):
+        assert pages.esc(part) in text
+    # 首頁只放問候，全文留在自己的頁面
+    assert 'class="home-letter" href="/letter/"' in home and pages.esc(hello) in home
+    assert not any(pages.esc(part) in home for part in parts)
+
+
 def test_domain_is_applied_everywhere_and_nothing_is_hard_coded(site):
     sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
     listed = set(re.findall(r"<loc>([^<]+)</loc>", sitemap))
