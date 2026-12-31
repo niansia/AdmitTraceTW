@@ -483,8 +483,50 @@ def admin_page(ctx):
   <p id="admin-state" role="status">載入中…</p>
   <section id="admin-login" hidden><div class="sheet">
     <h1>管理員登入</h1>
-    <p>用這台裝置的指紋、臉部或 PIN 登入，沒有密碼。第一次使用請先打開站長給你的邀請連結。</p>
-    <button type="button" class="btn btn-ink btn-block" id="admin-enter">登入</button>
+    <p class="admin-intro">第一次加入？請先開啟站長傳來的邀請連結。</p>
+    <button type="button" class="btn btn-ghost btn-block" id="admin-enter">用通行金鑰登入</button>
+    <p class="note admin-centered">已註冊的手機和電腦，照常用指紋、臉部或 PIN</p>
+    <div class="admin-or">或用密碼</div>
+    <div id="admin-credentials" role="group" aria-label="密碼登入">
+      <div class="admin-field">
+        <div class="admin-line"><label for="admin-username">暱稱</label><button type="button" class="link-btn" id="admin-forget" hidden>忘記暱稱</button></div>
+        <input type="text" id="admin-username" name="username" maxlength="24" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false" required disabled>
+      </div>
+      <div class="admin-field">
+        <label for="admin-password">密碼</label>
+        <div class="admin-secret">
+          <input type="password" id="admin-password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" required disabled>
+          <button type="button" class="link-btn" aria-controls="admin-password">顯示密碼</button>
+        </div>
+      </div>
+      <label class="admin-check"><input type="checkbox" id="admin-remember">在這個瀏覽器記住暱稱</label>
+      <button type="button" class="btn btn-ink btn-block" id="admin-signin">密碼登入</button>
+      <p class="note admin-centered">忘記密碼？請站長傳給你重設連結和啟用碼。</p>
+    </div>
+  </div></section>
+  <section id="admin-activate" hidden><div class="sheet">
+    <h1 id="admin-purpose"></h1>
+    <p id="admin-access" class="admin-intro"></p>
+    <label class="admin-field" for="admin-activation">8 位啟用碼
+      <input type="text" id="admin-activation" inputmode="numeric" autocomplete="one-time-code" placeholder="輸入 8 位數字" required disabled>
+    </label>
+    <div id="admin-setup" role="group" aria-label="設定密碼">
+      <label class="admin-field" for="admin-nickname">暱稱
+        <input type="text" id="admin-nickname" name="new-username" maxlength="24" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false" required disabled>
+      </label>
+      <p class="admin-preview">回覆會顯示為 <b class="board-seal is-helper" id="admin-signature"></b></p>
+      <div class="admin-field">
+        <label for="admin-new-password">設定自己的密碼</label>
+        <div class="admin-secret">
+          <input type="password" id="admin-new-password" name="new-password" autocomplete="new-password" aria-describedby="admin-guidance" enterkeyhint="done" spellcheck="false" autocapitalize="none" required disabled>
+          <button type="button" class="link-btn" aria-controls="admin-new-password">顯示密碼</button>
+        </div>
+      </div>
+      <p class="note" id="admin-guidance">15 至 128 個字，可用中文和空格。試試一句只有你知道的話，避開暱稱和常見密碼。</p>
+      <label class="admin-check"><input type="checkbox" id="admin-save-name">在這個瀏覽器記住暱稱</label>
+    </div>
+    <button type="button" class="btn btn-ink btn-block" id="admin-accept">設定密碼並登入</button>
+    <p class="note admin-centered">連結與啟用碼只能使用一次，發出後 24 小時內有效。</p>
   </div></section>
   <section id="admin-join" hidden><div class="sheet">
     <div id="admin-form">
@@ -493,12 +535,12 @@ def admin_page(ctx):
       <label class="admin-field" id="admin-name-row">暱稱<input type="text" id="admin-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
       <p class="admin-preview">考生會看到 <b class="board-seal" id="admin-preview"></b></p>
       <button type="button" class="btn btn-ink btn-block" id="admin-create" disabled>用這台裝置註冊</button>
-      <p class="note">接著會請你用指紋、臉部或 PIN 建立 passkey。本站只存暱稱、公開金鑰和你在後台的操作紀錄，不需要信箱、電話或密碼。</p>
+      <p class="note">這是使用通行金鑰的邀請。請用指紋、臉部或 PIN 註冊，再請站長核對確認碼。</p>
     </div>
     <div id="admin-made" hidden>
-      <h1 tabindex="-1">把確認碼告訴站長</h1>
+      <h1 tabindex="-1">請站長確認這台裝置</h1>
       <p class="admin-code" id="admin-code"></p>
-      <p>請用電話或原本聊天的地方傳給站長。站長核對後，你就能登入。</p>
+      <p>請把上方確認碼告訴站長。如果你就是站長，請回到電腦的管理工具，按「對方註冊好了，重新讀取」，核對確認碼後再確認。</p>
       <button type="button" class="btn btn-ink btn-block" id="admin-made-enter">站長確認好了，登入</button>
     </div>
   </div></section>
@@ -1794,7 +1836,9 @@ def board_privacy():
     <div><dt>保存多久</dt><dd>整串 {BOARD_DAYS} 天沒有新的回覆或處理，就自動刪除。被隱藏的留言 {HIDDEN_DAYS} 天後刪除。</dd></div>
     <div><dt>怎麼刪除</dt><dd>用留言的那台裝置打開那一則，按「刪除」。底下已經有回覆時，你的內容會清空，別人的回覆會留著。</dd><dd><b>換了裝置</b>寄信到 <a href="mailto:{CONTACT}">{CONTACT}</a>，附上留言頁的網址。</dd></div>
     <div><dt>檢舉</dt><dd>兩個不同網路檢舉露出個資，或三個不同網路檢舉其他原因，就先隱藏，再由站長或管理員決定。</dd></div>
-    <div><dt>管理員</dt><dd>站長邀請的管理員可以回覆和隱藏留言，每則回覆都會標出暱稱和身分，考生不必註冊。每個動作都有紀錄，保存一年。</dd><dd><b>登入</b>只有管理員登入後台時會用到一個必要的 cookie，最多 12 小時。考生的瀏覽器不會有。</dd></div>
+    <div><dt>管理員</dt><dd>站長邀請的管理員可以回覆和隱藏留言，每則回覆都會標出暱稱和身分，考生不必註冊。每個動作都有紀錄，保存一年。</dd><dd><b>登入</b>只有管理員登入後台時會用到一個必要的 cookie，最多 12 小時。考生的瀏覽器不會有。</dd>
+    <dd>站長使用通行金鑰。管理員也能設定個人密碼，瀏覽器在裝置上換算後才送出，網站只保存驗證資料。移除管理員時會刪除密碼驗證資料。網頁邀請限用一次，24 小時後失效。</dd>
+    <dd>選擇記住暱稱時，這台裝置的瀏覽器會保存暱稱。可在登入頁移除或清除本站的瀏覽器資料。本站不會把密碼或啟用碼寫入瀏覽器的本機儲存空間。</dd></div>
     <div><dt>防止洗版</dt><dd>同一個網路一天最多 30 則留言、20 次檢舉，對同一則留言只算一次同感和一次檢舉。判斷用的代號由 IP 單向換算，無法還原，和留言分開存放，隔天清晨刪除。</dd></div>
   </dl>
 </div></section>"""

@@ -107,6 +107,46 @@ def test_revoking_a_device_signs_it_out_but_keeps_the_person(cloud):
     assert cloud("SELECT * FROM admin_sessions") == [] and person(cloud, "小明")["devices"] == []
 
 
+def test_existing_owner_devices_posts_and_local_invites_survive_upgrade(tmp_path):
+    """先在舊版確認站長的兩台裝置，再套用增量資料表。"""
+    path = tmp_path / "upgrade.sqlite3"
+    migrations = ROOT / "migrations"
+    with sqlite3.connect(path) as conn:
+        for file in sorted(migrations.glob("000[1-4]_*.sql")):
+            conn.executescript(file.read_text(encoding="utf-8"))
+    run = online.local(path)
+    first = join(run, "夏", role="chief")
+    second = "p" * 24
+    run(f"INSERT INTO passkeys(id,admin,alg,key,code,day) VALUES ('{second}',1,-7,'synthetic','0000-0002','2026-12-30')")
+    for key in (first, second):
+        admin_desk.act(run, {"act": "confirm", "passkey": key}, SITE)
+    post(run, "想看新的校系資料")
+    admin_desk.act(run, {"act": "invite", "id": 0, "role": "helper", "reports": False}, SITE)
+    run(f"INSERT INTO admin_sessions VALUES ('{'a' * 64}',1,'{first}',1,1)")
+    tables = ("admins", "passkeys", "admin_sessions", "posts", "admin_invites", "admin_log")
+
+    def snapshot():
+        return [run(f"SELECT * FROM {table} ORDER BY rowid") for table in tables]
+
+    before = snapshot()
+    with sqlite3.connect(path) as conn:
+        conn.executescript((migrations / "0005_team.sql").read_text(encoding="utf-8"))
+    assert snapshot() == before
+    assert len(person(run, "夏")["devices"]) == 2
+    assert run("SELECT * FROM admin_passwords") == []
+    # 本機確認或撤銷裝置不能順帶登出或移除另一位密碼管理員。
+    run("INSERT INTO admins(handle,name,role,day) VALUES (printf('%032d',2),'阿禾','helper','2026-12-31')",
+        "INSERT INTO admin_passwords(admin,salt,verifier,used_on) VALUES (2,printf('%032d',2),printf('%064d',2),'2026-12-31')",
+        "INSERT INTO admin_sessions VALUES (printf('%064d',2),2,'',1,1)")
+    admin_desk.act(run, {"act": "reject", "passkey": second}, SITE)
+    assert [d["id"] for d in person(run, "夏")["devices"]] == [first]
+    assert person(run, "阿禾")["role"] == "helper"
+    assert run("SELECT admin FROM admin_sessions ORDER BY admin") == [{"admin": 1}, {"admin": 2}]
+    admin_desk.act(run, {"act": "remove", "id": 2}, SITE)
+    assert run("SELECT * FROM admin_passwords") == []
+    assert run("SELECT admin FROM admin_sessions") == [{"admin": 1}]
+
+
 @pytest.mark.parametrize("order", [
     None, [], {}, {"act": "invite"}, {"act": ["cancel"]}, {"act": "cancel", "id": 1}, {"act": "invite", "role": "owner", "reports": True, "id": 0}, {"act": "invite", "role": "helper", "reports": 1, "id": 0},
     {"act": "invite", "role": "helper", "reports": True, "id": "0"}, {"act": "invite", "role": "helper'--", "reports": True, "id": 0}, {"act": "confirm", "passkey": "x' OR 1=1 --"}, {"act": "confirm", "passkey": 5},
@@ -229,6 +269,9 @@ def test_owner_invites_a_friend_who_replies(desk):
     office = desk(None, 1280)
     office.goto(desk.computer + "/admins")
     office.get_by_role("button", name="產生站長的註冊連結").click()
+    office.get_by_role("button", name="顯示連結").wait_for()
+    assert not office.locator("#link").text_content()
+    office.get_by_role("button", name="顯示連結").click()
     link = office.locator("#link").inner_text()
     chief = desk(None)
     chief.goto(link)
@@ -403,3 +446,145 @@ def test_strange_addresses_fall_back_to_the_board(desk):
         page.goto(desk.origin + "/admin/?" + str(len(link)) + link)
         page.locator(".admin-row, .board-empty, #admin-alert:not(:empty)").first.wait_for()
         assert page.locator("#admin-desk").is_visible() and page.locator(".page-alert").count() == 0, link
+
+
+# ── 直接在後台邀請、設定密碼和新增站長裝置 ─────────────────────
+
+
+def web_invite(desk, chief, button):
+    """剪貼簿只在這個測試頁面裡，避免碰到電腦上原來的內容。"""
+    chief.bring_to_front()
+    chief.evaluate("""() => {
+        window.copies = [];
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: {writeText: async text => { window.copies.push(text); }}
+        });
+    }""")
+    start = len(desk.requests)
+    chief.locator(button).click()
+    chief.locator("#admin-link").wait_for()
+    assert chief.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    actions = [r.post_data_json["act"] for r in desk.requests[start:] if r.url.endswith("/api/admin")]
+    assert [a for a in actions if a in ("authorize", "issue")] == ["authorize", "issue"]
+    # 預設遮住，也能直接複製。兩個欄位不能同時展開。
+    def masked(key):
+        return set(chief.locator("#admin-" + key).input_value()) == {"•"}
+
+    assert masked("link") and masked("pin")
+    chief.locator("#admin-copy-link").click()
+    chief.locator("#admin-copy-pin").click()
+    link, pin = chief.evaluate("window.copies")
+    assert re.fullmatch(re.escape(desk.origin) + r"/admin/(?:\?openExternalBrowser=1)?#join=[A-Za-z0-9_-]{43}", link)
+    assert re.fullmatch(r"[0-9]{8}", pin)
+    assert masked("link") and masked("pin")
+    chief.get_by_role("button", name="顯示連結").click()
+    assert chief.locator("#admin-link").input_value() == link and masked("pin")
+    chief.get_by_role("button", name="顯示啟用碼").click()
+    assert chief.locator("#admin-pin").input_value() == pin and masked("link")
+    chief.locator("#admin-share-done").click()
+    chief.locator("#admin-link").wait_for(state="hidden")
+    chief.locator(".admin-cancel").first.wait_for()
+    return link, pin
+
+
+def activate_helper(desk, invitation, password, *, reset=False, remember=False):
+    link, pin = invitation
+    page = desk(None, width=390)
+    page.add_init_script("delete window.PublicKeyCredential")
+    page.goto(link)
+    page.locator("#admin-activation").fill(pin)
+    name = page.locator("#admin-nickname")
+    if reset:
+        assert name.input_value() == "庭安" and not name.is_editable()
+    else:
+        name.fill("庭安")
+    page.locator("#admin-new-password").fill(password)
+    page.locator("#admin-save-name").set_checked(remember)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#admin-accept").click()
+    page.locator("#admin-desk").wait_for()
+    assert page.locator("#admin-me").inner_text() == "庭安-管理" and "#join=" not in page.url
+    assert page.get_by_role("link", name="管理員", exact=True).count() == 0
+    return page
+
+
+def test_invited_helper_replies_and_returns_with_password_only(desk):
+    post(desk.run, "請問校系代碼在哪裡？")
+    chief = desk.member("年", role="chief", width=1280)
+    chief.get_by_role("link", name="管理員", exact=True).click()
+    assert not chief.locator("#admin-include-reports").is_checked()
+    link, pin = web_invite(desk, chief, "#admin-issue")
+    password = "小徑旁的山茶花在春天開了三朵！"
+    page = activate_helper(desk, (link, pin), password, remember=True)
+    assert page.locator("#admin-tabs").is_hidden()
+    page.locator(".admin-row").click()
+    page.locator("#admin-reply").fill("請看校系名稱旁的六位數。")
+    page.locator("#admin-send").click()
+    page.get_by_text("都處理完了").wait_for()
+    page.locator("#admin-leave").click()
+    page.locator("#admin-login").wait_for()
+    page.reload()
+    page.locator("#admin-password").wait_for()
+    assert page.locator("#admin-username").input_value() == "庭安"
+    assert page.locator("#admin-password").input_value() == ""
+    page.locator("#admin-password").fill(password)
+    page.locator("#admin-signin").click()
+    page.locator("#admin-desk").wait_for()
+    assert page.locator("#admin-me").inner_text() == "庭安-管理"
+    # 只有暱稱可以記住，原始密碼也不該出現在請求裡。
+    token = link.split("#join=")[1]
+    stored = page.evaluate("JSON.stringify([localStorage, sessionStorage])")
+    assert all(item not in stored for item in (password, pin, token))
+    assert page.evaluate("JSON.parse(localStorage.getItem('at.admin-name'))") == "庭安"
+    assert all(r.post_data_json["secret"] not in stored for r in desk.requests
+               if r.url.endswith("/api/admin") and r.post_data_json["act"] in ("password", "activate"))
+    for request in desk.requests:
+        assert token not in request.url.split("#")[0] and token not in request.headers.get("referer", "")
+        if request.url.endswith("/api/admin"):
+            assert password not in json.dumps(request.post_data_json, ensure_ascii=False)
+    page.locator("#admin-leave").click()
+    page.locator("#admin-forget").click()
+    page.reload()
+    page.locator("#admin-username").wait_for()
+    assert page.locator("#admin-username").input_value() == ""
+
+
+def test_owner_adds_a_device_without_losing_the_first_one(desk):
+    chief = desk.member("年", role="chief", width=320)
+    chief.get_by_role("link", name="管理員", exact=True).click()
+    link, pin = web_invite(desk, chief, "#admin-add-device")
+    other = desk(None, width=1280)
+    other.goto(link)
+    other.locator("#admin-activation").fill(pin)
+    assert other.locator("#admin-new-password").is_hidden()
+    other.locator("#admin-accept").click()
+    other.locator("#admin-enter").click()
+    other.locator("#admin-desk").wait_for()
+    assert other.locator("#admin-me").inner_text() == "年-站長"
+    assert [k["ready"] for k in person(desk.run, "年")["devices"]] == [1, 1]
+    chief.reload()
+    chief.locator("#admin-desk").wait_for()
+    assert chief.locator("#admin-me").inner_text() == "年-站長"
+
+
+def test_password_reset_keeps_approved_passkeys_and_replaces_only_password_sessions(desk):
+    chief = desk.member("年", role="chief")
+    original = desk.member("庭安", reports=True)
+    chief.get_by_role("link", name="管理員", exact=True).click()
+    first = web_invite(desk, chief, ".admin-reset")
+    previous = activate_helper(desk, first, "剛烤好的紅豆麵包出爐，大家都來了！", reset=True)
+    chief.reload()
+    second = web_invite(desk, chief, ".admin-reset")
+    current = activate_helper(desk, second, "星期六沿著海岸線騎單車去看日落。", reset=True)
+    assert current.evaluate("localStorage.getItem('at.admin-name')") is None
+    previous.reload()
+    previous.locator("#admin-login").wait_for()
+    for page in (original, current):
+        page.reload()
+        page.get_by_role("link", name="回報檢舉").wait_for()
+        assert page.locator("#admin-me").inner_text() == "庭安-管理"
+    original.bring_to_front()
+    original.locator("#admin-leave").click()
+    original.locator("#admin-enter").click()
+    original.locator("#admin-desk").wait_for()
+    assert original.locator("#admin-me").inner_text() == "庭安-管理"
