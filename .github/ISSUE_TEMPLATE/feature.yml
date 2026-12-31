@@ -1,21 +1,45 @@
 name: 功能建議
-description: 說明想改進的查詢、比較或操作流程
+description: 想要的新功能，或覺得哪裡可以更好用
 title: "[建議] "
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        這份建議會公開。請用虛構資料說明，勿附上成績單或可辨識身分的截圖。資安與個資問題請[私下回報](https://github.com/niansia/AdmitTraceTW/security/policy)。
+        **這裡寫的內容所有人都看得到。** 舉例時請用編的級分，不要附上成績單或看得出是誰的截圖。
+        和資安或個資有關的，請[私下回報](https://github.com/niansia/AdmitTraceTW/security/policy)。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 和哪個部分有關？
+      options:
+        - 查校系和校系頁
+        - 劃卡試算
+        - 落點分析、口袋名單或志願規劃
+        - 校系介紹或學長姐的話
+        - 面試題庫
+        - 填寫回報
+        - 全新的功能
+        - 其他
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
-      label: 目前在哪個情境遇到困難
-      description: 請描述使用者想完成的事，避免提供個人成績或身分資料。
+      label: 現在哪裡不方便？
+      description: 說說你當時想做什麼、卡在哪裡。
+      placeholder: 我想比較三個校系的歷年門檻，但要一直切換頁面。
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: 希望能怎麼操作，如何確認改進有效
-    validations:
-      required: true
+      label: 希望變成怎樣？
+      description: 沒有想法可以留白，寫出不方便的地方就很有幫助。
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: 送出前確認
+      options:
+        - label: 沒有附上個資、成績單或查詢結果截圖
+          required: true

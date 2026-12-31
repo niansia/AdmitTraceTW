@@ -1,6 +1,6 @@
 # 線上收件端
 
-填寫頁的「送出」會把一筆超篩回報傳到這裡。通過檢查就直接公開在 `/live/` 和校系頁，不必先審核。有人檢舉的才排進待審，由站長或管理員決定保留或移除。不會改動 `data/reports/`，也不進劃卡試算。目前**沒有部署**，網站預設也只能下載回報檔。
+填寫頁的「送出」會把一筆超篩回報傳到這裡。通過檢查就直接公開在 `/live/` 和校系頁，不必先審核。有人檢舉的才排進待審，由站長或管理員決定保留或移除。不會改動 `data/reports/`，也不進劃卡試算。正式站已部署線上收件端，116 學年度超篩回報於 2027 年 3 月 30 日上午 9 點（臺灣時間）開放。建置時未設定公開網站金鑰的版本只提供離線下載。
 
 ```
 填寫頁 /submit/ ──POST /api/submit──▶ Worker：來源、日期、頻率、大小、格式、代碼、官方最低級分、真人驗證
@@ -149,8 +149,8 @@ $env:SITE_URL = "https://admittracetw.com"; $env:SUBMIT_SITEKEY = "<網站金鑰
 
 **頻率規則**（免費方案只有一條）。Security → Security rules → Rate limiting rules：
 
-- 運算式 `starts_with(http.request.uri.path, "/api/")`，同一 IP 10 秒超過 100 次就 Block 10 秒。
-- 免費方案[只能看路徑、只能用 10 秒](https://developers.cloudflare.com/waf/rate-limiting-rules/)，不能指定 POST。瀏覽一頁只讀一次清單，100 次足夠整間教室同時打開。
+- 運算式 `starts_with(http.request.uri.path, "/api/")`，同一 IP 10 秒超過 300 次就 Block 10 秒。
+- 免費方案[只能看路徑、只能用 10 秒](https://developers.cloudflare.com/waf/rate-limiting-rules/)，不能指定 POST。全校常共用同一個 IP，設太低會在放榜當天擋到學生，所以留到 300 次。2026-12-31 在正式站實測，第 301 次開始擋，靜態頁不受影響。
 
 **自訂規則**（免費方案有五條），動作都選 Block：
 
@@ -172,7 +172,7 @@ $env:SITE_URL = "https://admittracetw.com"; $env:SUBMIT_SITEKEY = "<網站金鑰
    http.request.uri.path eq "/api/visits"
    ```
 
-三條都沒有在真的 Cloudflare 帳號試過。存檔時如果顯示方案不支援，第一條可以略過，Worker 會再檢查一次。
+三條在免費方案都能存檔。第一條 2026-12-31 在正式站實測有效；第二、三條只確認是關閉的，沒有打開試過。
 
 **花費上限**（付費方案）。Billing → [Spend Management](https://developers.cloudflare.com/billing/manage/spend-management/) → Workers，填每月願意付的上限，例如 20 美元。
 

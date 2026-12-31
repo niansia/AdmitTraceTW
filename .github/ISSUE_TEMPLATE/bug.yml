@@ -1,35 +1,80 @@
 name: 網站問題
-description: 回報操作、顯示、搜尋或試算異常
+description: 打不開、按了沒反應、畫面跑掉，或試算結果怪怪的
 title: "[網站] "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        這份表單會公開。涉及資安或個資，請改用[私下回報管道](https://github.com/niansia/AdmitTraceTW/security/policy)。
-        請使用虛構的測試資料。不要貼准考證號、個人成績、學校帳號、查詢結果截圖或含私人參數的網址。
-        若問題出在資料本身，請改用「公開資料勘誤」。
-  - type: input
+        **這裡寫的內容所有人都看得到。** 請不要貼准考證號、成績單或查詢結果截圖，要舉例時用編的級分就好。
+        發現漏洞或個資外洩，請[私下回報](https://github.com/niansia/AdmitTraceTW/security/policy)。
+  - type: dropdown
     id: page
     attributes:
-      label: 發生問題的頁面
-      placeholder: /check/
+      label: 在哪一頁？
+      options:
+        - 首頁或查校系
+        - 某個校系的頁面
+        - 劃卡試算
+        - 落點分析、口袋名單或志願規劃
+        - 校系介紹
+        - 面試題庫
+        - 學長姐的話
+        - 填寫回報
+        - 下載檔或資料說明
+        - 其他頁面，或每一頁都這樣
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 是哪一種問題？
+      options:
+        - 打不開或一片空白
+        - 按了沒反應
+        - 判斷或計算結果不對
+        - 版面跑掉或字看不清楚
+        - 很慢或會當掉
+        - 以上都不是
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 如何重現
-      description: 請依序列出操作。試算問題請用能重現問題的虛構級分組合。
+      label: 發生了什麼事？
+      description: 寫下你按了什麼、看到什麼、原本以為會怎樣。照著做能重現的話，修得最快。
+      placeholder: |
+        1. 打開劃卡試算，國文劃 13、英文劃 12
+        2. 往下看比對結果
+        3. 下面一片空白，原本以為會列出校系
     validations:
       required: true
-  - type: textarea
-    id: result
+  - type: input
+    id: link
     attributes:
-      label: 實際結果與預期結果
+      label: 那一頁的網址
+      placeholder: https://admittracetw.com/check/
+  - type: dropdown
+    id: device
+    attributes:
+      label: 用什麼裝置？
+      options:
+        - iPhone
+        - Android 手機
+        - 平板
+        - 電腦
     validations:
       required: true
   - type: input
     id: browser
     attributes:
-      label: 瀏覽器、版本與裝置
-      placeholder: 手機 Safari 或電腦 Chrome，可補充視窗寬度
+      label: 瀏覽器
+      description: 從 LINE 或 Instagram 點進來的，也請寫出來。
+      placeholder: Safari、Chrome、LINE 內建
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: 送出前確認
+      options:
+        - label: 沒有附上個資、成績單或查詢結果截圖
+          required: true
