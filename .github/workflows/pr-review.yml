@@ -1,23 +1,23 @@
 name: PR review
-run-name: "PR #${{ github.event.pull_request.number }} 自動審核"
 
-# 讀 PR 的說明和差異，由 github-actions 留一則留言。
-# 用 pull_request_target 才能在別人從 fork 開的 PR 上留言，所以這份流程有留言權限。
-# 只取出 main 上的程式來執行。絕對不要改成取出或執行 PR 的內容，也不要在這裡放金鑰。
+# CI 開始和跑完時，讀那個 PR 的說明和差異，由 github-actions 留一則留言。
+# GitHub 預設禁止公開倉庫使用 pull_request_target，這裡改用 workflow_run，不必放寬設定。
+# 這份流程有留言權限，所以只取出 main 上的程式來執行。
+# 絕對不要改成取出或執行 PR 的內容、下載 CI 的產物，也不要在這裡放金鑰。
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [requested, completed]
 
 permissions: {}
 
 concurrency:
-  group: pr-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: pr-review-${{ github.event.workflow_run.head_sha }}
 
 jobs:
   review:
     name: Automatic review
-    if: github.repository == 'niansia/AdmitTraceTW'
+    if: github.repository == 'niansia/AdmitTraceTW' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -32,6 +32,6 @@ jobs:
       - name: Review the diff and comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           PYTHONUTF8: "1"
         run: python3 tools/pr_review.py
