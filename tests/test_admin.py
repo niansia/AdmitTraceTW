@@ -535,6 +535,9 @@ def test_invited_helper_replies_and_returns_with_password_only(desk):
     token = link.split("#join=")[1]
     stored = page.evaluate("JSON.stringify([localStorage, sessionStorage])")
     assert all(item not in stored for item in (password, pin, token))
+    assert page.evaluate("JSON.parse(localStorage.getItem('at.admin-name'))") == "庭安"
+    assert all(r.post_data_json["secret"] not in stored for r in desk.requests
+               if r.url.endswith("/api/admin") and r.post_data_json["act"] in ("password", "activate"))
     for request in desk.requests:
         assert token not in request.url.split("#")[0] and token not in request.headers.get("referer", "")
         if request.url.endswith("/api/admin"):
@@ -573,6 +576,7 @@ def test_password_reset_keeps_approved_passkeys_and_replaces_only_password_sessi
     chief.reload()
     second = web_invite(desk, chief, ".admin-reset")
     current = activate_helper(desk, second, "星期六沿著海岸線騎單車去看日落。", reset=True)
+    assert current.evaluate("localStorage.getItem('at.admin-name')") is None
     previous.reload()
     previous.locator("#admin-login").wait_for()
     for page in (original, current):

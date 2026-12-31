@@ -181,9 +181,14 @@ export async function init() {
     for (const field of ["password", "new-password", "activation", "nickname", "username"]) get(field).value = "";
     for (const button of toggles) reveal(button, false);
   }
-  function signedIn(reply, save) {
-    if (save === true) store.set(NAME_KEY, reply.name);
-    else if (save === false) store.remove(NAME_KEY);
+  // 只記住使用者勾選的公開暱稱。登入回應和驗證資料不進本機儲存空間。
+  function rememberNickname(field, checkbox, confirmed) {
+    const nickname = field.value.normalize("NFKC").trim().replace(/ +/g, " ");
+    if (checkbox.checked && nickname === confirmed && nickname.length <= 24 &&
+        /^[\p{L}\p{N}][\p{L}\p{N} ._]{0,11}$/u.test(nickname)) store.set(NAME_KEY, nickname);
+    else store.remove(NAME_KEY);
+  }
+  function signedIn(reply) {
     if (/^#(?:join|invite)/.test(location.hash)) history.replaceState(null, "", location.pathname);
     me = reply;
     open();
@@ -243,7 +248,8 @@ export async function init() {
       const secret = await derive(password.value, setup.salt);
       const reply = await ask("password", { name, secret });
       if (reply.error) return say(failure(reply.error));
-      signedIn(reply, remember.checked);
+      rememberNickname(username, remember, reply.name);
+      signedIn(reply);
     } finally { enter.disabled = username.readOnly = password.readOnly = false; }
   }));
 
@@ -309,7 +315,8 @@ export async function init() {
         const secret = await derive(password.value, info.salt);
         const reply = await ask("activate", { ...fields, code, name: wanted, secret });
         if (reply.error) return say(failure(reply.error));
-        signedIn(reply, get("save-name").checked);
+        rememberNickname(name, get("save-name"), reply.name);
+        signedIn(reply);
       } finally {
         name.readOnly = reset;
         password.readOnly = pin.readOnly = false;
