@@ -28,7 +28,7 @@ def test_criteria_preserves_year_data_and_links():
     assert len(rows) == len(result["rows"]) == 2240
     for code, original in saved["departments"].items():
         row = rows[code]
-        assert {k: v for k, v in row.items() if k not in ("code", "id", "group", "history", "mult")} == original
+        assert {k: v for k, v in row.items() if k not in ("code", "id", "group", "history", "mult")} == original  # 更名都已接上，不會有 unlinked
         if original["now"]["stages"] is None:
             assert row["mult"] == brochure[code]["mult"]
         else:
@@ -65,6 +65,10 @@ def test_criteria_preserves_year_data_and_links():
     assert rows["006422"]["status"] == "renamed" and rows["006422"]["id"] == "116-006422"
     assert rows["006422"]["history"][0]["code"] == "006412"
     assert rows["006442"]["history"][0]["code"] == "006432" and rows["006442"]["id"] is None
+    # 預測沒有接上舊系名時要提醒，不能默默當成有歷史
+    cut = {k: {f: v for f, v in d.items() if f != "former"} for k, d in placement["departments"].items()}
+    again = build_criteria(model, {**placement, "departments": cut})["rows"]
+    assert {r["code"] for r in again if r.get("unlinked")} == {k for k, d in placement["departments"].items() if "former" in d}
 
 
 @pytest.fixture

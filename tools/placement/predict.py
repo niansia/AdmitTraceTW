@@ -5,6 +5,7 @@
 --table 是用哪一年的分布表示級分。學測放榜前只能用去年的（考生要先把級分換算成去年級分）；
 放榜後把當年的累計表加進 fetch_ceec.py，改用 --table 116，預測就直接是當年級分。
 今年的名額與倍率取自 settings_<年>.csv（見 brochure.py）；沒有這個檔案時沿用最近一年的設定。
+教育部核定更名的校系，用 changes_<年>.json 已核對的對應接上舊系名的歷年門檻。
 """
 from __future__ import annotations
 
@@ -55,6 +56,26 @@ def chance(dept, scores, rho=RHO):
     return combine(ps, rho) if ps else None
 
 
+def renamed(year, now, last):
+    """{今年代號: 去年的校系}。只認核定更名且一對一的校系，不從系名猜；對不上就停下來。"""
+    path = OUT / f"changes_{year}.json"
+    if not path.exists():
+        return {}
+    rows = json.loads(path.read_text(encoding="utf-8"))["departments"]
+    old, names = {d.uid: d for d in last}, {d.key for d in now}
+    found = {}
+    for d in now:
+        r = rows.get(d.code)
+        if not r or r["status"] != "renamed":
+            continue
+        p = old.get(r["previous"][0]) if len(r["previous"]) == 1 else None
+        if (p is None or panel.identity(r["name"]) != d.key[1] or panel.identity(r["was_name"]) != p.key[1]
+                or p.key[::2] != d.key[::2] or p.key in names or any(p is x for x in found.values())):
+            raise ValueError(f"{d.code} {d.name} 的更名對應不符")
+        found[d.uid] = p
+    return found
+
+
 def settings(year, depts):
     """回傳 (當年校系, {代號: 補充欄位}, 設定年度)。門檻一律清空，確保預測時讀不到答案。
 
@@ -70,16 +91,23 @@ def settings(year, depts):
     last = panel.YEARS[-1]
     old = {d.key: d for d in depts if d.year == last}
     extra = {}
-    for d in now:
+    former = renamed(year, now, old.values())
+    for i, d in enumerate(now):
         e = extra[d.uid] = {"check": d.check}
         p = old.pop(d.key, None)
         if p:
             e["page"] = p.uid
+        else:
+            e["new"] = True
+            if d.uid in former:
+                # 查歷史時改用舊系名，顯示的校名系名仍是今年的
+                p = old.pop(former[d.uid].key)
+                e["former"] = {"page": p.uid, "name": p.name}
+                now[i] = replace(d, key=p.key)
+        if p:
             a, b = ([(s.subjects, s.mult) for s in x.stages] for x in (p, d))
             if a != b:
                 e["changed"] = "mult" if [x[0] for x in a] == [x[0] for x in b] else "subjects"
-        else:
-            e["new"] = True
     # 來源網站不列 APCS、術科與男女分列的校系；其餘對不到的視為停招或改名，不保留
     keep = [blank(d, f"{last}:{d.uid}") for d in old.values()
             if d.other or d.key[2] != "無" or "APCS" in d.name]

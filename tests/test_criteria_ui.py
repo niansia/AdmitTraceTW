@@ -64,16 +64,18 @@ def test_actual_year_and_old_year_never_share_a_lookup_key(site, criteria):
     assert "115:033252-音樂學系(A組)(鋼琴)" not in placement["criteria"]
 
 
-def test_old_name_search_and_renamed_prediction_warning(visit):
+def test_old_name_search_and_renamed_prediction_history(visit):
     page = visit("/criteria/")
     page.locator("[data-cr-search]").fill("政大資訊科學系")
     page.locator('[data-cr-code="006422"]').click()
     detail = page.locator("[data-cr-detail]")
-    assert "舊系名" in detail.inner_text()
+    assert "尚未採用舊系名" not in detail.inner_text()
     assert detail.locator('a[href="/submit/?dept=006422"]').is_visible()
     detail.locator('a[href="/placement/?dept=116-006422"]').click()
     result = page.locator(".pl-result.is-single")
-    assert "預測尚未採用舊系名" in result.inner_text() and "新設" not in result.inner_text()
+    assert "由「資訊科學系」更名，預測採用舊系名的歷年資料" in result.inner_text() and "新設" not in result.inner_text()
+    assert "尚未採用" not in result.inner_text()
+    assert result.locator('a[href="/d/006412/#criteria"]').count() == 1
     assert result.locator(".pl-rule").get_attribute("href") == "/criteria/?dept=006422"
 
 

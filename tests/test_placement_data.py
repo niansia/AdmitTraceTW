@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import placement_data
 from aggregate import build_model
 from build import placement_payload
 from catalog import identity, topic
@@ -42,7 +43,7 @@ def test_placement_numbers(packed):
     ee = packed["departments"]["001572"]
     assert ee["marks"] == {"英": 13, "數A": 12, "自": 13}
     (stage,) = ee["stages"]
-    assert (stage["subjects"], stage["mid"], stage["pass"][44 - stage["from"]]) == ("英+數A+自", 44, 0.816)
+    assert (stage["subjects"], stage["mid"], stage["pass"][44 - stage["from"]]) == ("英+數A+自", 44, 0.838)
 
 
 def test_all_links_and_predictions(model, packed):
@@ -51,15 +52,27 @@ def test_all_links_and_predictions(model, packed):
     official = {report_key(o): o for o in read_csv(DATA / "official/115.csv") if usable(o)}
     rows = packed["departments"]
     assert rows.keys() == raw.keys()
-    seen = set()
+    seen, former = set(), set()
     for uid, src in raw.items():
         row = rows[uid]
         assert row.keys() == src.keys() | {"marks", "group", "reports"}
         assert row["marks"] == benchmark(packed["table_year"], src["check"])
-        for field in src.keys() - {"school", "name", "page"}:
+        for field in src.keys() - {"school", "name", "page", "former"}:
             assert row[field] == src[field], (uid, field)
         if "page" not in src:
-            assert src["new"] and not row["reports"]
+            assert src["new"]
+            if "former" in src:
+                # 核定更名才能接回舊系名的歷年頁，今年的校名系名不變
+                ref, dept = official[src["former"]["page"]], model["depts"][row["former"]["page"]]
+                assert row["former"]["page"] not in seen
+                seen.add(row["former"]["page"])
+                former.add(uid)
+                assert uid[:3] == ref["school_code"] == dept["school_code"]
+                assert src["former"]["name"] == ref["name"] == dept["years"][115]["name"]
+                assert row["former"]["name"] == dept["name"] != row["name"]
+                assert row["reports"] == _reports(dept, packed["history"])
+            else:
+                assert not row["reports"]
             assert (row["school"], row["name"], row["group"]) == (
                 src["school"],
                 src["name"],
@@ -81,7 +94,26 @@ def test_all_links_and_predictions(model, packed):
             expected = expected.replace(".", "-")
         assert expected == identity(ref["name"])
         assert (row["school"], row["name"], row["group"]) == (dept["school"], dept["name"], dept["group"])
-    assert (len(rows), len(seen)) == (2114, 1908)
+    assert (len(rows), len(seen), len(former)) == (2114, 1908 + 24, 24)
+    assert rows["006422"]["former"] == {"page": "006412", "name": "資訊科學系"}
+
+
+@pytest.mark.parametrize("change", [
+    {"page": "006422", "name": "資訊科學系"},        # 同碼的另一個組
+    {"page": "006412", "name": "資訊工程學系"},      # 名稱對不上
+    {"page": "001572", "name": "電機工程學系"},      # 別的學校
+    {"page": "999999", "name": "資訊科學系"},
+])
+def test_wrong_former_department_fails_build(model, monkeypatch, tmp_path, change):
+    """舊系名只要對不上就停止建站，不會接到別系的門檻。"""
+    (tmp_path / "placement").mkdir()
+    forecast = json.loads((DATA / "placement/116.json").read_text(encoding="utf-8"))
+    forecast["departments"] = {"006422": forecast["departments"]["006422"] | {"former": change}}
+    (tmp_path / "placement/116.json").write_text(json.dumps(forecast), encoding="utf-8")
+    (tmp_path / "placement/backtest.json").write_bytes((DATA / "placement/backtest.json").read_bytes())
+    monkeypatch.setattr(placement_data, "DATA", tmp_path)
+    with pytest.raises(ValueError, match="006422 與更名前"):
+        build_placement(model)
 
 
 def test_only_public_over_reports_in_order(model, packed):

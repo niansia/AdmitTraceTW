@@ -83,7 +83,8 @@ function notices(dept) {
     dept.rules?.status === "unseen" && ["去年沒有同名校系", "去年沒有同名校系，請查閱今年簡章。"],
     dept.rules?.status === "added" && ["組別異動", "去年沒有這個組別。"],
     dept.rules?.status === "regrouped" && ["分組調整", "今年分組調整，去年資料僅供參考。"],
-    dept.rules?.status === "renamed" && ["校系改名", dept.new ? "今年校系改名，預測尚未採用舊系名的歷年資料。" : "今年校系改名，請查看篩選標準的更名說明。"],
+    dept.rules?.status === "renamed" && ["校系改名", dept.former ? "今年由「" + dept.former.name + "」更名，預測採用舊系名的歷年資料。" :
+      dept.new ? "今年校系改名，預測尚未採用舊系名的歷年資料。" : "今年校系改名，請查看篩選標準的更名說明。"],
     dept.rules?.flags.some(x => x.startsWith("超篩")) && ["超篩比序調整", "去年的超篩分界不能直接套用。"],
     dept.new && !dept.rules && ["缺少歷年對照", "沒有可直接對照的歷年門檻。"],
     dept.stages.some(st => st.years <= 1) && ["歷史資料少", "有關卡同科目的歷史資料只有一年或更少，預測較不穩定。"],
@@ -140,12 +141,12 @@ function stageList(dept, ev, data) {
 
 /** 末關同分機率和歷年超篩放在一起看：先知道同分的可能，再看過去同分時比到哪裡。 */
 function overBlock(dept, ev, year) {
-  const reports = dept.reports || [];
+  const reports = dept.reports || [], past = dept.page || dept.former?.page;
   const tie = ev.tie != null
     ? h("p", null, "你剛好落在末關門檻的機率 ", h("b", null, ev.tie === 0 ? "0%" : percent(ev.tie)),
       ev.tie > 0 ? "，同分時可能再比超篩。" : "。")
     : ev.status === "ok" ? h("p", null, "未計入完整末關，無法估算同分機率。") : null;
-  if (!tie && !reports.length && !dept.page && !dept.rules) return null;
+  if (!tie && !reports.length && !past && !dept.rules) return null;
   const order = dept.rules?.order;
   const current = !dept.rules ? null : h("p", { class: "pl-order" }, h("b", null, year + " 年比序　"),
     order == null ? "尚未收錄，請查簡章" : order.length ? order.join(" → ") : "簡章未列超篩比序",
@@ -154,11 +155,11 @@ function overBlock(dept, ev, year) {
     current,
     reports.length ? h("div", { class: "pl-reports" },
       h("ul", null, reports.map(([year, step, subjects, score, n, label]) =>
-        h("li", null, h("a", { href: "/d/" + dept.page + "/?year=" + year + "#over-" + year },
+        h("li", null, h("a", { href: "/d/" + past + "/?year=" + year + "#over-" + year },
           year + " 年" + (step ? "第 " + step + " 項" : "順序待核")),
         h("span", null, subjects.replaceAll("+", "") + " ", h("b", null, score)), h("small", null, n + (label === "web" ? " 篇" : " 筆")), badge(label)))),
-      h("p", { class: "note" }, "來自學生回報與公開文章，未納入本次預測。各年採計與順序可能不同。"))
-      : dept.page ? h("p", { class: "note" }, "歷年沒有可公布的超篩回報。") : null);
+      h("p", { class: "note" }, (dept.former ? "這是更名前「" + dept.former.name + "」的紀錄。" : "") + "來自學生回報與公開文章，未納入本次預測。各年採計與順序可能不同。"))
+      : past ? h("p", { class: "note" }, "歷年沒有可公布的超篩回報。") : null);
 }
 
 function links(dept, ev, data, single) {
@@ -167,7 +168,7 @@ function links(dept, ev, data, single) {
   const known = ev.stages.filter(st => st.you != null), combo = (ev.stages[ev.bottleneck] || known.at(-1))?.subjects;
   const more = [
     data.ceec && combo ? h("a", { href: "#standing", "data-pl-combo": combo }, combo.replaceAll("+", "") + " 的全國分布", icon("arrow", "ic ic-xs")) : null,
-    dept.page ? h("a", { href: "/d/" + dept.page + "/#criteria" }, "歷年門檻與比序", icon("arrow", "ic ic-xs")) : null,
+    dept.page || dept.former ? h("a", { href: "/d/" + (dept.page || dept.former.page) + "/#criteria" }, "歷年門檻與比序", icon("arrow", "ic ic-xs")) : null,
     single ? null : h("a", { href: "/placement/?dept=" + encodeURIComponent(dept.id), "data-pl-only": dept.id }, "只看這個系", icon("arrow", "ic ic-xs")),
   ];
   const el = intro || h("div", { class: "pl-intro" });

@@ -469,7 +469,7 @@ def test_missing_and_failed_checks(visit):
     assert page.locator(".pl-odds strong").count() == 0
     mark(page, "數B", 5)
     page.wait_for_selector('.pl-result[data-status="ok"]')
-    assert page.locator(".pl-odds strong").inner_text() == "95.9%"
+    assert page.locator(".pl-odds strong").inner_text() == "96.1%"
     mark(page, "國", 11)
     page.wait_for_selector('.pl-result[data-status="failed"]')
     assert "檢定須達 12 級分" in page.locator(".pl-hint").inner_text()
