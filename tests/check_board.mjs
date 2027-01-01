@@ -70,7 +70,7 @@ test("網路不穩重送同一則，只留一則也只計一次", async () => {
   for (let i = 0; i < 4; i++) ids.push((await send(post())).post.id);
   assert.deepEqual(ids, [1, 1, 1, 1]);
   assert.equal(sql("SELECT * FROM posts").length, 1);
-  assert.deepEqual(sql("SELECT n FROM board_usage"), [{ n: 1 }, { n: 1 }]);
+  assert.deepEqual(sql("SELECT n FROM board_usage"), [{ n: 1 }, { n: 1 }, { n: 1 }]);   // 全站當天、這個網路當天、最近一分鐘
 });
 
 test("網址、信箱、電話、證號和長數字不收，成績和代碼可以", () => {
@@ -149,15 +149,16 @@ test("別的網站、別種格式、太頻繁都擋下", async () => {
   refused(await send(post(), 1, { headers: { "Content-Type": "text/plain" } }), 415, "type");
   for (const method of ["PUT", "DELETE"]) refused(await call("/api/board", { method }), 405, "method");
   const codes = [];
-  for (let i = 0; i < 25; i++) codes.push((await send(post({ key: key(i + 50), text: "第" + i }), 7)).status);
+  for (let i = 0; i < 25; i++) codes.push((await send(post({ key: key(i + 50), text: "第" + i }), 7, { now: NOW + i * 15000 })).status);
   assert.deepEqual([codes.slice(0, 20).every(c => c === 200), codes.slice(20).every(c => c === 429)], [true, true]);
 });
 
 test("同一個網路一天三十則，全站也有上限，設成 0 就暫停", async () => {
   const many = setup(free());
-  for (let i = 0; i < 30; i++) assert.equal((await many.send(post({ key: key(i + 1), text: "第" + i }))).status, 200);
-  refused(await many.send(post({ key: key(99), text: "再一則" })), 429, "network");
-  assert.equal((await many.send(post({ key: key(99), text: "再一則" }), 2)).status, 200);
+  for (let i = 0; i < 30; i++) assert.equal((await many.send(post({ key: key(i + 1), text: "第" + i }), 1, { now: NOW + i * 15000 })).status, 200);
+  const later = { now: NOW + 30 * 15000 };
+  refused(await many.send(post({ key: key(99), text: "再一則" }), 1, later), 429, "network");
+  assert.equal((await many.send(post({ key: key(99), text: "再一則" }), 2, later)).status, 200);
   assert.equal((await many.send(post({ key: key(98), text: "隔天" }), 1, { now: NOW + DAY })).status, 200);
   const few = setup({ ...free(), BOARD_LIMIT: "2" });
   for (const n of [1, 2]) assert.equal((await few.send(post({ key: key(n), text: "第" + n }), n)).status, 200);
@@ -166,6 +167,37 @@ test("同一個網路一天三十則，全站也有上限，設成 0 就暫停",
   refused(await closed.send(post()), 503, "paused");
   assert.equal((await closed.get()).status, 200);
   refused(await setup({ BOARD_LIMIT: "" }).send(post()), 503, "unavailable");
+});
+
+test("換幾千個 IP 一起洗版，任何一分鐘全站最多十則", async () => {
+  const { send, sql, get } = setup(free()), passed = [], codes = {};
+  // 三千則、三千個 IP，平均分在兩分鐘內
+  for (let i = 0; i < 3000; i++) {
+    const now = NOW + i * 40, reply = await send(post({ key: key(i + 1), text: "洗版" + i }), 0, { now, headers: { "CF-Connecting-IP": `10.${i >> 8}.${i & 255}.1` } });
+    codes[reply.status + " " + (reply.error ?? "")] = (codes[reply.status + " " + (reply.error ?? "")] ?? 0) + 1;
+    if (reply.status === 200) passed.push(now);
+  }
+  for (const start of passed) assert.ok(passed.filter(at => at >= start && at < start + 60000).length <= 10);
+  assert.deepEqual(Object.keys(codes).sort(), ["200 ", "503 busy"]);
+  assert.equal(passed.length, 20);
+  assert.equal((await get("", NOW + 200000)).posts.length, 20);
+  // 被擋下的不會用掉當天的額度，過了的計次也不留著
+  assert.equal(sql("SELECT n FROM board_usage WHERE tag = '2026-12-30'")[0].n, 20);
+  assert.ok(sql("SELECT * FROM board_usage WHERE tag LIKE 'pace %'").length <= 20);
+  // 停下來一分多鐘就恢復
+  assert.equal((await send(post({ key: key(9999), text: "正常留言" }), 9, { now: NOW + 200000 })).status, 200);
+  assert.equal(sql("SELECT * FROM board_usage WHERE tag LIKE 'pace %'").length, 1);
+});
+
+test("一個網路每分鐘最多五則，洗版的人擋不住別人，回覆也算", async () => {
+  const { send } = setup(free());
+  await send(post());
+  for (let i = 2; i <= 5; i++) assert.equal((await send(post({ parent: 1, kind: "", key: key(i), text: "回覆" + i }))).status, 200);
+  for (let i = 6; i <= 200; i++) refused(await send(post({ key: key(i), text: "第" + i })), 429, "rate");
+  assert.equal((await send(post({ key: key(900), text: "別人的留言" }), 2)).status, 200);
+  // 網路不穩重送剛才那一則，照樣回成功
+  assert.equal((await send(post())).status, 200);
+  assert.equal((await send(post({ key: key(901), text: "一分多鐘後" }), 1, { now: NOW + 70000 })).status, 200);
 });
 
 test("一串最多三百則回覆", async () => {
@@ -303,10 +335,14 @@ test("判斷重複用的代號和留言沒有共同欄位，隔天就換", async
   await act("like", 1, 1);
   await act("flag", 1, 1, { reason: "other" });
   const tags = [...sql("SELECT tag FROM board_usage"), ...sql("SELECT tag FROM seen_sources")].map(r => r.tag);
-  // 全站與這個網路的留言數、檢舉數和同感數，加上兩個重複代號
-  assert.equal(new Set(tags).size, 6);
+  // 全站與這個網路的留言數、檢舉數和同感數，加上兩個重複代號和最近一分鐘的計次
+  assert.equal(new Set(tags).size, 7);
+  const near = tags.filter(tag => /^pace \d+ [0-9a-f]{32}$/.test(tag));
+  assert.equal(near.length, 1);
+  // 最近一分鐘的代號跟其他的都不同，對不出同一個人幾點留言
+  assert.ok(!tags.includes(near[0].slice(-32)));
   assert.ok(!JSON.stringify(sql("SELECT * FROM posts")).includes("192.0.2"));
-  assert.ok(tags.every(tag => ["2026-12-30", "like 2026-12-30"].includes(tag) || /^[0-9a-f]{32}$/.test(tag)));
+  assert.ok(tags.every(tag => tag === near[0] || ["2026-12-30", "like 2026-12-30"].includes(tag) || /^[0-9a-f]{32}$/.test(tag)));
 });
 
 test("資料庫壞掉時只回代碼，不留下半筆", async () => {

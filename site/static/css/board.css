@@ -89,6 +89,7 @@
   .board-bar { align-items: end; }
   .board-tabs button { padding: 0 7px; }
   .board-row { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 10px; }
+  .board-row > div { grid-area: 1 / 2; }
   .board-row > .board-stamp { grid-area: 1 / 2; justify-self: end; margin: 0; padding: 1px 7px; font-size: 13px; }
   .board-row:has(> .board-stamp) .board-meta { padding-right: 84px; }
   .board-like { width: 48px; }

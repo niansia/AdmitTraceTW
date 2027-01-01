@@ -261,6 +261,26 @@ def post(run, text, parent=0):
     return n
 
 
+def test_a_slow_next_post_never_gets_the_wrong_reply(desk):
+    """存好後下一則還沒載入時，上一則的欄位不能再用，打的字才不會送錯或不見。"""
+    run = desk.run
+    post(run, "第一則")
+    post(run, "第二則")
+    ming = desk.member("小明")
+    ming.evaluate("() => { const real = fetch; window.fetch = async (...a) => { await new Promise(r => setTimeout(r, 500)); return real(...a); }; }")
+    ming.get_by_text("第二則").click()
+    ming.locator("#admin-reply").wait_for()
+    ming.get_by_role("button", name="看過了，不用回").click()
+    ming.get_by_text("已存好，接著看下一則").wait_for()
+    assert "第二則" in ming.locator("#admin-body").inner_text() and not ming.locator("#admin-reply").is_editable()
+    ming.locator("#admin-reply").fill("給第一則的回覆")
+    ming.get_by_label("處理中").check()
+    ming.locator("#admin-send").click()
+    ming.get_by_text("都處理完了").wait_for()
+    assert [(r["parent"], r["body"]) for r in run("SELECT parent, body FROM posts WHERE staff = 1")] == [(1, "給第一則的回覆")]
+    assert [r["state"] for r in run("SELECT state FROM posts WHERE parent = 0 ORDER BY id")] == ["doing", ""]
+
+
 def test_owner_invites_a_friend_who_replies(desk):
     run = desk.run
     post(run, "可以比較兩個系嗎")

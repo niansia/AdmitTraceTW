@@ -101,14 +101,14 @@ function decide(state) {
   if (!item) return;
   const before = item.state;
   item.state = state;
-  item.saving = true;
+  item.saving = (item.saving ?? 0) + 1;   // 改主意時可能同時有兩次在排隊，要都存完才算
   at++;
   show();
   // 依序存檔，不必等上一項存完才看下一項
   saving = saving.then(() => ask("/decide", { id: item.id, state })).catch(error => {
     item.state = before;
     $("error").textContent = `${item.name} 沒有存成功，請按「上一項」再試。\n${error.message}`;
-  }).finally(() => { item.saving = false; });
+  }).finally(() => { item.saving--; });
 }
 $("keep").addEventListener("click", () => decide("keep"));
 $("remove").addEventListener("click", () => decide("remove"));

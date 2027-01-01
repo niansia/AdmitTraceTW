@@ -199,6 +199,7 @@ $env:SITE_URL = "https://admittracetw.com"; $env:SUBMIT_SITEKEY = "<網站金鑰
 | 對象 | 上限 | 在哪裡改 |
 |---|---|---|
 | 同一個網路 | 每分鐘送出 20 次、讀取沒有快取的留言 120 次 | `wrangler.toml` 的 `RATE`、`WIDE_RATE` |
+| 留言，每分鐘 | 全站 10 則、同一個網路 5 則。站長和管理員的回覆不算 | `board.js` 的 `PER_MINUTE`、`NETWORK_PER_MINUTE` |
 | 同一個網路，每天 | 回報 200 筆、檢舉回報 30 次、留言 30 則、檢舉留言 20 次 | `submit.js`、`board.js` 的 `PER_NETWORK` |
 | 一個機房 | 不必驗證真人的讀取、寫入，每分鐘各 600 次 | `wrangler.toml` 的 `ALL_RATE` |
 | 全站，每天 | 回報 5,000 筆、留言 1,000 則、同感 5,000 次 | `DAILY_LIMIT`、`BOARD_LIMIT`、`board.js` |
@@ -422,6 +423,7 @@ python tools/review_submissions.py list
 - 一則最多 500 字、15 行，內容最多 4,096 位元組。看不見的控制字元和反轉文字方向的字元會先清掉。
 - 不收網址、信箱、電話、身分證字號和 8 碼以上的數字，全形的也算。
 - 留言和檢舉要通過 Turnstile（用途 `board`）。同感和刪除不會新增內容，不必驗證。
+- 任何一分鐘內全站最多 10 則、同一個網路最多 5 則。換很多 IP 一起洗版也一樣擋。計次記在 `board_usage`，用另一個代號。下一則留言送來時會刪掉一分多鐘前的，其餘隔天清晨刪除。
 - 同一個網路一天最多 30 則，一串最多 300 則回覆，全站每天最多 `BOARD_LIMIT` 則。
 - 刪除要用留言時產生的金鑰。金鑰只在考生的裝置上，資料庫只存雜湊。
 - 整串 365 天沒有動靜就刪除（`tools/submission.py` 的 `BOARD_DAYS`）。

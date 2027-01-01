@@ -13,6 +13,8 @@ export const PAGE = 100;
 /** 同一個網路一天最多幾則。全校共用網路時會一起計算，不能太低。 */
 const PER_NETWORK = 30;
 const PER_THREAD = 300;
+/** 任何一分鐘內，全站最多新增幾則、同一個網路最多幾則。換很多 IP 一起洗版時靠這個擋，站長的回覆不算在內。 */
+export const PER_MINUTE = 10, NETWORK_PER_MINUTE = 5;
 /** 同一個網路一天最多檢舉幾則，全站一天最多收幾次同感 */
 const FLAGS_PER_NETWORK = 20, LIKES_PER_DAY = 5000;
 const FIELDS = {
@@ -66,15 +68,19 @@ const REPEATED = "SELECT id FROM posts WHERE owner = ?4 AND parent = ?1 AND body
 // 先記數再寫入，幾句都在同一筆交易。重送的、對象不存在的都不計。
 // 先算這個網路的，沒超過才算進全站的，一個人用不完大家的額度。
 const COUNTED = `(?1 = 0 OR EXISTS (${OPEN_THREAD})) AND NOT EXISTS (${REPEATED})`;
-const USE = `INSERT INTO board_usage(tag, day, n) SELECT ?5, ?2, 1 WHERE ${COUNTED}
+// 最近一分鐘的則數。每 10 秒記一格，往回看 7 格，所以任何 60 秒內都不會超過。名稱是「pace 第幾格 網路代號」，下一則送來時刪掉過期的。
+const PACE = (source, from, to) => `SELECT COALESCE(SUM(n), 0) AS everyone, COALESCE(SUM(CASE WHEN substr(tag, -32) = ${source} THEN n END), 0) AS own
+  FROM board_usage WHERE tag > ${from} AND tag < ${to}`;
+const ROOM = (...at) => `EXISTS (SELECT 1 FROM (${PACE(...at)}) WHERE everyone < ${PER_MINUTE} AND own < ${NETWORK_PER_MINUTE})`;
+const USE = `INSERT INTO board_usage(tag, day, n) SELECT ?5, ?2, 1 WHERE ${COUNTED} AND ${ROOM("?8", "?6", "?7")}
   ON CONFLICT(tag) DO UPDATE SET n = n + 1 WHERE n <= ${PER_NETWORK}`;
-const USE_ALL = `INSERT INTO board_usage(tag, day, n) SELECT ?2, ?2, 1 WHERE ${COUNTED} AND (SELECT n FROM board_usage WHERE tag = ?5) <= ${PER_NETWORK}
+const USE_ALL = `INSERT INTO board_usage(tag, day, n) SELECT ?2, ?2, 1 WHERE ${COUNTED} AND ${ROOM("?9", "?7", "?8")} AND (SELECT n FROM board_usage WHERE tag = ?5) <= ${PER_NETWORK}
   ON CONFLICT(tag) DO UPDATE SET n = n + 1 WHERE n <= ?6`;
 const ADD = `INSERT INTO posts(parent, kind, body, owner, author, day, active)
   SELECT ?1, ?5, ?3, ?4, EXISTS (SELECT 1 FROM posts t WHERE t.id = ?1 AND t.owner = ?4), ?2, ?2
   WHERE (?1 = 0 OR EXISTS (${OPEN_THREAD})) AND (SELECT n FROM board_usage WHERE tag = ?2) <= ?7
   AND (SELECT n FROM board_usage WHERE tag = ?6) <= ${PER_NETWORK}
-  AND (?1 = 0 OR (SELECT COUNT(*) FROM posts WHERE parent = ?1) < ${PER_THREAD}) ON CONFLICT DO NOTHING`;
+  AND (?1 = 0 OR (SELECT COUNT(*) FROM posts WHERE parent = ?1) < ${PER_THREAD}) AND ${ROOM("?10", "?8", "?9")} ON CONFLICT DO NOTHING`;
 const SAVED = "SELECT id, author, day, shown FROM posts WHERE owner = ?4 AND parent = ?1 AND body = ?3 AND staff = 0 AND gone = 0";
 const NEW_SOURCE = "NOT EXISTS (SELECT 1 FROM seen_sources WHERE tag = ?2)";
 
@@ -82,16 +88,23 @@ async function add({ parent, kind, text, key }, env, now, ip) {
   const day = dayOf(now), owner = await digest(key), limit = Number(env.BOARD_LIMIT);
   if (!limit) refuse(503, "paused");
   const source = await repeatKey(ip, env.RATE_SALT, now, "board"), base = [parent, day, text, owner];
+  // 每分鐘的計次另外用一個代號，跟當天的計次對不起來，也就看不出同一個人幾點留言
+  const near = await repeatKey(ip, env.RATE_SALT, now, "board-pace"), tick = Math.floor(now / 10000), from = "pace " + (tick - 6), to = "pace " + (tick + 1);
   const results = await batch(env.DB, [
-    [SAVED, ...base], [OPEN_THREAD, parent], [USE, ...base, source], [USE_ALL, ...base, source, limit],
-    [ADD, ...base, kind, source, limit], [CHANGED_IF], [RENEW_IF],
+    [SAVED, ...base], [OPEN_THREAD, parent], [USE, ...base, source, from, to, near], [USE_ALL, ...base, source, limit, from, to, near],
+    [ADD, ...base, kind, source, limit, from, to, near],
+    ["INSERT INTO board_usage(tag, day, n) SELECT ?1, ?2, 1 WHERE changes() > 0 ON CONFLICT(tag) DO UPDATE SET n = n + 1", `pace ${tick} ${near}`, day], [CHANGED_IF], [RENEW_IF],
     ["UPDATE posts SET active = ?2 WHERE id = ?1 AND active < ?2 AND shown = 1 AND gone = 0", parent, day],
     [SAVED, ...base], ["SELECT n FROM board_usage WHERE tag = ?1", source],
+    [PACE("?1", "?2", "?3"), near, from, to], ["DELETE FROM board_usage WHERE tag > 'pace ' AND tag < ?1", from],
   ]);
-  const saved = results[8].results[0];
+  const saved = results[9].results[0];
   if (!saved) {
     if (parent && !results[1].results.length) refuse(404, "gone");
-    refuse(...(results[9].results[0]?.n > PER_NETWORK ? [429, "network"] : [503, "full"]));
+    if (results[10].results[0]?.n > PER_NETWORK) refuse(429, "network");
+    const { everyone, own } = results[11].results[0];
+    if (own >= NETWORK_PER_MINUTE) refuse(429, "rate");
+    refuse(503, everyone >= PER_MINUTE ? "busy" : "full");
   }
   return { post: { id: saved.id, parent, kind, text, day: saved.day, author: saved.author } };
 }

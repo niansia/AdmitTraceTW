@@ -407,11 +407,53 @@ def test_search_text_stays_out_of_the_address(visit):
     assert page.locator("[data-pl-search]").input_value() == "臺大電機"
 
 
+@pytest.mark.parametrize("path, module, field, ready", [
+    ("/g/it/", "table", "[data-table-filter]", "[data-table-count]"),
+    ("/check/", "check", "[data-f-q]", "[data-tab-hint]"),
+    ("/over/", "over", "[data-over-search]", "[data-over-count]"),
+    ("/interviews/", "interviews", "[data-find]", "[data-total]"),
+    ("/advice/", "advice", "[data-advice-search]", "[data-advice-reset]:not([hidden])"),
+])
+def test_words_typed_before_the_page_is_ready_are_kept(visit, server, path, module, field, ready):
+    """網路慢的時候，搜尋框會比程式早出現。先打的字不能清掉，也要照著篩選。"""
+    page, held = visit("/privacy/", SCORES), []
+    page.route(f"**/static/js/{module}.js*", lambda route: held.append(route))
+    page.goto(server + path, wait_until="commit")
+    page.locator(field).fill("資管")
+    while not held:
+        page.wait_for_timeout(20)
+    shown = page.locator(ready).first
+    assert not shown.count() or not shown.inner_text()
+    held[0].continue_()
+    until(page, f"document.querySelector('{ready}')?.textContent")
+    assert page.locator(field).input_value() == "資管" and "資管" in page.evaluate("JSON.stringify(history.state)")
+    before = shown.inner_text()
+    page.reload(wait_until="commit")
+    while len(held) < 2:
+        page.wait_for_timeout(20)
+    held[1].continue_()
+    until(page, f"document.querySelector('{ready}')?.textContent")
+    assert page.locator(field).input_value() == "資管" and shown.inner_text() == before
+
+
+def test_choices_made_before_the_table_is_ready_are_kept(visit, server):
+    page, held = visit("/privacy/"), []
+    page.route("**/static/js/table.js*", lambda route: held.append(route))
+    page.goto(server + "/g/it/", wait_until="commit")
+    page.locator("[data-table-sort]").select_option("name")
+    page.locator("[data-table-reports]").check()
+    while not held:
+        page.wait_for_timeout(20)
+    held[0].continue_()
+    until(page, "location.search.includes('sort=name') && location.search.includes('reports=1')")
+    assert page.locator("[data-table-reports]").is_checked() and page.locator("[data-table-sort]").input_value() == "name"
+
+
 def test_flow_from_group_list_through_department_and_back(visit):
     page = visit("/g/it/", SCORES)
     page.locator("[data-table-filter]").fill("資訊管理")
     page.locator("[data-table-sort]").select_option("name")
-    page.wait_for_timeout(200)
+    until(page, "location.search.includes('sort=name')")
     rows = page.locator("[data-sortable] tbody tr:visible a").all_inner_texts()
     assert rows and "sort=name" in page.url and "%" not in urlsplit(page.url).query
     page.locator("[data-sortable] tbody tr:visible a").first.click()
@@ -421,8 +463,7 @@ def test_flow_from_group_list_through_department_and_back(visit):
     page.go_back()
     page.wait_for_selector("h1.f-value")
     page.locator(".crumb-back").click()
-    page.wait_for_selector("[data-sortable]")
-    page.wait_for_timeout(300)
+    until(page, "document.querySelector('[data-table-count]')?.textContent")
     assert page.locator("[data-table-filter]").input_value() == "資訊管理"
     assert page.locator("[data-sortable] tbody tr:visible a").all_inner_texts() == rows
 

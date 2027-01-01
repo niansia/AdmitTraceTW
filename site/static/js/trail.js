@@ -27,6 +27,13 @@ export function save(patch = {}, query = {}, { push = false, hash } = {}) {
   } catch { /* 部分瀏覽器限制短時間內的次數，漏記一次不影響操作 */ }
 }
 
+/** 還原搜尋框。網路慢的時候，考生會在程式載入前就開始打字，沒有紀錄時要留著那些字並記下來，不能清掉。 */
+export function recall(input) {
+  const { q } = memo();
+  if (typeof q === "string") input.value = q;
+  else if (input.value) save({ q: input.value.trim() });
+}
+
 /** 記住捲動位置。清單由程式產生的頁面，瀏覽器自己還原不到正確的高度。 */
 export function keepScroll() {
   let timer;

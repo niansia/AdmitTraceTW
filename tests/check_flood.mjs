@@ -62,7 +62,8 @@ test("一個人用不完全站的回報額度", async () => {
 
 test("一個人鎖不死全站的留言", async () => {
   const all = setup();
-  assert.deepEqual(await flood(all, 1100, "/api/board", i => note(i)), { 200: 30, network: 1070 });
+  // 每分鐘最多五則，所以先被每分鐘的上限擋，滿三十則後整天都擋
+  assert.deepEqual(await flood(all, 1100, "/api/board", i => note(i)), { 200: 30, rate: 210, network: 860 });
   assert.equal((await all.call("/api/board", note(5000), { ip: "198.51.100.7" })).status, 200);
   assert.equal(all.sql("SELECT n FROM board_usage WHERE length(tag) = 10")[0].n, 31);
 });
@@ -74,7 +75,10 @@ test("一個人檢舉不完所有回報和留言", async () => {
   assert.deepEqual(await flood(all, 60, "/api/flag", flag), { 200: 30, network: 30 });
   assert.deepEqual([all.sql("SELECT count(*) AS n FROM flags")[0].n, all.sql("SELECT n FROM flag_count")[0].n], [30, 30]);
   assert.equal((await all.call("/api/flag", flag(59), { ip: "198.51.100.7" })).status, 200);
-  for (let i = 0; i < 40; i++) await all.call("/api/board", note(i), { ip: "198.51.100." + i });
+  for (let i = 0; i < 40; i++) {
+    all.clock.now += 10000;   // 全站每分鐘最多十則
+    assert.equal((await all.call("/api/board", note(i), { ip: "198.51.100." + i })).status, 200);
+  }
   assert.deepEqual(await flood(all, 40, "/api/board", i => act("flag", i + 1, { reason: "spam" })), { 200: 20, network: 20 });
   assert.equal(all.sql("SELECT count(*) AS n FROM board_flags")[0].n, 20);
 });
