@@ -1,6 +1,6 @@
 """放榜當天的官方最低級分：先快速轉錄，用來擋掉不可能的超篩回報。
 
-    python tools/minimums.py template     產生待填表，校系和關卡順序都先帶好，只要填數字
+    python tools/minimums.py template     產生待填表，帶入當年校系和可確認的學測關卡
     python tools/minimums.py check        檢查填好的內容，列出還沒填的學校
 
 待填表在 data/official/live/116.csv，可以填一部分就先用。還沒填的系組照常收件，不會誤擋。
@@ -15,6 +15,7 @@ import re
 from collections import Counter
 
 from common import DATA, SUBJECTS, combo_key, read_csv
+from criteria_data import load_year_changes
 from standards import possible
 from submission import YEAR
 
@@ -22,17 +23,16 @@ FILE = DATA / f"official/live/{YEAR}.csv"
 COLUMNS = ["code", "school", "name", "group", "steps", "over"]
 
 
-def stages(mult):
-    """簡章的倍率由高到低排成關卡，相同倍率的科目合併計算。"""
-    groups = {}
-    for entry in filter(None, map(str.strip, mult.split(";"))):
-        subjects, ratio = entry.split(":")
-        groups.setdefault(float(ratio), set()).update(subjects.split("+"))
-    return [combo_key(groups[r]) for r in sorted(groups, reverse=True)]
-
-
 def settings():
-    return {r["code"]: r for r in read_csv(DATA / f"placement/settings_{YEAR}.csv")}
+    """與填寫頁共用當年校系。含術科、APCS 或沒有倍率時，不預填關卡或推斷末關。"""
+    return {
+        code: {
+            "school": row["school"],
+            "name": row["name"],
+            "steps": [combo_key(subjects.split("+")) for _, subjects in row["now"]["stages"] or []],
+        }
+        for code, row in load_year_changes(YEAR)["departments"].items()
+    }
 
 
 def parse(row, setting):
@@ -55,7 +55,7 @@ def parse(row, setting):
             raise ValueError(f"超過滿級分：{part}")
         steps.append((m[1], value))
     # 關卡和簡章完全一致，才能確定最後一列就是末關，會比超篩的人都在這一關同分
-    tie = not skipped and [name for name, _ in steps] == stages(setting["mult"])
+    tie = not skipped and [name for name, _ in steps] == setting["steps"]
     if not possible([constraints(steps, tie)]):
         raise ValueError("各關最低級分互相矛盾，請對照官方表格")
     return steps, tie
@@ -118,7 +118,7 @@ def template():
         w = csv.writer(f)
         w.writerow(COLUMNS)
         for code, r in settings().items():
-            w.writerow([code, r["school"], r["name"], "", ";".join(s + "=" for s in stages(r["mult"])), ""])
+            w.writerow([code, r["school"], r["name"], "", ";".join(s + "=" for s in r["steps"]), ""])
     print(f"已產生 {FILE}")
 
 

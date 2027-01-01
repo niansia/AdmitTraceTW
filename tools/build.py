@@ -9,6 +9,7 @@
     dist/static/data/search.json   首頁與搜尋用的精簡索引
     dist/static/data/check.json    級分試算用的各關卡門檻
     dist/static/data/placement.json    僅供落點頁使用的預測、檢定、回測與超篩回報
+    dist/static/data/criteria.json     僅供篩選標準頁查詢的分則與跨年對照
     dist/static/data/ceec.json     大考中心各科目組合的級分人數，落點頁換算全國名次用
     dist/static/data/intro.json    校系的資格標籤與學類；頁面在 intro/ 與 m/<學類>/
     dist/static/download/thresholds.csv
@@ -39,10 +40,11 @@ from aggregate import build_model
 from audit import YEARS
 from common import DIST, GROUP_SLUG, GROUPS, SITE, STAGE_NAMES, combo_key, combo_label
 from cumulative import build_cumulative
+from criteria_data import build_criteria
 from intro.index import build as build_intro
 from intro.page import load as load_intro
 from placement_data import build_placement
-from plan_data import build_plan
+from plan_data import build_plan, key
 from submission import OPENS, YEAR, active_index
 from web_reports import merge as merge_web, platforms
 
@@ -249,14 +251,33 @@ def placement_payload(placement):
             "school_short": pages.SCHOOL_SHORT, "dept_short": pages.DEPT_SHORT}
 
 
-def placement_links(placement, submit=None):
+def report_codes(criteria, submit):
+    """只在 previous 與當年回報名單一致且一對一時預選，分組調整交給考生選擇。"""
+    if not criteria or not submit or criteria["year"] != submit["year"]:
+        return {}
+    links = {}
+    for row in criteria["rows"]:
+        for old in row["history"]:
+            links.setdefault(old["page"], []).append(row)
+    codes = {}
+    for page, options in links.items():
+        row = options[0]
+        if len(options) != 1 or len(row["previous"]) != 1 or row["status"] not in ("same", "renamed"):
+            continue
+        code = row["code"]
+        item = submit["rows"].get(code)
+        if item and item["code"] == code and all(key(item[k]) == key(row[k]) for k in ("school", "name")):
+            codes[page] = code
+    return codes
+
+
+def placement_links(placement, submit=None, criteria=None):
     """其他頁面通往落點分析時需要的最小資訊：哪些校系頁有預測，各校、學群、學類有幾個系組。
 
     只用 placement_data 核對過的 page，不從歷年代碼推測 116 年的系組。
     """
     intro = load_intro()
-    schools, groups, majors, codes = Counter(), Counter(), Counter(), {}
-    current = submit["rows"] if submit else {}
+    schools, groups, majors = Counter(), Counter(), Counter()
     for uid, row in placement["departments"].items():
         code = uid.split(":")[-1][:3]
         schools[code] += 1
@@ -264,12 +285,32 @@ def placement_links(placement, submit=None):
         major = intro.major(code, row["name"])
         if major:
             majors[intro.major_id[major]] += 1
-        # 填寫頁要帶出的是當年代碼。校系頁的代碼是歷年的，很多已經換了系，名稱也對得上才用。
-        if "page" in row and current.get(uid, {}).get("name") == row["name"]:
-            codes[row["page"]] = uid
     return {"year": placement["year"], "setting_year": placement["setting_year"], "table_year": placement["table_year"],
             "pages": {row["page"] for row in placement["departments"].values() if "page" in row},
-            "schools": schools, "groups": groups, "majors": majors, "codes": codes}
+            "schools": schools, "groups": groups, "majors": majors, "codes": report_codes(criteria, submit)}
+
+
+def placement_criteria(placement, criteria):
+    """沿用舊設定的預測只允許經 previous 找到唯一同系對象，不把比序帶入預測。"""
+    current = {}
+    prior = {}
+    for row in criteria["rows"]:
+        for uid in row["previous"]:
+            prior.setdefault(uid, []).append(row)
+        if row["id"]:
+            current[row["code"]] = row
+    for uid, prediction in placement["departments"].items():
+        prefix, sep, old = uid.partition(":")
+        if not sep or prefix != str(criteria["previous_year"]):
+            continue
+        candidates = prior.get(old, [])
+        if len(candidates) != 1 or candidates[0]["status"] not in ("same", "renamed"):
+            continue
+        row = candidates[0]
+        if any(item["page"] == prediction.get("page") for item in row["history"]):
+            current[uid] = row
+    return {uid: {"code": r["code"], "flags": r.get("flags", []), "status": r["status"],
+                  "order": r["now"]["order"]} for uid, r in current.items()}
 
 
 def submit_key(site_url=""):
@@ -293,6 +334,7 @@ def main():
     if not model["demo"]:
         merge_web(model)   # 公開文章講到的超篩級分，核對後才補上
     placement = build_placement(model) if not model["demo"] and model.get("audit") else None
+    criteria = build_criteria(model, placement) if placement else None
     bank = interviews.prepare(model["depts"]) if not model["demo"] else None
     ready = bool(model.get("audit")) and not model["demo"]
     submit = active_index(model) if ready else None
@@ -301,13 +343,21 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
+    # 一個舊組別可能拆成數組，不任選其中之一。複數對應改連同校清單。
+    criteria_codes = {}
+    for row in criteria["rows"] if criteria else []:
+        for old in row["history"]:
+            if old["page"]:
+                criteria_codes.setdefault(old["page"], []).append(row["code"])
     ctx = {
         "demo": model["demo"],
         "site_url": site_url,
         "asset_version": copy_static(assets),
         "has_placement": placement is not None,
+        "criteria_codes": criteria_codes,
+        "criteria_names": {r["code"]: r["name"] for r in criteria["rows"]} if criteria else {},
         "interviews": bank[1] if bank else {},
-        "placement": placement_links(placement, submit) if placement else None,
+        "placement": placement_links(placement, submit, criteria) if placement else None,
         "years": model["years"],
         "submit_years": [YEAR] if submit else [],
         "sitekey": sitekey,
@@ -337,7 +387,12 @@ def main():
     if bank:
         urls += interviews.build(ctx, bank, write, DIST)
     if placement:
-        dump_json(DIST / "static/data/placement.json", placement_payload(placement))
+        # 詳細年表只在比較頁載入。落點頁只帶當年的異動欄位和已核對的比序。
+        current = placement_criteria(placement, criteria)
+        dump_json(DIST / "static/data/criteria.json", {**criteria, "school_short": pages.SCHOOL_SHORT, "dept_short": pages.DEPT_SHORT})
+        write(DIST / "criteria/index.html", pages.criteria_page(ctx, criteria))
+        urls.append("/criteria/")
+        dump_json(DIST / "static/data/placement.json", {**placement_payload(placement), "criteria": current})
         dump_json(DIST / "static/data/second-stage.json", build_plan(placement))
         dump_json(DIST / "static/data/ceec.json", build_cumulative())
         write(DIST / "placement/index.html", pages.placement_page(ctx, placement))

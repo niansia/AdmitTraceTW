@@ -85,6 +85,8 @@ def test_worker_rules_are_up_to_date(index):
     assert worker_rules.OUT.read_text(encoding="utf-8") == expected
     rules = worker_rules.worker_rules(index)
     assert rules["opens"] == OPENS.isoformat() and rules["keepDays"] == KEEP_DAYS and rules["imageDays"] == IMAGE_DAYS
+    if index.get("provisional"):
+        assert rules["codes"] == sorted(index["rows"]) and rules["items"] == {}
     official = {"year": YEAR, "format": FORMAT, "rows": {k: {"items": v} for k, v in CASES["official"].items()}}
     assert worker_rules.worker_rules(official)["items"] == {k: v for k, v in CASES["official"].items() if v}
     assert worker_rules.worker_rules(official)["codes"] == ["001012", "001082", "099112"]
@@ -343,12 +345,13 @@ def test_one_report_from_form_to_review_queue(start, form, index, tmp_path, caps
     assert "cookie" not in sent.headers and "13" not in sent.post_data.replace(receipt, "")   # 編號是隨機的，可能剛好出現 13
     assert all("38" not in r.url.split("/")[-1] for r in form.requests if "/static/" not in r.url)
 
-    # 改填另一個系組，是新的一筆
-    fill(page, "001022", "20", ("國", "英"))
+    # 改填另一個系組，是新的一筆。去年分列男女，116 年的搜尋名單只有一組。
+    fill(page, "001082", "45", ("國", "英", "數B", "社"))
+    assert "戲劇學系" in page.locator("#sub-dept option:checked").inner_text()
     page.locator("#sub-agree").check()
     send.click()
     done.get_by_text("已送出").wait_for()
-    assert [r[2] for r in stored(database)] == ["001012", "001022"]
+    assert [(r[2], r[3]) for r in stored(database)] == [("001012", 0), ("001082", 0)]
 
     # 匯出，交給審核工具
     run = online.local(database)
@@ -366,7 +369,7 @@ def test_one_report_from_form_to_review_queue(start, form, index, tmp_path, caps
     # 依回報編號刪除，三個地方都要清掉，另一筆不受影響
     online.forget(run, receipt, tmp_path / "inbox", queue)
     assert capsys.readouterr().out.count("刪除 1 筆") == 3
-    assert [r[2] for r in stored(database)] == ["001022"]
+    assert [r[2] for r in stored(database)] == ["001082"]
     assert receipt.encode() not in path.read_bytes() and receipt.encode() not in queue.read_bytes()
 
 
@@ -477,10 +480,27 @@ def test_unlisted_code_can_only_be_downloaded(start, form):
     url, _ = start()
     page = form(url)
     fill(page, "999999", "20", ("國", "英"))
+    assert page.locator("#sub-detail a").count() == 0
     assert page.locator("#sub-send").is_hidden() and "請改為下載" in page.locator("#sub-done").inner_text()
     page.locator("#sub-agree").check()
     with page.expect_download():
         page.locator("#sub-save").click()
+
+
+def test_provisional_order_is_guidance_only(start, form):
+    url, database = start()
+    page = form(url)
+    detail = page.locator("#sub-detail")
+    for code, hint in [("001022", "國＋英＋數B＋社 → 國 → 英 → 社"), ("002042", "簡章未列超篩比序")]:
+        page.locator("#sub-query").fill(code)
+        page.locator("#sub-dept").select_option(code)
+        assert hint in detail.inner_text()
+        assert detail.locator("a").get_attribute("href") == "/criteria/?dept=" + code
+        assert page.locator("#sub-subjects input:checked").count() == 0
+        assert page.locator("#sub-score").input_value() == ""
+        assert page.locator("#sub-step").input_value() == "0"
+        assert page.locator("#sub-confirm").is_hidden()
+    assert stored(database) == [] and not [r for r in form.requests if r.method == "POST"]
 
 
 def test_other_pages_keep_the_strict_policy(start, form):

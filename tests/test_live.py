@@ -44,12 +44,12 @@ ROWS = [["001012", "國+英+社", 38, 3, 0], ["001022", "英", 14, 1, 1], ["0010
 def floors(tmp_path, monkeypatch):
     """寫一份待填表再讀回來。關卡依簡章倍率由高到低。"""
     known = {
-        "001012": {"school": "甲大學", "name": "中文系", "mult": "國:3; 英:6; 社:8"},
-        "001022": {"school": "甲大學", "name": "外文系", "mult": "英:3"},
-        "002012": {"school": "乙大學", "name": "體育系", "mult": "國:5; 英:5"},
-        "002022": {"school": "乙大學", "name": "音樂系", "mult": "國:5; 國+英:3"},
+        "001012": {"school": "甲大學", "name": "中文系", "now": {"stages": [[8, "社"], [6, "英"], [3, "國"]]}},
+        "001022": {"school": "甲大學", "name": "外文系", "now": {"stages": [[3, "英"]]}},
+        "002012": {"school": "乙大學", "name": "體育系", "now": {"stages": [[5, "英+國"]]}},
+        "002022": {"school": "乙大學", "name": "音樂系", "now": {"stages": [[5, "國"], [3, "國+英"]]}},
     }
-    monkeypatch.setattr(minimums, "settings", lambda: known)
+    monkeypatch.setattr(minimums, "load_year_changes", lambda year: {"departments": known})
     monkeypatch.setattr(minimums, "FILE", tmp_path / "live/116.csv")
 
     def write(*rows):
@@ -82,6 +82,23 @@ def test_template_only_needs_numbers(floors, capsys):
         minimums.template()
     minimums.report()
     assert "已填 0／4" in capsys.readouterr().out
+
+
+def test_full_directory_for_moderation_and_transcription(tmp_path, monkeypatch):
+    monkeypatch.setattr(minimums, "FILE", tmp_path / "live/116.csv")
+    minimums.template()
+    with minimums.FILE.open(encoding="utf-8-sig") as f:
+        rows = {r["code"]: r for r in csv.DictReader(f)}
+    index = active_index({})["rows"]
+    assert rows.keys() == index.keys()
+    for code, row in rows.items():
+        assert (row["school"], row["name"]) == (index[code]["school"], index[code]["name"])
+    assert rows["001082"]["steps"] == "社=;數B=;國+英+數B+社=;國=;英="
+    assert rows["001192"]["steps"] == "自+社=;數A="  # 科目順序依回報格式
+    assert rows["001592"]["steps"] == rows["002042"]["steps"] == ""
+    assert minimums.load() == {}
+    # APCS 組的學測最低級分可以核對下限，不能逕當末關同分。
+    assert minimums.parse({"steps": "英=8"}, minimums.settings()["001592"]) == ([("英", 8)], False)
 
 
 def test_filled_rows_block_only_their_own_department(floors):

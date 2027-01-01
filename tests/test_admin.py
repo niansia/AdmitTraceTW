@@ -293,6 +293,8 @@ def test_owner_invites_a_friend_who_replies(desk):
     office.get_by_role("button", name="對方註冊好了").click()
     assert office.locator(".code").inner_text() == code
     office.get_by_role("button", name="確認碼相同，確認").click()
+    # 「邀請管理員」按下之前就在畫面上，要等確認按鈕消失才算存好
+    office.get_by_role("button", name="確認碼相同，確認").wait_for(state="detached")
     office.get_by_role("heading", name="邀請管理員").wait_for()
     chief.locator("#admin-enter").click()
     chief.locator("#admin-desk").wait_for()
