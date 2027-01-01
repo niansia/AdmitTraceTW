@@ -453,10 +453,13 @@ export async function init() {
       else drafts.delete(id);
     };
     async function finish(name, fields) {
-      send.disabled = seen.disabled = box.readOnly = true;
+      // 存好之後也不解開：下一則載入前還看得到這一則，這時打的字會送錯或不見
+      send.disabled = seen.disabled = box.readOnly = kinds.inert = true;
       const done = await run(name, fields);
-      box.readOnly = seen.disabled = false;
-      if (done.error) return refresh();
+      if (done.error) {
+        box.readOnly = seen.disabled = kinds.inert = false;
+        return refresh();
+      }
       drafts.delete(id);
       const old = threads.find(t => t.id === id);
       if (old) old.fresh = 0;

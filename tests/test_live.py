@@ -259,6 +259,24 @@ def test_only_real_jpegs_are_shown(desk):
     assert len(flag_review.pictures(desk, 5)) == 1 and flag_review.pictures(desk, 4) == flag_review.pictures(desk, 999) == []
 
 
+def test_changing_your_mind_while_saving(desk, browser):  # noqa: F811
+    """存檔很慢時馬上改主意，要等最後一次也存好才算存完。"""
+    page = browser.new_page()
+    page.add_init_script("const real = fetch; window.fetch = async (...a) => { if (a[0] === '/decide') await new Promise(r => setTimeout(r, 400)); return real(...a); }")
+    page.goto(desk.url)
+    page.locator("#pictures img").wait_for()
+    page.keyboard.press("k")
+    page.keyboard.press("ArrowLeft")
+    page.get_by_text("已保留，可以改").wait_for()
+    page.keyboard.press("r")
+    for _ in range(100):
+        if not page.evaluate("items.some(i => i.saving)"):
+            break
+        page.wait_for_timeout(50)
+    assert desk.states() == {("001022", 14): ("remove", "owner")}
+    page.close()
+
+
 @pytest.mark.parametrize("width", [390, 1280])
 def test_side_by_side_review(desk, browser, width):  # noqa: F811
     page, problems = browser.new_page(viewport={"width": width, "height": 800}), []
