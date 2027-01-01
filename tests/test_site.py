@@ -186,8 +186,9 @@ def test_every_internal_link_and_anchor_exists(site):
 @pytest.fixture(scope="module")
 def server(site):
     """和正式主機一樣送出 _headers 的安全性標頭，才測得到內容安全政策有沒有擋到自己的功能。"""
+    # 本機伺服器不會加入 Pages 的預設標頭，略過移除預設值的指令。
     rules = [line.strip().split(": ", 1) for line in (site / "_headers").read_text(encoding="utf-8")
-             .split("/static/js/*")[0].splitlines()[1:] if line.strip()]
+             .split("/static/js/*")[0].splitlines()[1:] if line.strip() and not line.lstrip().startswith("! ")]
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def end_headers(self):

@@ -75,6 +75,10 @@ def test_download_has_no_spreadsheet_formula(site):
 
 def test_headers_only_allow_our_own_files(site):
     text = (site / "_headers").read_text(encoding="utf-8")
+    # Pages 預設替靜態資源加入萬用來源。全站移除，其他路徑也不應加回。
+    first_rule = text.split("/static/js/*", 1)[0].splitlines()
+    assert first_rule[0] == "/*" and "  ! Access-Control-Allow-Origin" in first_rule
+    assert "access-control-allow-origin:" not in text.lower()
     policy = dict(part.strip().partition(" ")[::2] for part in re.search(r"Content-Security-Policy: (.+)", text)[1].split(";"))
     assert "unsafe" not in text and "*" not in " ".join(policy.values())
     assert policy["default-src"] == "'none'" and policy["style-src"] == policy["connect-src"] == "'self'"
