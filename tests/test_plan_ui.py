@@ -105,7 +105,7 @@ def test_pocket_from_dept_and_score_updates(visit, server):
     other = page.context.new_page()
     other.goto(server + "/d/001572/")
     other.evaluate("localStorage.setItem('at.scores',JSON.stringify({英:14,數A:15,自:15,國:15}))")
-    until(page, "document.querySelector('.pn-choice').innerText.includes('81.6%')")
+    until(page, "document.querySelector('.pn-choice').innerText.includes('83.8%')")
     other.locator(".dept-pocket [data-pocket]").click()
     until(page, "document.querySelectorAll('.pn-choice').length === 0")
     assert not order(page)

@@ -152,6 +152,46 @@ def test_forecast_uses_this_years_brochure(forecast, depts):
             assert v["setting_year"] == 115 and k == "115:" + v["page"]
 
 
+def test_officially_renamed_departments_keep_their_history(forecast, depts):
+    """24 個核定更名的校系接上舊系名的歷年門檻，其他校系的特徵一個都不能變。"""
+    rows = json.loads((ROOT / "data/placement/changes_116.json").read_text(encoding="utf-8"))["departments"]
+    linked = {k: v["former"] for k, v in forecast["departments"].items() if "former" in v}
+    assert len(linked) == 24
+    for k, former in linked.items():
+        assert rows[k]["status"] == "renamed" and rows[k]["previous"] == [former["page"]]
+        assert panel.identity(rows[k]["was_name"]) == panel.identity(former["name"])
+        assert forecast["departments"][k]["new"]      # 115 年沒有同名校系，page 仍然不給
+    # 沒接上的更名校系只剩來源未列的兩個 APCS 組，它們沿用 115 年的舊系名
+    assert {k for k, r in rows.items() if r["status"] == "renamed"} - linked.keys() == {"006442", "035152"}
+    cs = forecast["departments"]["006422"]
+    assert [s["years"] for s in cs["stages"]] == [5, 5]
+    now, extra, _ = predict.settings(116, depts)
+    plain = {d.uid: d for d in brochure.load(116)}
+    past = {d.key for d in depts if d.year == 115}
+    for d in now:
+        if "former" in extra[d.uid]:
+            assert d.key in past and d.name == plain[d.uid].name and d.key != plain[d.uid].key
+            assert replace(d, key=plain[d.uid].key) == plain[d.uid]
+        elif d.uid in plain:
+            assert d == plain[d.uid]
+
+
+@pytest.mark.parametrize("change", [
+    {"previous": ["006422"]},                          # 同碼的另一個組
+    {"previous": ["006412", "006422"]},                # 不是一對一
+    {"previous": ["999999"]}, {"was_name": "資訊工程學系"}, {"name": "資訊管理學系"},
+])
+def test_unverified_rename_stops(depts, monkeypatch, tmp_path, change):
+    rows = json.loads((ROOT / "data/placement/changes_116.json").read_text(encoding="utf-8"))["departments"]
+    now, last = brochure.load(116), [d for d in depts if d.year == 115]
+    monkeypatch.setattr(predict, "OUT", tmp_path)
+    assert predict.renamed(116, now, last) == {}       # 沒有對照檔就不接，也不猜
+    (tmp_path / "changes_116.json").write_text(json.dumps(
+        {"departments": {"006422": rows["006422"] | change}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="006422"):
+        predict.renamed(116, now, last)
+
+
 def test_chance_rises_with_scores_and_needs_every_subject(forecast):
     ee = forecast["departments"]["001572"]   # 臺大電機：英＋數A＋自
     top = predict.chance(ee, {"英": 15, "數A": 15, "自": 15})

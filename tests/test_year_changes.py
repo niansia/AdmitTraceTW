@@ -49,7 +49,7 @@ def test_multiplier_changes_agree_with_the_prediction_file(result):
     """預測檔另外算過倍率與科目的變動，兩邊只能差在去年官表關卡不完整的校系。"""
     forecast = json.loads((ROOT / "data/placement/116.json").read_text(encoding="utf-8"))["departments"]
     theirs = {c for c, r in forecast.items() if r.get("changed") and ":" not in c}
-    ours = {c for c, r in result["departments"].items() if c in forecast and r["status"] == "same"
+    ours = {c for c, r in result["departments"].items() if c in forecast and r["status"] in ("same", "renamed")
             and any(f.startswith(("倍率", "篩選")) for f in r.get("flags", []))}
     assert ours <= theirs
     assert all(result["departments"][c]["was"].get("incomplete") for c in theirs - ours)

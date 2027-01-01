@@ -39,6 +39,18 @@ def _reports(dept, history):
     return reports
 
 
+def _former(model, pages, uid, row, year):
+    """已核定更名的校系對到舊系名的校系頁。對不上就停，不借用其他系的門檻或回報。"""
+    former = row["former"]
+    slug = pages.get(former["page"])
+    dept = model["depts"].get(slug)
+    if (not dept or ":" in uid or not row.get("new") or uid[:3] != dept["school_code"]
+            or identity(row["school"]) != identity(dept["school"]) or dept["years"][year]["gender"] in ("男", "女")
+            or _name_key(former["name"]) != _name_key(dept["years"][year]["name"])):
+        raise ValueError(f"{uid} 與更名前的 {year} 校系頁 {former['page']} 不符")
+    return slug, dept
+
+
 def build_placement(model):
     """讀取預測、回測與已公開的歷年回報。最末歷史年度與級分刻度年度各自獨立。"""
     folder = DATA / "placement"
@@ -53,8 +65,11 @@ def build_placement(model):
     for uid, row in forecast["departments"].items():
         row["marks"] = benchmark(forecast["table_year"], row["check"])
         if "page" not in row:
-            # 新系或更名時，即使外層代碼恰巧是既有網址，也不借用其他系的回報。
+            # 即使外層代碼恰巧是既有網址，也不借用其他系的回報。只有核定更名的校系能接回舊系名。
             row.update(group=topic(row["name"]), reports=[])
+            if "former" in row:
+                slug, dept = _former(model, pages, uid, row, base_year)
+                row.update(former={"page": slug, "name": dept["name"]}, reports=_reports(dept, forecast["history"]))
             continue
         key = row["page"]
         if key not in pages:

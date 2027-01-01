@@ -237,18 +237,18 @@ function near(actual, expected) {
 test("116 年範例的倍率機率與模型一致，倍率計算本身不做檢定", () => {
   const eeScores = { 英: 14, 數A: 15, 自: 15 };
   const medScores = { 英: 15, 數A: 14, 社: 14, 自: 15 };
-  near(chance(ee, eeScores, rho), 0.8160);
-  near(chance(chinese, { 國: 15, 英: 12, 社: 13 }, rho), 0.9594);
-  near(chance(medicine, medScores, rho), 0.9641);
+  near(chance(ee, eeScores, rho), 0.8380);
+  near(chance(chinese, { 國: 15, 英: 12, 社: 13 }, rho), 0.9613);
+  near(chance(medicine, medScores, rho), 0.9604);
   const result = evaluatePlacement(ee, eeScores, rho);
   assert.equal(result.status, "ok");
-  near(result.probability, 0.8160);
+  near(result.probability, 0.8380);
   assert.equal(result.stages[0].you, 44);
-  near(result.tie, 0.816 - 0.136);
+  near(result.tie, 0.838 - 0.137);
   const med = evaluatePlacement(medicine, medScores, rho);
-  near(med.probability, 0.9641);
+  near(med.probability, 0.9604);
   assert.deepEqual(med.stages.map(s => s.you), [29, 29, 58]);
-  near(med.tie, 0.974 - 0.464);
+  near(med.tie, 0.974 - 0.458);
 });
 test("臺大中文只看倍率不缺數學，但完整落點要先通過數 A 或數 B 檢定", () => {
   const base = { 國: 15, 英: 12, 社: 13 };
@@ -262,10 +262,10 @@ test("臺大中文只看倍率不缺數學，但完整落點要先通過數 A �
     assert.equal(result.status, "ok");
     assert.deepEqual(result.missing, []);
     assert.equal(result.failed, null);
-    near(result.probability, 0.9594);
+    near(result.probability, 0.9613);
     assert.deepEqual(result.stages.map(s => s.you), [13, 12, 15]);
     assert.equal(result.bottleneck, 1); // 英文機率最低，末關則是國文
-    near(result.tie, 1 - 0.06);
+    near(result.tie, 1 - 0.056);
   }
   const failed = evaluatePlacement(chinese, { ...base, 數A: 7, 數B: 3 }, rho);
   assert.equal(failed.status, "failed");

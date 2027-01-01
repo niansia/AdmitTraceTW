@@ -182,6 +182,8 @@ def build_criteria(model, placement):
                 and all(key(row[k]) == key(prediction[k]) for k in ("school", "name"))):
             pid = prediction.get("page") or f"{year}-{code}"
         item = dict(row, code=code, group=topic(row["name"]), id=pid, history=history)
+        if pid and row["status"] == "renamed" and not {"page", "former"} & prediction.keys():
+            item["unlinked"] = True  # 預測沒有接上舊系名的歷年資料，頁面要提醒
         if code in multipliers:
             item["mult"] = multipliers[code]
         rows.append(item)

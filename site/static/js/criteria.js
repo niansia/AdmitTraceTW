@@ -98,7 +98,7 @@ function compare(d, data) {
       either ? h("p", { class: "note" }, "數 A、數 B 同列檢定時，任一科達標即可。") : null,
       !was && d.history.length > 1 ? h("p", { class: "note" }, "去年分列 " + d.history.length + " 組，不逐項比較。") : null,
       d.status === "unseen" ? h("p", { class: "note" }, "校系可能更名或調整招生，請查學校公告。") : null,
-      d.status === "renamed" && d.id?.startsWith(data.year + "-") ? h("p", { class: "note" }, "本系已更名，落點預測尚未採用舊系名的歷年資料。") : null,
+      d.unlinked ? h("p", { class: "note" }, "本系已更名，落點預測尚未採用舊系名的歷年資料。") : null,
       h("p", { class: "note" }, "超篩比序依單一來源整理，請以正式簡章為準。"),
       h("nav", { class: "cr-actions", "aria-label": d.name + " 延伸查詢" },
         d.id ? h("a", { class: "btn btn-ink", href: "/placement/?dept=" + encodeURIComponent(d.id) },
