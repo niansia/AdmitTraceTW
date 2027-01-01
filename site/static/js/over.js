@@ -79,7 +79,7 @@ export function initOver(root = document, trail = null) {
   jump.addEventListener("change", () => showPage(Number(jump.value)));
   if (trail) {
     const kept = trail.memo(), asked = trail.params();
-    search.value = kept.q || "";
+    trail.recall(search);
     if ([...select.options].some(o => o.value === asked.get("year"))) select.value = asked.get("year");
     if (buttons.some(b => b.dataset.trustFilter === asked.get("trust"))) trust = asked.get("trust");
     reset(kept.page || 0);

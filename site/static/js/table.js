@@ -1,6 +1,6 @@
 import { h, normalizeText, matches, getScores, hasScores, loadJSON, deptVerdict, verdictChip, comboLabel, debounce, STAGE_NAMES } from "./core.js";
 import { scoreStrip } from "./scores.js";
-import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
+import { params, memo, save, recall, keepScroll, restoreScroll, returning } from "./trail.js";
 
 /** 兩列的先後。不認得的排序方式維持原本順序。 */
 function inOrder(by, a, b) {
@@ -31,10 +31,10 @@ export function init() {
   // 從校系頁返回或重新整理時，回到同一組條件。「離我的級分最近」要等對照完成才選得到。
   const asked = params(), kept = memo();
   const pick = (el, value) => { if ([...el.options].some(o => o.value === value)) el.value = value; };
-  filter.value = kept.q || "";
+  recall(filter);
   pick(sort, asked.get("sort"));
   pick(tag, asked.get("tag"));
-  hasReports.checked = asked.get("reports") === "1";
+  hasReports.checked ||= asked.get("reports") === "1";
   limit = kept.limit > STEP ? kept.limit : STEP;
   let wantsMe = asked.get("sort") === "me";
   const remember = () => save({ q: filter.value.trim(), limit },
@@ -124,6 +124,7 @@ export function init() {
   });
   filter.addEventListener("input", debounce(refine, 60));
   for (const el of [sort, hasReports, tag]) el.addEventListener("change", refine);
+  if (!wantsMe) remember();   // 程式載入前就選好的條件也記下來
   apply();
   compare();
 }

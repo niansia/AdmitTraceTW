@@ -1,6 +1,6 @@
 // 索引只含題本名稱與統計。進到單一題本後，直接使用頁面上的題目，不再發出請求。
 import { normalizeText } from "./core.js";
-import { save, params, memo, keepScroll, restoreScroll, returning } from "./trail.js";
+import { save, params, memo, recall, keepScroll, restoreScroll, returning } from "./trail.js";
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
@@ -110,6 +110,7 @@ function directory(source) {
   }
   $("[data-prev]").onclick = () => turn(-1);
   $("[data-next]").onclick = () => turn(1);
+  recall(search);
   read();
   keepScroll();
   addEventListener("popstate", read);

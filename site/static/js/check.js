@@ -3,7 +3,7 @@ import { h, icon, getScores, hasScores, loadJSON, deptVerdict, verdictChip, comb
   parseCombo, normalizeText, debounce, STAGE_SHORT, SUBJECT_NAMES, VERDICTS, LABELS, tieNote } from "./core.js";
 import { departmentTerms, matchDepartments } from "./department-search.js";
 import { initScoreCard } from "./scores.js";
-import { params, memo, save, keepScroll, restoreScroll, returning } from "./trail.js";
+import { params, memo, save, recall, keepScroll, restoreScroll, returning } from "./trail.js";
 
 const PAGE = 36;
 const TABS = ["above", "tie", "below", "missing"];
@@ -51,11 +51,12 @@ export async function init() {
   const pick = (el, value) => { if ([...el.options].some(o => o.value === value)) el.value = value; };
   pick(f.group, asked.get("group"));
   pick(f.sort, asked.get("sort"));
-  f.confirmed.checked = asked.get("confirmed") === "1";
-  f.q.value = kept.q || "";
+  f.confirmed.checked ||= asked.get("confirmed") === "1";
+  recall(f.q);
   limit = kept.limit > PAGE ? kept.limit : PAGE;
   const remember = () => save({ q: f.q.value.trim(), limit },
     { group: f.group.value, sort: f.sort.selectedIndex ? f.sort.value : "", confirmed: f.confirmed.checked });
+  remember();   // 程式載入前就選好的條件也記下來
   const depts = data.depts.map(d => {
     const school = data.schools[d.s];
     const terms = departmentTerms(data, school, d.n);

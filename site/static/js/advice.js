@@ -28,7 +28,7 @@ export async function init() {
   const selected = url.searchParams.get("year");
   if ([...year.options].some(opt => opt.value === selected)) year.value = selected;
   if ([...school.options].some(opt => opt.value === initial.school)) school.value = initial.school;
-  query.value = initial.q || "";
+  query.value = initial.q ?? query.value;   // 程式載入前就打好的字要留著
   const schoolAliases = new Map([...school.options].map(opt => [opt.value, opt.dataset.short]));
   const deptAliases = Object.entries(JSON.parse(list.dataset.aliases));
   let all, matches, page = initial.page || 1;

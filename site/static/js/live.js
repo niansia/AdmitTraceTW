@@ -96,7 +96,7 @@ export async function init() {
   const search = get("search"), sort = get("sort"), body = get("rows"), state = get("state"), more = get("more");
   const kept = trail.memo(), drawn = new Map();
   let list, names = {}, limit = whole(kept.limit, 1e5) ? Math.max(PAGE, kept.limit) : PAGE;
-  search.value = typeof kept.q === "string" ? kept.q : "";
+  trail.recall(search);
   if (trail.params().get("sort") === "count") sort.value = "count";
   const named = row => names[row.dept] ?? names[row.code];
   function element(row) {
