@@ -260,17 +260,24 @@ export function init() {
     clearRow();
     const row = rowFor(dept.value);
     if (!row || !open()) return;
+    const link = (url, title) => h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title + " ↗");
+    const criteria = data.year === 116 && Object.hasOwn(data.rows, dept.value) && /^\d{6}$/.test(row.code)
+      ? link("/criteria/?dept=" + row.code, "查看 116 年校系分則") : null;
     if (data.provisional) {
-      detail.append(h("h3", null, name(row)), h("p", null,
-        "請只抄錄本人備註中的科目與最低級分。比序、校系分列與門檻待核，無法辨識時不會計票。"));
+      detail.append(h("h3", null, name(row)));
+      if (criteria) {
+        const order = row.order == null ? "超篩比序尚未收錄，請查簡章" :
+          row.order.length ? "超篩比序　" + row.order.join(" → ").replaceAll("+", "＋") : "簡章未列超篩比序";
+        detail.append(h("p", null, order), h("div", { class: "sub-links" }, criteria));
+      }
+      detail.append(h("p", null, "比序以正式簡章為準。請只抄錄本人結果備註中的科目與最低級分，項次與門檻仍須核對。"));
       step.replaceChildren(option("0", "依正式分則核對"));
       step.parentElement.hidden = true;
       values.hidden = checks.hidden = false;
       return;
     }
-    const link = (url, title) => h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, title + " ↗");
     detail.append(h("h3", null, row.school + " " + row.name), h("p", null, data.year + " 學年度 · " + row.code),
-      h("div", { class: "sub-links" }, link(row.official, "當年篩選標準"), row.orderUrl && link(row.orderUrl, "超篩分則"),
+      h("div", { class: "sub-links" }, criteria, link(row.official, "當年篩選標準"), row.orderUrl && link(row.orderUrl, "超篩分則"),
         link("/d/" + row.page + "/?year=" + data.year + "#criteria", "歷年採計與比序")));
     if (!row.items.length) {
       detail.append(h("p", { class: "sub-reason" }, row.reason));

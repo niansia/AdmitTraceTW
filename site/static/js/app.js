@@ -69,7 +69,7 @@ window.addEventListener("storage", event => { if (!event.key || ["at.scores", "a
 
 const page = document.body.dataset.page;
 const modules = { home: "./home.js", over: "./over.js", dept: "./dept.js", check: "./check.js", placement: "./placement-page.js",
-  school: "./table.js", group: "./table.js", advice: "./advice.js", submit: "./submit.js",
+  school: "./table.js", group: "./table.js", advice: "./advice.js", submit: "./submit.js", criteria: "./criteria.js",
   interviews: "./interviews.js", live: "./live.js", flag: "./flag.js", board: "./board.js", admin: "./admin.js" };
 // 先讓各頁決定要顯示哪一年，再依網址的錨點翻到指定的內容
 // 網路中斷或程式出錯時說清楚，頁面上原本就有的資料仍然看得到

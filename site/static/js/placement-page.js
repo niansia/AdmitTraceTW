@@ -37,7 +37,7 @@ function rowsFrom(data) {
     const major = (dept.page ? data.intro?.d[dept.page] : data.intro?.new[code])?.[0] || 0;
     // 末關每科平均的預測中位級分。只用來排列機率相同的系組，不是分數，也不顯示。
     const last = stages.at(-1), level = last ? last.mid / parseCombo(last.subjects).length : 0;
-    return { uid, id, code, terms, ...dept, stages, level, major: String(major),
+    return { uid, id, code, terms, ...dept, stages, level, major: String(major), rules: data.criteria?.[uid],
       schoolCode: code.slice(0, 3), group: dept.group || "未分類", groupSlug: data.group_slugs[dept.group] || "other" };
   });
 }
@@ -69,14 +69,23 @@ function checkDetails(dept, scores) {
 
 /** 預測限制。清單上用短標籤，展開後寫完整。 */
 function notices(dept) {
+  // 當年差異以分則為準，預測模型可能尚未連到更名前的資料。
+  const changes = dept.rules?.flags;
+  const multiplier = changes ? changes.includes("篩選倍率調整") : dept.changed === "mult";
+  const subjectChange = changes ? changes.some(f => /^倍率(科目|組合|順序)/.test(f)) : dept.changed === "subjects";
   return [
     dept.incomplete && ["有一關缺資料", "有一關資料不完整，未計入。"],
     dept.other?.length && ["另有" + (dept.other.some(o => o.startsWith("術科")) ? "術科" : " APCS ") + "關卡",
       "另有 " + dept.other.join("、") + " 等關卡未計入。"],
     dept.setting_year && ["沿用 " + dept.setting_year + " 年設定", "一階預估沿用 " + dept.setting_year + " 年名額與倍率。"],
-    dept.changed === "mult" && ["倍率有改", "今年倍率有改，和過去的門檻不能直接比。"],
-    dept.changed === "subjects" && ["採計科目有改", "今年採計科目有改，和過去的門檻不能直接比。"],
-    dept.new && ["新設或改組", "今年新設、改名或重新分組，沒有可直接對照的歷年門檻。"],
+    multiplier && ["倍率有改", "今年倍率有改，和過去的門檻不能直接比。"],
+    subjectChange && ["採計有改", "今年的採計科目、組合或順序有變動，請核對分則。"],
+    dept.rules?.status === "unseen" && ["去年沒有同名校系", "去年沒有同名校系，請查閱今年簡章。"],
+    dept.rules?.status === "added" && ["組別異動", "去年沒有這個組別。"],
+    dept.rules?.status === "regrouped" && ["分組調整", "今年分組調整，去年資料僅供參考。"],
+    dept.rules?.status === "renamed" && ["校系改名", dept.new ? "今年校系改名，預測尚未採用舊系名的歷年資料。" : "今年校系改名，請查看篩選標準的更名說明。"],
+    dept.rules?.flags.some(x => x.startsWith("超篩")) && ["超篩比序調整", "去年的超篩分界不能直接套用。"],
+    dept.new && !dept.rules && ["缺少歷年對照", "沒有可直接對照的歷年門檻。"],
     dept.stages.some(st => st.years <= 1) && ["歷史資料少", "有關卡同科目的歷史資料只有一年或更少，預測較不穩定。"],
   ].filter(Boolean);
 }
@@ -130,14 +139,19 @@ function stageList(dept, ev, data) {
 }
 
 /** 末關同分機率和歷年超篩放在一起看：先知道同分的可能，再看過去同分時比到哪裡。 */
-function overBlock(dept, ev) {
+function overBlock(dept, ev, year) {
   const reports = dept.reports || [];
   const tie = ev.tie != null
     ? h("p", null, "你剛好落在末關門檻的機率 ", h("b", null, ev.tie === 0 ? "0%" : percent(ev.tie)),
       ev.tie > 0 ? "，同分時可能再比超篩。" : "。")
     : ev.status === "ok" ? h("p", null, "未計入完整末關，無法估算同分機率。") : null;
-  if (!tie && !reports.length && !dept.page) return null;
+  if (!tie && !reports.length && !dept.page && !dept.rules) return null;
+  const order = dept.rules?.order;
+  const current = !dept.rules ? null : h("p", { class: "pl-order" }, h("b", null, year + " 年比序　"),
+    order == null ? "尚未收錄，請查簡章" : order.length ? order.join(" → ") : "簡章未列超篩比序",
+    h("span", { class: "note" }, "（不納入機率）"));
   return h("section", { class: "pl-block pl-tie" }, h("h4", null, "同分時的超篩"), tie,
+    current,
     reports.length ? h("div", { class: "pl-reports" },
       h("ul", null, reports.map(([year, step, subjects, score, n, label]) =>
         h("li", null, h("a", { href: "/d/" + dept.page + "/?year=" + year + "#over-" + year },
@@ -188,6 +202,16 @@ function hint(dept, ev, data, single) {
 ];
 }
 
+function ruleLink(dept, year) {
+  if (!dept.rules) return null;
+  const labels = { added: "去年沒有這個組別", regrouped: "分組調整", unseen: "去年沒有同名校系", renamed: "校系改名" };
+  const summary = [labels[dept.rules.status], ...dept.rules.flags].filter(Boolean);
+  return h("a", { class: "pl-rule", href: "/criteria/?dept=" + dept.rules.code },
+    h("b", null, year + " 年篩選標準" + (dept.setting_year ? " · " + dept.rules.code : "")),
+    h("span", null, summary.join("、") || "對照去年"),
+    icon("arrow", "ic ic-sm"));
+}
+
 function detail({ dept, ev }, data, single) {
   const { band } = outcome(ev, data);
   const partial = dept.other?.length || dept.incomplete;
@@ -198,7 +222,8 @@ function detail({ dept, ev }, data, single) {
     band ? h("p", { class: "pl-facts" }, partial ? "學測關卡合併機率 " : "合併機率 ", h("b", null, percent(ev.probability)),
       "，屬於「" + band.name + "」。拿過去的級分分布回測，同一級的實際過關率是 ", h("b", null, (band.passed * 100).toFixed(2) + "%"),
       "。這是第一階段達標機率，不是錄取機率。") : null,
-    stageList(dept, ev, data), checkDetails(dept, getScores()), overBlock(dept, ev),
+    ruleLink(dept, data.year),
+    stageList(dept, ev, data), checkDetails(dept, getScores()), overBlock(dept, ev, data.year),
     data.planner.entry(dept), links(dept, ev, data, single));
 }
 

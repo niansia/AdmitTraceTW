@@ -7,7 +7,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
-from common import DATA, SUBJECTS, combo_key, read_csv
+from common import SUBJECTS, combo_key
+from criteria_data import load_year_changes
 from standards import limits, possible, report_key, rules
 
 # 每筆只登記結果備註實際列明的那一項，不蒐集個人級分或自由文字。
@@ -88,24 +89,13 @@ def submission_index(model, year):
 
 
 def active_index(model):
-    """116 放榜前只有簡章校系，不能借用 115 的代碼、比序或預測門檻。"""
+    """官表核對前只顯示當年校系與簡章比序。可填項次和最低級分由官表另算。"""
     if YEAR in model.get("audit", {}):
         return submission_index(model, YEAR)
-    rows = {}
-    for r in read_csv(DATA / f"placement/settings_{YEAR}.csv"):
-        code = r["code"]
-        if (
-            r["year"] != str(YEAR)
-            or not re.fullmatch(r"[0-9]{6}", code)
-            or code in rows
-            or not code.startswith(r["school_code"])
-            or not r["school"]
-            or not r["name"]
-        ):
-            raise ValueError("當年簡章系組缺漏或重複")
-        rows[code] = {k: r[k] for k in ("school", "name", "code")}
-    if not rows:
-        raise ValueError("缺少當年簡章")
+    rows = {
+        code: {"code": code, "school": row["school"], "name": row["name"], "order": row["now"]["order"]}
+        for code, row in load_year_changes(YEAR)["departments"].items()
+    }
     return {"year": YEAR, "format": FORMAT, "provisional": True, "rows": rows}
 
 

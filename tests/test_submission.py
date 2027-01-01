@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from aggregate import build_model
+from common import DATA, read_csv
 from pages import submit_page
 from review_submissions import connect, decide, enqueue, inspect_candidate
 from submission import FORMAT, OPENS, YEAR, active_index, submission_index, validate
@@ -108,6 +109,36 @@ def test_untrusted_content(site, fields):
 def test_bad_file(site, raw):
     with pytest.raises(ValueError):
         validate(raw, site[1])
+
+
+def test_provisional_index_uses_all_current_departments():
+    """簡章比序只供參照，不帶入去年分列、門檻或可填項次。"""
+    source = json.loads((DATA / f"placement/changes_{YEAR}.json").read_text(encoding="utf-8"))
+    index = active_index({"audit": {115: {}}})
+    rows = index["rows"]
+    assert index["provisional"] and index["year"] == source["year"] == YEAR
+    assert len(rows) == 2240
+    orders = {}
+    for item in read_csv(DATA / f"official/over_order/{YEAR}.csv"):
+        code = item["code"]
+        assert item["year"] == str(YEAR)
+        assert (item["school"], item["name"]) == (rows[code]["school"], rows[code]["name"])
+        if item["k"] == "0":
+            assert not item["subjects"] and code not in orders
+            orders[code] = []
+        else:
+            order = orders.setdefault(code, [])
+            assert int(item["k"]) == len(order) + 1
+            order.append(item["subjects"])
+    assert rows.keys() == source["departments"].keys() == orders.keys()
+    for code, row in rows.items():
+        dept = source["departments"][code]
+        assert row == {"code": code, "school": dept["school"], "name": dept["name"], "order": orders[code]}
+        assert row["order"] == dept["now"]["order"]
+    assert rows["001082"]["name"] == "戲劇學系"  # 115 分列男女，116 的搜尋名單只有一組
+    assert rows["006422"]["name"] == "資訊工程學系"  # 同碼不同系
+    with pytest.raises(ValueError, match="項次必須留待覆核"):
+        validate(payload(key="001082", step=1), {YEAR: index}, now=OPENS)
 
 
 def test_opening_and_closed_years(site):

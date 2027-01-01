@@ -197,7 +197,7 @@ THEME_SCRIPT = (f'if(Date.now()>={int(OPENS.timestamp() * 1000)})document.docume
 
 # 只有這幾頁需要的樣式
 STYLES = {"submit": ("submit",), "flag": ("submit",), "interviews": ("interviews",), "board": ("board",),
-          "admin": ("board", "admin"), "placement": ("plan",)}
+          "admin": ("board", "admin"), "placement": ("plan",), "criteria": ("criteria",)}
 
 
 def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=None, full_title=False, index=True):
@@ -816,6 +816,8 @@ def home_page(ctx, model):
     </div></details>"""
     examples = f'<p class="quick-links"><span>試試看</span>{quick_links}</p>' if quick else ""
     intro = f"{yr} 年各校系的倍率與超篩" + (f"，加上 {forecast['year']} 年落點估算" if forecast else "")
+    if ctx.get("criteria_codes"):
+        intro += f'　<a class="nowrap" href="/criteria/">{forecast["year"]} 篩選標準有何改變？</a>'
     body = f"""
 <div class="home">
   <section class="home-search">
@@ -1257,16 +1259,27 @@ def placement_entry(ctx, d, years_all):
     if not forecast:
         return ""
     year = forecast["year"]
+    codes = ctx.get("criteria_codes", {}).get(d["code"], [])
+    current_name = ctx.get("criteria_names", {}).get(codes[0]) if len(codes) == 1 else None
+    rules = ""
+    if codes:
+        target = f"dept={codes[0]}" if len(codes) == 1 else f"school={d['school_code']}"
+        label = f"對照 {year} 年篩選標準與超篩比序" if len(codes) == 1 else f"分組有調整，查看同校 {year} 年標準"
+        if current_name and current_name != d["name"]:
+            label = f'{year} 年 {esc(current_name)} · 篩選標準與超篩比序'
+        rules = f'<a class="rule-entry" href="/criteria/?{esc(target)}">{label} {icon("arrow", "ic ic-xs")}</a>'
     if d["code"] in forecast["pages"]:
         return (f'<a class="placement-link" href="/placement/?dept={esc(d["code"])}">'
                 f'<strong>查看本系落點分析 {icon("arrow", "ic ic-xs")}</strong>'
-                f'<small>估算 {year} 年第一階段的達標機率</small></a>')
+                f'<small>估算 {year} 年第一階段的達標機率</small></a>' + rules)
     last = max(d["years"])
     why = (f"{year} 學年找不到能確認對應到本系組的預測，可能改名、改組或沒有招生。" if last == years_all[-1]
            else f"這個系組最近的資料是 {last} 學年，沒有 {year} 年落點預測。")
+    if codes:
+        why = f"本頁保留歷年資料。請從下方 {year} 年篩選標準查看今年的系組與可用的落點分析。"
     n = forecast["schools"].get(d["school_code"], 0)
     other = (f'<a href="/placement/?school={esc(d["school_code"])}">看同校 {year} 年的 {n} 個系組</a>' if n else "")
-    return f'<p class="placement-none">{icon("info", "ic ic-sm")}<span>{why}{other}</span></p>'
+    return f'<p class="placement-none">{icon("info", "ic ic-sm")}<span>{why}{other}</span></p>' + rules
 
 
 def placement_list_link(ctx, key, value, label):
@@ -1478,6 +1491,58 @@ def group_page(ctx, group, slug, depts, model):
 
 
 # ── 落點分析 ────────────────────────────────────────────────────
+def criteria_page(ctx, data):
+    """一階篩選規則按學年對照，與預估機率、歷年分數分頁。"""
+    year, base = data["year"], data["previous_year"]
+    rows = data["rows"]
+    schools = len({r["code"][:3] for r in rows})
+    known = sum(r["now"]["order"] is not None for r in rows)
+    edited = sum(any(f.startswith("超篩") for f in r.get("flags", [])) for r in rows)
+    scope = (f'{edited:,} 組超篩比序有變動' if known else f'{year} 年超篩比序尚未收錄，請查簡章')
+    past = f"""
+  <details class="fold cr-help" data-cr-past>
+    <summary>{base} 年有、{year} 年申請入學未列的系組（{len(data["gone"])}）</summary>
+    <p>可能涉及改名、分組或特殊名額調整，未列不代表停招。點選系組可看歷年標準。</p>
+    <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" maxlength="80" autocomplete="off"
+       placeholder="查{base} 年校名、科系或代碼" aria-label="搜尋去年未對應組別"></label>
+    <div class="cr-history"></div>
+  </details>""" if data["gone"] else ""
+    title = f"{year} 學年度篩選標準"
+    body = f"""
+<div class="cr" data-cr>
+  <header class="list-head cr-heading">
+    <div><h1>{title}</h1><p class="lh-meta"><span>{schools} 校 · {len(rows):,} 系組</span><span>對照 {base} 學年度</span></p></div>
+    <a href="/placement/" class="cr-route">前往落點分析 {icon("arrow", "ic ic-sm")}</a>
+  </header>
+  <div class="cr-tools">
+    <label class="filter-field">{icon("search", "ic ic-sm")}<input type="search" data-cr-search placeholder="校名、科系或 {year} 年代碼" aria-label="搜尋校系或當年代碼" autocomplete="off" maxlength="80"></label>
+    <label class="select-field"><select data-cr-school aria-label="依學校篩選"><option value="">全部學校</option></select></label>
+    <label class="select-field"><select data-cr-group aria-label="依學群篩選"><option value="">全部學群</option></select></label>
+    <button type="button" class="pocket-tab" data-cr-pocket aria-pressed="false">口袋名單 <b>0</b></button>
+  </div>
+  <div class="cr-filter" role="group" aria-label="依變動項目篩選" data-cr-filters></div>
+  <p class="cr-caption">{icon("info", "ic ic-sm")}<span>{scope}。實際通過級分須等一階放榜，篩選規則以正式簡章為準。</span></p>
+  <p class="cr-special" data-cr-explain hidden>「易漏看」列出超篩有變動、檢定和倍率未標示變動的系組。名額可能增減，去年關卡不完整的系組會另外註明。</p>
+  <div class="cr-body">
+    <section class="cr-directory" aria-label="篩選結果">
+      <div class="cr-bar"><span data-cr-count role="status">正在載入篩選標準…</span><button type="button" class="link-btn" data-cr-clear hidden>清除篩選</button></div>
+      <div class="sheet flush cr-list" data-cr-list></div>
+      <nav class="letters-pages" data-cr-pages aria-label="校系分頁" hidden></nav>
+    </section>
+    <article class="cr-detail sheet flush" tabindex="-1" data-cr-detail aria-label="校系篩選標準對照" hidden></article>
+  </div>
+  <noscript><p>請啟用 JavaScript 查詢校系，或直接查看下方的簡章來源。</p></noscript>
+  <details class="fold cr-help"><summary>檢定、倍率和超篩怎麼看？</summary>
+    <p>先核對檢定，再依倍率從大到小逐關篩選。相同倍率的單科加總比較，「＋」代表合計級分。數學 A 和 B 同列檢定時，任一科達標即可。</p>
+    <p>最後一關同分且超出預計甄試人數，才可能依簡章逐項超額篩選。「簡章未列超篩比序」表示簡章明列為無。超篩科目或順序有變時，去年的分界不能直接套用。</p>
+    <p>各項變動可能重疊。「易漏看」是超篩比序有變動、檢定和倍率未標示變動的系組。去年資料不完整時不比較倍率，分組調整時只連回歷年資料。</p>
+  </details>{past}
+  <p class="note cr-source">{year} 年分則依<a href="https://k12.nnkieh.tn.edu.tw/modules/tadnews/index.php?nsn=1383">南科實中升學資訊網</a>整理，部分校系的名額、檢定和倍率另與 <a href="https://university-tw.ldkrsi.men/caac/">University TW</a> 核對。超篩比序只有一份來源，請以正式簡章及更正公告為準。<a href="/data/">歷年資料與核對方法</a></p>
+</div>"""
+    return layout(ctx, path="/criteria/", title=title, page="criteria", active="/placement/", body=body,
+                  desc=f"查詢 {year} 學年度申請入學第一階段各校系名額、檢定、倍率及同級分超額篩選比序，逐項對照 {base} 學年度變動。")
+
+
 def placement_note(data):
     """落點分析的說明：是預估、怎麼分析、和常見做法哪裡不同。第一次進來會自己打開，之後按頁首的按鈕看。
     「常見做法」整理自各家公開說明，不點名。回測數字一律讀 backtest.json，不手寫。"""
@@ -1559,7 +1624,8 @@ def placement_page(ctx, data):
 <header class="list-head pl-head">
   <h1>{title}</h1>
   {mode_switch(ctx, "placement")}
-  <p class="lh-meta">估算第一階段達標機率，不是錄取機率。<b>目前以 {scale} 年級分表示。</b><a class="nowrap" href="#method">機率怎麼看</a></p>
+  <p class="lh-meta">估算第一階段達標機率，不是錄取機率。<b>目前以 {scale} 年級分表示。</b><a class="nowrap" href="#method">機率怎麼看</a>
+    {f'<a class="nowrap" href="/criteria/">對照 {year} 年篩選標準與超篩比序</a>' if ctx.get("criteria_codes") else ""}</p>
   <p class="pl-warn">{icon("info", "ic ic-sm")}<span>預估落點僅供參考，<span class="nowrap">請以 {year} 年實際情況為準。</span></span><button type="button" class="link-btn" data-pl-note-open aria-haspopup="dialog">怎麼算的？和別家哪裡不同</button></p>
 </header>
 <div class="check-layout pl-layout is-loading">
