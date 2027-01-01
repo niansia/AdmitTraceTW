@@ -31,6 +31,7 @@ function setup(t) {
     const response = await onRequest({ request, env });
     assert.equal(response.status, status);
     assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("Strict-Transport-Security"), "max-age=31536000");
     assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
     assert.equal(response.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);

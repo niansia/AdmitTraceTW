@@ -109,6 +109,7 @@ def headers(online=False):
   Content-Security-Policy: {content_policy(turnstile=True)}
 """ for path in ("/submit/*", "/flag/*", "/board/*")) if online else ""
     return f"""/*
+  ! Access-Control-Allow-Origin
   Content-Security-Policy: {content_policy()}
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
