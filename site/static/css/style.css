@@ -280,18 +280,30 @@ main > .home-more { margin-top: 24px; border-top: 1px solid var(--line); }
 /* ── 手機底部選單 ─────────────────────────────────── */
 .tabbar {
   position: fixed; inset: auto 0 0 0; z-index: 30;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  display: flex;
+  padding-inline: max(env(safe-area-inset-left), 50vw - 320px) max(env(safe-area-inset-right), 50vw - 320px);
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: color-mix(in srgb, var(--sheet) 94%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
 }
-.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 650; text-decoration: none; }
+.tabbar-links {
+  flex: 1; min-width: 0; display: flex; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+}
+.tabbar-links::-webkit-scrollbar { display: none; }
+.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.tabbar-links a { flex: 1 0 var(--tab-width, 55px); scroll-snap-align: start; }
+.tabbar > a { flex: 0 0 clamp(60px, 15vw, 80px); border-inline-start: 1px solid var(--line); }
+.tabbar button { flex: 0 0 40px; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--red-ink); }
+.tabbar button::before { content: ""; width: 10px; height: 10px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.tabbar .tabbar-prev::before { transform: rotate(-135deg); }
+.tabbar button:disabled { color: var(--line-2); cursor: default; }
+.tabbar :focus-visible { outline-offset: -3px; }
 .tabbar a[aria-current="page"] { color: var(--ink); }
 /* 目前這一頁像劃了記的橢圓格 */
 .tabbar .ic { box-sizing: content-box; width: 21px; height: 21px; padding: 3px 13px; border-radius: 50%; }
 .tabbar a[aria-current="page"] .ic { background: var(--pencil); color: var(--sheet); }
-@media (min-width: 640px) { .tabbar { padding-inline: calc(50vw - 320px); } }
 @media (min-width: 900px) { .tabbar { display: none; } body { padding-bottom: 0; } }
 
 /* ── 按鈕、徽章、科目 ─────────────────────────────── */
@@ -1554,6 +1566,18 @@ body[data-page="advice"] main { max-width: 1060px; }
 .footer-note { font-size: 12px; color: var(--muted); margin: 0; }
 .footer-contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; overflow-wrap: anywhere; }
 .footer-contact a { display: inline-block; padding: 5px 0; }
+.footer-usage {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 0 18px;
+  border-inline-start: 3px solid var(--red-line); padding-inline-start: 12px;
+  color: var(--ink-2); font-size: 13px; line-height: 1.75;
+}
+.footer-usage p { margin: 0; text-wrap: pretty; }
+.footer-usage strong { color: var(--ink); }
+.footer-usage a { flex: none; display: inline-flex; gap: 4px; align-items: center; min-height: 40px; }
+@media (max-width: 759px) {
+  .footer-usage { flex-direction: column; align-items: flex-start; }
+  .footer-usage strong { display: block; }
+}
 
 /* ── 校系介紹 ─────────────────────────────────────────── */
 #majors, .group-item { scroll-margin-top: 62px; }

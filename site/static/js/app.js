@@ -52,7 +52,57 @@ function initTheme() {
   window.addEventListener("pageshow", event => { if (event.persisted) reload(); });
 }
 
+/** 只有中間的連結會滑動。保留手勢捲動，也能用方向按鈕整排翻頁。 */
+function initTabbar() {
+  const links = document.querySelector(".tabbar-links");
+  if (!links) return;
+  const bar = links.parentElement;
+  const prev = bar.querySelector(".tabbar-prev"), next = bar.querySelector(".tabbar-next");
+  const current = links.querySelector('[aria-current="page"]');
+  const minWidth = 55; // 360px 手機扣掉兩個箭頭和留言板後，還能放四項。
+  function update() {
+    prev.disabled = links.scrollLeft <= 1;
+    next.disabled = links.scrollLeft + links.clientWidth >= links.scrollWidth - 1;
+  }
+  function layout() {
+    if (!bar.clientWidth) return;
+    // 先量沒有箭頭時的寬度，避免剛好能放下整排時仍留著箭頭。
+    prev.hidden = next.hidden = true;
+    const count = links.childElementCount;
+    if (links.clientWidth < count * minWidth) prev.hidden = next.hidden = false;
+    const visible = Math.max(1, Math.min(count, Math.floor(links.clientWidth / minWidth)));
+    links.style.setProperty("--tab-width", 100 / visible + "%");
+    if (current) {
+      const index = [...links.children].indexOf(current);
+      links.scrollLeft = Math.max(0, index - visible + 1) * links.clientWidth / visible;
+    }
+    update();
+  }
+  function move(direction) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    links.scrollBy({ left: direction * links.clientWidth, behavior: reduced ? "instant" : "smooth" });
+  }
+  prev.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  // 外接鍵盤可從任一箭頭或連結逐項移動，Tab 仍能離開選單。
+  bar.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const items = [...bar.querySelectorAll("a")];
+    const step = event.key === "ArrowLeft" ? -1 : 1;
+    const index = event.target === prev ? 0 : event.target === next ? links.childElementCount - 1
+      : items.indexOf(event.target) + step;
+    event.preventDefault();
+    items[index]?.focus();
+  });
+  links.addEventListener("scroll", update, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(layout).observe(bar);
+  else window.addEventListener("resize", layout);
+  layout();
+}
+
 initTheme();
+initTabbar();
 // 不小心貼上一大段文字時，搜尋不會卡住整個畫面。校名加系名最長也不到 40 個字。
 document.querySelectorAll("input[type=search]").forEach(input => { if (input.maxLength < 0) input.maxLength = 60; });
 document.querySelectorAll("[data-search]").forEach(initSearch);
