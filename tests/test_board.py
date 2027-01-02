@@ -226,6 +226,63 @@ def test_board_is_off_until_the_receiver_is_configured():
     assert json.loads(re.search(r"const KINDS = (.+);", source)[1]) == [k for k, _ in pages.BOARD_KINDS]
 
 
+def test_mobile_shortcuts_keep_board_visible(browser):
+    # 用完整選單，避免少了落點與題庫的測試頁剛好不必滑動。
+    ctx = context(SITEKEY) | {"has_placement": True, "interviews": True}
+    docs = {"/privacy/": pages.privacy_page(ctx), "/board/": pages.board_page(ctx),
+            "/data/": pages.data_page(ctx, {"years": [], "depts": {}})}
+    origin = "https://preview.example.test"
+
+    def serve(route):
+        path = route.request.url.removeprefix(origin).split("?")[0]
+        if path in docs:
+            route.fulfill(content_type="text/html; charset=utf-8", body=docs[path])
+        elif path == "/api/board":
+            route.fulfill(json={"posts": [], "more": False})
+        elif path.startswith("/static/"):
+            route.fulfill(path=ROOT / "site" / path.lstrip("/"))
+        else:
+            route.abort()
+
+    session = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, reduced_motion="reduce")
+    try:
+        session.route("**/*", serve)
+        page = session.new_page()
+        page.set_default_timeout(4000)
+        page.goto(origin + "/privacy/")
+        bar = page.get_by_role("navigation", name="快速選單")
+        board_link = bar.get_by_role("link", name="留言板")
+        position = board_link.bounding_box()
+        assert position and position["x"] + position["width"] <= 390 and position["height"] >= 40
+        page.get_by_role("button", name="顯示右側選項").tap()
+        page.wait_for_function("document.querySelector('.tabbar-links').scrollLeft > 0")
+        assert board_link.bounding_box() == position
+        assert page.evaluate("!scrollX && !scrollY && document.documentElement.scrollWidth <= innerWidth")
+        bar.get_by_role("link", name="資料說明").tap()
+        page.wait_for_url(origin + "/data/")
+        active = bar.locator('[aria-current="page"]')
+        assert active.inner_text() == "資料說明"
+        assert active.evaluate("""link => {
+          const box = link.getBoundingClientRect(), view = link.parentElement.getBoundingClientRect();
+          return box.left >= view.left - 1 && box.right <= view.right + 1;
+        }""")
+        page.get_by_role("button", name="顯示左側選項").tap()
+        page.wait_for_function("document.querySelector('.tabbar-links').scrollLeft === 0")
+        bar.get_by_role("link", name="查校系").focus()
+        page.keyboard.press("ArrowRight")
+        assert bar.get_by_role("link", name="劃卡試算").evaluate("a => a === document.activeElement")
+        board_link.tap()
+        page.wait_for_url(origin + "/board/")
+        assert board_link.get_attribute("aria-current") == "page"
+        page.set_viewport_size({"width": 768, "height": 390})
+        bar.locator("button:visible").first.wait_for(state="hidden")
+        assert board_link.is_visible()
+        page.set_viewport_size({"width": 900, "height": 500})
+        assert bar.is_hidden() and page.locator('.top-nav a[href="/board/"]').is_visible()
+    finally:
+        session.close()
+
+
 def test_privacy_page_matches_the_board():
     text = pages.privacy_page(context(SITEKEY))
     source, table = (ROOT / "worker/src/board.js").read_text(encoding="utf-8"), (ROOT / "migrations/0003_board.sql").read_text(encoding="utf-8")

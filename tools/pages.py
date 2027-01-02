@@ -178,7 +178,7 @@ def digits(code):
 
 
 # ── 版型 ────────────────────────────────────────────────────────
-# 手機底部只放常用功能，資料說明在頁尾和各頁的說明連結裡。
+# 手機沿用主選單，留言板開放時固定在滑動區右側。
 NAV = [("/", "查校系", "search"), ("/check/", "劃卡試算", "card"), ("/placement/", "落點分析", "placement"),
        ("/intro/", "校系介紹", "book"), ("/interviews/", "面試題庫", "talk"),
        ("/advice/", "學長姐的話", "letter"), ("/data/", "資料說明", "info")]
@@ -226,9 +226,11 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
         menu = [row for row in menu if row[0] != "/interviews/"]
     nav = "".join(
         f'<a href="{href}"{" aria-current=page" if active == href else ""}>{esc(label)}</a>' for href, label, _ in menu)
-    tabbar = "".join(
-        f'<a href="{href}"{" aria-current=page" if active == href else ""}>{icon(ic)}<span>{esc(TABBAR.get(href, label))}</span></a>'
-        for href, label, ic in menu if href not in ("/data/", "/board/"))
+    tabs = {
+        href: f'<a href="{href}"{" aria-current=page" if active == href else ""}>{icon(ic)}<span>{esc(TABBAR.get(href, label))}</span></a>'
+        for href, label, ic in menu
+    }
+    board_tab = tabs.pop("/board/", "")
     v = ctx["asset_version"]
     return f"""<!doctype html>
 <html lang="zh-Hant-TW">
@@ -302,10 +304,19 @@ def layout(ctx, *, path, title, desc, body, page="static", jsonld=None, active=N
       <a href="https://github.com/niansia" rel="author">GitHub @niansia</a>
       <span>若這個專案對你有幫助，歡迎到 <a href="{REPO}">AdmitTraceTW 按 ★ Star</a>。</span>
     </div>
+    <div class="footer-usage">
+      <p><strong>本站免費，歡迎分享網址。</strong>請勿擅自收費轉傳或販售本站彙整資料。若侵害著作權，權利人可依法要求停止侵害，並視情形請求賠償。</p>
+      <a href="/data/#license">資料授權說明 {icon("arrow", "ic ic-xs")}</a>
+    </div>
     <p class="footer-note">倍率門檻與學生回報分開標示。歷年資料和落點預測都只供參考，不代表今年的錄取結果。最新規定請查閱<a href="https://www.cac.edu.tw/">大學甄選入學委員會</a>公告。</p>
   </div>
 </footer>
-<nav class="tabbar" aria-label="快速選單">{tabbar}</nav>
+<nav class="tabbar" aria-label="快速選單">
+  <button type="button" class="tabbar-prev" aria-label="顯示左側選項" aria-controls="tabbar-links" hidden></button>
+  <div id="tabbar-links" class="tabbar-links">{"".join(tabs.values())}</div>
+  <button type="button" class="tabbar-next" aria-label="顯示右側選項" aria-controls="tabbar-links" hidden></button>
+  {board_tab}
+</nav>
 <dialog class="search-sheet" data-search-sheet aria-label="搜尋校系">
   <div class="sheet-panel">
     <div class="search-box" data-search>
@@ -1857,9 +1868,12 @@ def data_page(ctx, model):
   <p>英聽、術科、APCS 和其他資格需自行確認。舊年度代碼可能不同，請先選學年度。歷年回報可能有偏差或缺漏，不適合推估錄取機率。</p>
   <p>歷年對照只比較同校同名系組的相鄰年度。同一關科目調換書寫次序不算變更。倍率採計及超篩比序分別比較，超篩是否發生另依當年甄選會標記。各年分數高低或五標對應級分浮動，不視為改變採計規則。</p>
 </div></section>
-<section>{q_head(5, "下載與引用")}<div class="sheet">
+<section>{q_head(5, "下載與引用", hid="license")}<div class="sheet">
   <p><a class="btn btn-ghost" href="/static/download/thresholds.csv" download>{icon("download", "ic ic-sm")}下載門檻彙整 CSV</a></p>
-  <p>引用本站彙整資料請標註 AdmitTraceTW，暫採<a href="{LICENSE_URL}" rel="license">創用 CC 姓名標示－非商業性 4.0</a>。原始公告請參考各資料來源。本站不提供逐筆原始回報。</p>
+  <p>本站彙整資料暫採<a href="{LICENSE_URL}" rel="license">創用 CC 姓名標示－非商業性 4.0</a>。非商業分享時，請標註 AdmitTraceTW、附上資料來源與授權連結，並註明是否修改。若要收費提供或販售，請先取得權利人授權。</p>
+  <p>這項授權只適用於本站享有權利的部分。原始公告及站外文章請參閱各來源的使用規定。本站不提供逐筆原始回報。</p>
+  <p>依<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=J0070017">《著作權法》</a>第 7 條，資料的選擇與編排具有創作性時，受編輯著作保護。上述授權條件不限制你使用個別門檻級分等客觀事實，也不影響第 65 條規定的合理使用。</p>
+  <p>若構成侵權，權利人可依第 84 條要求停止侵害。因故意或過失侵害著作財產權者，依第 88 條負損害賠償責任。</p>
 </div></section>
 {program_directory(model)}
 </div>
